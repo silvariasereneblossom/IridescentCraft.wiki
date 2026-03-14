@@ -2,39 +2,12 @@
 
 ## Active Issues
 
-### Patchouli Codex — "Invalid Book" Error
-- **Status:** Fix deployed, awaiting test (2026-03-13)
-- **Symptom:** Right-clicking the Iridescent Codex shows "invalid book" error
-- **Root cause:** Paxi 4.0 only loads ZIP datapacks, not folders. The codex datapack was a folder.
-- **Fix:** Created `iridescent_codex.zip` in `global_packs/required_data/`. Updated `datapack_load_order.json` to use `.zip` suffix names.
-- **Verification:** After pull, create new world, run `/datapack list`, check for `iridescent_codex.zip`
+### Three-Prompt Character Creation
+- **Status:** Working as intended (confirmed 2026-03-14)
+- **Design:** Three sequential prompts on first join: Origin (Origins++) → Race (7 icraft) → Class (10 icraft)
+- **Implementation:** Layer ordering via `order` field (0, 1, 2). Default Origins layer re-enabled.
+- **Origins++ overlap:** Investigated — no removals needed. Zero name collisions, separate layers.
 
-### Mod Books in Inventory on First Join
-- **Status:** Fix deployed, awaiting test (2026-03-13)
-- **Symptom:** Terramity, Simply Swords, and other mod guidebooks appear in inventory on new character
-- **Root cause:** Some mods inject books directly into inventory with no config toggle (Simply Swords, Terramity, Primal Magick)
-- **Fix:** `codex_delivery.js` rewritten with broad suppression: exact IDs + Patchouli NBT check + namespace+keyword pattern matching
-- **Note:** Exact item IDs still need `/kubejs hand` verification in-game. Pattern matching should catch most cases.
-
-### Duplicate Class/Race Selection Prompt
-- **Status:** Fix deployed, awaiting test (2026-03-13)
-- **Symptom:** Class and race selection screens appeared twice on first join
-- **Root cause:** Origin layers in different namespaces (`icraft` vs `gh_classes`/`gh_races`) create separate prompts, not overrides. The `gh_classes` and `gh_races` layers were empty with `"replace": true` but still showed.
-- **Fix:** Deleted `kubejs/data/gh_classes/origin_layers/class.json` and `kubejs/data/gh_races/origin_layers/race.json`
-
-### KubeJS Script Errors (5 remaining)
-- **Status:** Known, not yet fixed
-- `PlayerEvents.death` — does not exist in KubeJS 6.x Forge
-- `ItemEvents.tooltip` in wrong script type (needs client_scripts)
-- `AStagesEvents` — not a real KubeJS event class
-- `PlayerEvents.changeDimension` — does not exist
-- `MoreJS` — not installed
-
-### Book Suppression Item IDs Unverified
-- **Status:** Needs in-game testing
-- Current IDs in `codex_delivery.js` are best guesses
-- Use `/kubejs hand` while holding each mod book to get exact item IDs
-- Pattern matching provides broad coverage as fallback
 
 ## Needs Testing
 
@@ -42,10 +15,44 @@
 - [ ] Simply Swords unique weapon IDs — 6 Abyss weapons unverified
 - [ ] Origins `action_on_callback` syntax for glass cannon auto-tagging
 - [ ] Iron's Spells attribute names for skill effects
-- [ ] Apotheosis affix JSON schema compatibility
+- [ ] Apotheosis affix JSON schema compatibility (142 affixes deployed, untested)
 - [ ] Custom enchantment registration via Apotheosis
+- [ ] Mob equipment setItemSlot API — fixed, needs in-game verification
 
 ## Resolved
+
+### Mob Equipment API Fixed (2026-03-14)
+- **Fix:** Replaced `setArmorSlot`/`getArmorSlot` with `setItemSlot`/`getItemBySlot` (KubeJS 6.x API). Fixes log spam.
+
+### Codex Formatting + Advancement Gating (2026-03-14)
+- **Fix:** All 80 entries formatted with tier color macros, $(thing)/(item)/(warn)/(note) markup. Fixed unclosed tags.
+- T2+ categories and entries gated via `advancement` field (not `flag`).
+
+### Apotheosis Affixes Complete (2026-03-14)
+- **Fix:** 112 new affix JSONs added (30→142 total). Covers all tiers, dimensions, bosses, equipment types.
+
+### Origins++ Overlap Investigated (2026-03-14)
+- **Result:** No removals needed. Zero name collisions with icraft races, different layers.
+
+### Patchouli Codex Working (2026-03-14)
+- **Fix:** Multiple issues resolved over ~10 iterations:
+  - Mod JAR with `use_resource_pack: true`, content in both `data/` and `assets/`
+  - `flag` fields removed (Patchouli flags are config flags, not advancements)
+  - Categories use `icraft:` namespace, landing text shortened, progress bar disabled
+  - Book ID: `icraft:iridescent_codex`, delivered via `codex_delivery.js`
+
+### Mod Book Suppression Working (2026-03-14)
+- **Fix:** `/clear` commands with NBT matching for patchouli books. Runs every 1s for first 10s after login, then every 10s for 2 min. KubeJS inventory slot manipulation is broken — only `/clear` works.
+- Suppressed: terramity, simplyswords, footwork, ars_nouveau, irons_spellbooks, thermal, botania, create, theabyss
+
+### LootJS setCount() API Error (2026-03-14)
+- **Fix:** `LootEntry.of(item, [min, max])` instead of `.setCount()`. 15 occurrences fixed.
+
+### Diagnostic Scripts Disabled (2026-03-14)
+- **Fix:** `loot_discovery.js` and `registry_verify.js` disabled.
+
+### KubeJS Script Errors — All Resolved (2026-03-14)
+- All 5 reported errors were already handled via workarounds or correct placement.
 
 ### Paxi Not Loading Datapacks (2026-03-12)
 - **Fix:** Discovered Paxi only loads zips. Created zip versions of all datapacks.

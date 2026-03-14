@@ -4,9 +4,38 @@ All changes to the master design document are logged here with date, description
 
 ---
 
+## 2026-03-14 — Final implementation push
+
+- Endgame loops: Rift Shards, Mythic Forge, 12 endgame items, boss Rift drops, Compendium tracking
+- Prestige/Ascension: 5 levels, multiplicative mob scaling, player stat bonuses, Ascension Beacon
+- Villager trade rework: Forge VillagerTradesEvent, books/diamond gear removed, XP trades added
+- Waystone recipes: All variants gated behind boss drops
+- Cross-mod recipe audit: 30+ tier-breaking recipes blocked (Create, Thermal, Mekanism, etc.)
+- Mod configs: ScalingMobs per-dimension, Champions 15% base, Apotheosis corrections
+
+## 2026-03-14 — Batch implementation pass
+
+- Codex fully working: 11 categories, 80 entries, formatted, advancement-gated (T2+)
+- Mod book suppression working: `/clear` with NBT matching for 9+ mod books
+- LootJS loot overhaul fixed: `setCount()` API corrected, 35+ structure mods covered
+- Apotheosis affixes complete: 142 JSON files (was 30), covering all tiers/dimensions/bosses
+- Mob equipment scaling fixed: `setItemSlot` API (was `setArmorSlot`)
+- Origins++ overlap: investigated, no removals needed
+- Diagnostic scripts disabled, KubeJS event errors all resolved
+
+## 2026-03-14 — Three-prompt character creation (Origin / Race / Class)
+
+- Updated master design doc: character system now has four layers instead of three
+- Origin (Origins++ defaults) is now the first selection prompt — species-level identity
+- Race (7 custom icraft races) is the second prompt — stat modifiers and thematic flavor
+- Class (10 icraft combat roles) is the third prompt — combat role and glass cannon status
+- This three-layer approach emerged from in-game testing and creates more build diversity
+- Re-enabled the default Origins layer to allow Origins++ origin selection
+- Updated wiki classes/overview.md to reflect the new structure
+
 ## 2026-03-13 — Wiki creation and initial conversion
 
-- Converted master design document from `.docx` to `wiki/design/master.md`
+- Converted master design document from `.docx` to `wiki/Master-Design-Document`
 - No design changes — faithful reproduction of original document
 
 ## 2026-03-12 — Initial implementation session

@@ -28,6 +28,6 @@ Writing conventions for IridescentCraft wiki pages.
 ## Design Document Updates
 
 When any design change is made:
-1. Update the relevant section in `design/master.md`
-2. Add a dated entry to `design/changelog.md`
+1. Update the relevant section in `Master-Design-Document`
+2. Add a dated entry to `Design-Changelog`
 3. Update implementation status in `home.md` if applicable

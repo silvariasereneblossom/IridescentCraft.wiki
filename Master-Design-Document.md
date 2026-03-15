@@ -4389,7 +4389,12 @@ Track every unique enemy type killed. Killing enough of a type unlocks knowledge
 | Studied | 25 | Mob’s HP, damage, and weaknesses visible (HUD display via Jade) |
 | Expert | 100 | +5% damage vs this mob type (permanent passive) |
 | Master | 500 | +10% damage vs this mob type + cosmetic trophy item |
-| There are ~80-100 unique mob types across all dimensions. Mastering ALL of them is a massive long-tail goal. | Champion Bestiary: Separate tracking for Champion affix combinations. Encounter every affix at least once = “Champion Scholar” achievement + unique curio (Champion’s Eye — see Champion affixes from 16 blocks away). | Boss Chronicle |
+There are ~80-100 unique mob types across all dimensions. Mastering ALL of them is a massive long-tail goal.
+
+**Champion Bestiary:** Separate tracking for Champion affix combinations. Encounter every affix at least once = “Champion Scholar” achievement + unique curio (Champion’s Eye — see Champion affixes from 16 blocks away).
+
+#### Boss Chronicle
+
 | Milestone | Reward |
 |---------|------|
 | First kill of any boss | Chronicle entry + boss lore text |
@@ -4399,7 +4404,9 @@ Track every unique enemy type killed. Killing enough of a type unlocks knowledge
 | Kill Ancient Remnant at 10th+ difficulty | Title: “Rift Conqueror” + Rift Trophy (placeable, animated) |
 | Kill every boss at 5th+ difficulty | Unique curio: Veteran’s Medal (+3% all stats, +10% XP) |
 | Kill every boss at 10th+ difficulty | Unique curio: Legend’s Insignia (+5% all stats, +15% XP, +10% loot) |
-| Rift Records |  |
+
+#### Rift Records
+
 | Milestone | Reward |
 |---------|------|
 | Reach Floor 5 | Title: “Rift Diver” |
@@ -4409,7 +4416,11 @@ Track every unique enemy type killed. Killing enough of a type unlocks knowledge
 | Reach Floor 25 | Title: “Rift Breaker” + unique weapon cosmetic (void aura) |
 | Reach Floor 30 | Title: “The Unfathomable” + unique full cosmetic set (animated void armor) |
 | Complete a run with every floor modifier active | Title: “Masochist” |
-| Gear Collection | Track unique items discovered and equipped. |
+
+#### Gear Collection
+
+Track unique items discovered and equipped.
+
 | Milestone | Reward |
 |---------|------|
 | Equip 1 Legendary affix item | Entry in collection |
@@ -4418,14 +4429,28 @@ Track every unique enemy type killed. Killing enough of a type unlocks knowledge
 | Craft all 7 Mythic Unique items | Title: “Mythic Forgemaster” + Mythic Forge operates 50% faster |
 | Obtain a “perfect” affix item (max affixes, all Legendary) | Title: “Blessed by RNG” |
 | Apply Mythic V to any item | Title: “Void-Tempered” |
-| Dimensional Explorer |  |
+
+#### Dimensional Explorer
+
 | Milestone | Reward |
 |---------|------|
 | Visit every dimension | Title: “Planeswalker” + map art of all dimensions |
 | Spend 10 hours in each dimension | +3% damage in all dimensions (permanent) |
 | Find every unique structure across all dimensions | Title: “Cartographer” + unique compass curio (points to nearest unvisited structure) |
 | Complete every dimension’s unique mechanic challenge | Dimension-specific trophies (placeable) |
-| Dimension-specific challenges: - Twilight: Clear every boss in one run without dying - Blue Skies: Survive 5 elemental storms without shelter - Aether: Kill 50 mobs while airborne - Undergarden: Survive 30 minutes without being poisoned - Deeper Darker: Clear a Sculk nest without triggering a shrieker - Nether: Kill a Hoglin by knocking it into lava - Deep Aether: Clear an Ascension Tower (all floors) - End: Survive 10 Void Storms | Crafting Mastery |
+
+**Dimension-specific challenges:**
+- Twilight: Clear every boss in one run without dying
+- Blue Skies: Survive 5 elemental storms without shelter
+- Aether: Kill 50 mobs while airborne
+- Undergarden: Survive 30 minutes without being poisoned
+- Deeper Darker: Clear a Sculk nest without triggering a shrieker
+- Nether: Kill a Hoglin by knocking it into lava
+- Deep Aether: Clear an Ascension Tower (all floors)
+- End: Survive 10 Void Storms
+
+#### Crafting Mastery
+
 | Milestone | Reward |
 |---------|------|
 | Craft 500 unique recipes | Title: “Artisan” |
@@ -4433,27 +4458,34 @@ Track every unique enemy type killed. Killing enough of a type unlocks knowledge
 | Complete every tech tier | Title: “Engineer” + unique redstone cosmetic |
 | Complete every magic tier | Title: “Arcane Scholar” + unique enchanting cosmetic |
 | Use every mod’s crafting system at least once | Title: “Renaissance Crafter” |
-| Class Mastery | (Detailed in Loop 3 above) |
-| Compendium Completion Tiers | % CompleteReward |
+
+**Class Mastery:** (Detailed in Loop 3 above)
+
+#### Compendium Completion Tiers
+
+| % Complete | Reward |
+|---------|------|
 | 25% | Unique banner pattern |
-| 50% | Unique mount cosmetic (if applicable) or movement- speed curio |
+| 50% | Unique mount cosmetic (if applicable) or movement-speed curio |
 | 75% | Unique particle effect (follows player) |
 | 90% | Title: “Completionist” + unique animated cape |
 | 100% | Title: “The Absolute” + unique full cosmetic set + permanent +5% all stats |
 
 100% Compendium completion is the “true endgame” — estimated 400+ hours. It requires mastering every class, clearing deep Rift floors, killing every boss at high Progressive difficulty, collecting all Mythic items, and exploring everything.
 
-#### Concept
-
-Endgame unlocks building tools, materials, and capabilities that make creative expression a viable endgame activity. Not just “building is fun” — specific endgame systems that reward and enable ambitious building projects.
-
-
 ---
 
 ### Endgame Building Tools
 
-RFTools Dimensions (Personal Dimensions)
-Tier 4 unlocks RFTools Dimension creation. Endgame players can: - Create custom dimensions with controlled biomes, terrain, and lighting - Use as personal creative spaces, farms, or showcases - Maintain dimensions costs RF (ongoing power investment = ongoing engagement with tech systems) - Custom dimension templates unlock via Compendium milestones
+Endgame unlocks building tools, materials, and capabilities that make creative expression a viable endgame activity. Not just “building is fun” — specific endgame systems that reward and enable ambitious building projects.
+
+#### RFTools Dimensions (Personal Dimensions)
+
+Tier 4 unlocks RFTools Dimension creation. Endgame players can:
+- Create custom dimensions with controlled biomes, terrain, and lighting
+- Use as personal creative spaces, farms, or showcases
+- Maintain dimensions costs RF (ongoing power investment = ongoing engagement with tech systems)
+- Custom dimension templates unlock via Compendium milestones
 
 #### Endgame-Exclusive Building Materials
 
@@ -4464,12 +4496,49 @@ Tier 4 unlocks RFTools Dimension creation. Endgame players can: - Create custom 
 | Primordial Metal Blocks | Primordial Essences + netherite blocks | Animated metallic sheen. Multiple color variants via dye. |
 | Celestial Wood | Deep Aether exclusive | Glowing wood type. Leaves emit light particles. |
 | Dragon Scale Blocks | Dragon Hearts (Progressive Boss farming) | Iridescent scaling pattern. Changes color with viewing angle. |
-| These materials are purely cosmetic in function — they’re building blocks — but they look spectacular and flex endgame achievement. | Trophy Displays | Compendium milestones unlock trophy items that can be placed as decorative blocks: - Boss trophies (animated models of boss heads) - Rift depth markers (glowing floor number displays) - Class mastery statues - Dimensional trophies |
-| Chisel & Bits / Frameworks Integration | Endgame-exclusive Chisel & Bits materials using Rift textures. Detailed micro-building with endgame aesthetics. | “You Beat the Pack” Moment |
-| Trigger: Kill the Ancient Remnant (Cataclysm) for the first time AND complete the “God-Killer” FTB Quests chapter. | Reward: - Unique item: The Paragon’s Proof (trophy curio, +3% all stats, purely a status symbol) - FTB Quests “credits” page with congratulations and stats summary - Access to the Mythic Forge and the Rift (if not already accessed via alternative unlock) - Title: “Paragon” | What this does NOT do: - End the game - Lock any content - Prevent further progression |
-| It’s a celebration, not a wall. The message is: “You’ve conquered what was designed to be conquered. Everything beyond this is your own ambition.” | Post-Endpoint Milestones | For players who want to keep going, the natural progression is: |
-| Mythic Gear up (10-30 hours) — Infuse best gear to Mythic III-V | Push the Rift (20-50 hours) — Reach Floor 20+, collect blueprints | Complete the Compendium (50-100+ hours) — Chase 100% completion |
-| Master every class (30-60 hours) — Omniclass challenge | Build the monument (unlimited) — Creative endgame with trophy displays and exotic materials | Progressive Boss arms race (ongoing) — Push boss difficulties higher and higher |
+
+These materials are purely cosmetic in function — they’re building blocks — but they look spectacular and flex endgame achievement.
+
+#### Trophy Displays
+
+Compendium milestones unlock trophy items that can be placed as decorative blocks:
+- Boss trophies (animated models of boss heads)
+- Rift depth markers (glowing floor number displays)
+- Class mastery statues
+- Dimensional trophies
+
+#### Chisel & Bits / Frameworks Integration
+
+Endgame-exclusive Chisel & Bits materials using Rift textures. Detailed micro-building with endgame aesthetics.
+
+---
+
+### “You Beat the Pack” Moment
+
+**Trigger:** Kill the Ancient Remnant (Cataclysm) for the first time AND complete the “God-Killer” FTB Quests chapter.
+
+**Reward:**
+- Unique item: The Paragon’s Proof (trophy curio, +3% all stats, purely a status symbol)
+- FTB Quests “credits” page with congratulations and stats summary
+- Access to the Mythic Forge and the Rift (if not already accessed via alternative unlock)
+- Title: “Paragon”
+
+**What this does NOT do:**
+- End the game
+- Lock any content
+- Prevent further progression
+
+It’s a celebration, not a wall. The message is: “You’ve conquered what was designed to be conquered. Everything beyond this is your own ambition.”
+
+#### Post-Endpoint Milestones
+
+For players who want to keep going, the natural progression is:
+- Mythic Gear up (10-30 hours) — Infuse best gear to Mythic III-V
+- Push the Rift (20-50 hours) — Reach Floor 20+, collect blueprints
+- Complete the Compendium (50-100+ hours) — Chase 100% completion
+- Master every class (30-60 hours) — Omniclass challenge
+- Build the monument (unlimited) — Creative endgame with trophy displays and exotic materials
+- Progressive Boss arms race (ongoing) — Push boss difficulties higher and higher
 
 ```
 Oblivion's Rift ──drops──→ Rift Shards/Materials
@@ -4498,102 +4567,96 @@ Oblivion's Rift ──drops──→ Rift Shards/Materials
 
 Every loop feeds at least two other loops. No endgame activity is a dead end.
 
-ActivityHours for “Completion”Notes
-First Rift clear (Floor 10)
-5-10
-Learning the system
+| Activity | Hours for “Completion” | Notes |
+|----------|----------------------|-------|
+| First Rift clear (Floor 10) | 5-10 | Learning the system |
+| Floor 20 | 20-40 | Requires Mythic gear |
+| Floor 25+ | 40-60+ | Deep endgame, near power ceiling |
+| Full Mythic V loadout | 30-50 | Many Rift runs for materials |
+| All 7 Mythic Uniques | 40-60 | RNG-dependent blueprint drops |
+| 10-class mastery (Omniclass) | 30-60 | Respec + re-clear the Rift with each |
+| Compendium 50% | 20-30 | Natural play achieves this |
+| Compendium 90% | 80-120 | Targeted grinding |
+| Compendium 100% | 150-200+ | Long-tail completionist |
+| Boss Chronicle (all at 10th+) | 30-50 | Progressive Boss farming |
+| **Total for “everything”** | **~350-500 hours** | **Within 200-400 target range for most content** |
 
-Floor 20
+**Systems specifically designed to prevent unfun grinding patterns:**
 
-20-40
-Requires Mythic gear
+**Oblivion’s Rift:**
+- Keys cost real materials (can’t spam infinitely without farming key components)
+- Death drops run loot (can’t mindlessly throw yourself at floors for free)
+- Floor modifiers are random (can’t farm the same “easy” modifier set repeatedly — must adapt)
+- No “quit to menu” exploit — entering the Rift commits you to the run (death or exit portal only)
 
-Floor 25+
+**Mythic Gear:**
+- Diminishing returns (Mythic I→II is the biggest jump, V is marginal)
+- Hard ceiling at Mythic V (no infinite power scaling)
+- Rift-Touched enchants limited to one per item (can’t overcap everything)
+- Mythic Reforging is random target (can’t guarantee perfect items quickly)
 
-40-60+
-Deep endgame, near power ceiling
+**Compendium:**
+- Kill milestones (25/100/500) prevent “kill one of everything and move on” — you actually engage with combat
+- Class mastery requires Floor 15, not Floor 1 (can’t trivially check off classes)
+- Dimensional challenges are skill-based, not grind-based
 
-Full Mythic V loadout
+**Progressive Bosses:**
+- Difficulty cap at 15th kill (+150% HP, +80% damage) — bosses don’t become literally impossible
+- Drop quality cap at 10th kill — farming past 10 gives the same drops, just harder fights
+- Incentivizes stopping at a comfortable farm difficulty rather than pushing endlessly
 
-30-50
-Many Rift runs for materials
+#### Implementation Requirements
 
-All 7 Mythic Uniques
+1. Rift infrastructure — RFTools dimension templates, KubeJS room generation, mob spawning config
+2. Rift loot tables — Rift Shards, Void Fragments, gem drops, blueprint drops
+3. Mythic Forge — Custom crafting station via KubeJS (multiblock or single block)
+4. Mythic Infusion system — KubeJS item modification (add NBT tags for Mythic level, apply stat scaling)
+5. Compendium FTB Quests chapter — All tracking entries, advancement triggers, reward items
+6. Mythic Unique items — KubeJS custom items with custom behaviors
+7. Trophy and cosmetic items — Placeable trophies, title system (if available via mod), skin overlays
+8. Rift building materials — Custom block textures and registration
+9. Balancing pass — Rift floor scaling, Mythic Forge costs, Compendium kill thresholds
+10. Floor modifier system — KubeJS event handlers for each modifier effect
 
-40-60
-RNG-dependent blueprint drops
+**Implementation Complexity: HIGH**
 
-10-class mastery (Omniclass)
+Oblivion’s Rift is the most complex custom system in the pack. It requires:
+- Procedural dimension generation (or pre-built template pool)
+- Custom mob scaling beyond ScalingMobs base config
+- Item tracking for run vs. owned loot
+- Banking system (custom inventory)
+- Floor modifier effects (KubeJS event handlers)
+- Death handling (custom respawn logic)
 
-30-60
-Respec + re-clear the Rift with each
+**Fallback plan:** If full procedural generation proves too complex, the Rift can be implemented as a large, pre-built dungeon structure with scaling mob spawners and floor-based difficulty zones. Less procedural variety, but same gameplay loop.
 
-Compendium 50%
-
-20-30
-Natural play achieves this
-Compendium 90%
-80-120
-Targeted grinding
-
-Compendium 100%
-
-150-200+
-Long-tail completionist
-
-Boss Chronicle (all at 10th+)
-
-30-50
-Progressive Boss farming
-
-Total for “everything”
-
-~350-500 hours
-Within 200-400 target range for most content
-
-Systems specifically designed to prevent unfun grinding patterns:
-
-Oblivion’s Rift
-Keys cost real materials (can’t spam infinitely without farming key components) Death drops run loot (can’t mindlessly throw yourself at floors for free)
-Floor modifiers are random (can’t farm the same “easy” modifier set repeatedly — must adapt) No “quit to menu” exploit — entering the Rift commits you to the run (death or exit portal only)
-
-Mythic Gear
-Diminishing returns (Mythic I→II is the biggest jump, V is marginal) Hard ceiling at Mythic V (no infinite power scaling)
-Rift-Touched enchants limited to one per item (can’t overcap everything) Mythic Reforging is random target (can’t guarantee perfect items quickly)
-
-Compendium
-Kill milestones (25/100/500) prevent “kill one of everything and move on” — you actually engage with combat Class mastery requires Floor 15, not Floor 1 (can’t trivially check off classes)
-Dimensional challenges are skill-based, not grind-based
-
-Progressive Bosses
-Difficulty cap at 15th kill (+150% HP, +80% damage) — bosses don’t become literally impossible Drop quality cap at 10th kill — farming past 10 gives the same drops, just harder fights Incentivizes stopping at a comfortable farm difficulty rather than pushing endlessly
-
-Rift infrastructure — RFTools dimension templates, KubeJS room generation, mob spawning config
-Rift loot tables — Rift Shards, Void Fragments, gem drops, blueprint drops
-Mythic Forge — Custom crafting station via KubeJS (multiblock or single block)
-Mythic Infusion system — KubeJS item modification (add NBT tags for Mythic level, apply stat scaling)
-Compendium FTB Quests chapter — All tracking entries, advancement triggers, reward items
-Mythic Unique items — KubeJS custom items with custom behaviors
-Trophy and cosmetic items — Placeable trophies, title system (if available via mod), skin overlays
-Rift building materials — Custom block textures and registration
-Balancing pass — Rift floor scaling, Mythic Forge costs, Compendium kill thresholds
-0. Floor modifier system — KubeJS event handlers for each modifier effect
-
-Implementation Complexity: HIGH
-Oblivion’s Rift is the most complex custom system in the pack. It requires: - Procedural dimension generation (or pre-built template pool) - Custom mob scaling beyond ScalingMobs base config - Item tracking for run vs. owned loot - Banking system (custom inventory) - Floor modifier effects (KubeJS event handlers) - Death handling (custom respawn logic)
-Fallback plan: If full procedural generation proves too complex, the Rift can be implemented as a large, pre-built dungeon structure with scaling mob spawners and floor-based difficulty zones. Less procedural variety, but same gameplay loop.
-
-“Ascension” — New Game+ Challenge Modifiers
+### “Ascension” — New Game+ Challenge Modifiers
 
 Prestige in this pack is NOT a reset. Players do not lose tiers, gear, skills, or progress. Instead, Prestige (“Ascension”) layers escalating challenge modifiers onto the world that fundamentally change how the pack plays. Each Ascension level makes the pack harder in interesting ways — not just bigger numbers — and rewards players with exclusive power, cosmetics, and Compendium entries.
-Why this approach: - A full reset invalidates 150-200 hours of investment. That’s disrespectful to the player’s time. - The pack already has 200-400 hours of endgame content. Prestige extends the ceiling, not the floor. - Challenge modifiers create genuinely different gameplay. Ascension 3 plays differently from Ascension 1, not just “the same but harder.” - Players who don’t want prestige lose nothing. All base content remains fully completable at Ascension 0.
-Target audience: Players who have killed the Ancient Remnant, reached Oblivion’s Rift Floor 15+, and want the pack to push back harder. Estimated unlock: 200-300 hours in.
+
+**Why this approach:**
+- A full reset invalidates 150-200 hours of investment. That’s disrespectful to the player’s time.
+- The pack already has 200-400 hours of endgame content. Prestige extends the ceiling, not the floor.
+- Challenge modifiers create genuinely different gameplay. Ascension 3 plays differently from Ascension 1, not just “the same but harder.”
+- Players who don’t want prestige lose nothing. All base content remains fully completable at Ascension 0.
+
+**Target audience:** Players who have killed the Ancient Remnant, reached Oblivion’s Rift Floor 15+, and want the pack to push back harder. Estimated unlock: 200-300 hours in.
 
 #### Requirements
 
-To unlock Ascension 1, ALL of the following must be true: - Ancient Remnant killed at least once - “Paragon” title earned (soft endpoint completed) - Oblivion’s Rift Floor 10 reached - At least 3 Tier 4 bosses killed - Compendium at 25%+
-Activation: Craft the Ascension Beacon at the Mythic Forge. - Recipe: Rift Core + Dragon Heart + Gaia Ingot + Nether Star + 50 levels - Place and activate. Confirmation dialog: “This will increase world difficulty permanently. Ascension cannot be reversed.” - Activation is per-world, not per-player. All players in the world ascend together.
-Critical: Ascension is permanent and irreversible per world. This is a commitment. Players who want to experience base difficulty can start a new world.
+To unlock Ascension 1, ALL of the following must be true:
+- Ancient Remnant killed at least once
+- “Paragon” title earned (soft endpoint completed)
+- Oblivion’s Rift Floor 10 reached
+- At least 3 Tier 4 bosses killed
+- Compendium at 25%+
+
+**Activation:** Craft the Ascension Beacon at the Mythic Forge.
+- Recipe: Rift Core + Dragon Heart + Gaia Ingot + Nether Star + 50 levels
+- Place and activate. Confirmation dialog: “This will increase world difficulty permanently. Ascension cannot be reversed.”
+- Activation is per-world, not per-player. All players in the world ascend together.
+
+**Critical:** Ascension is permanent and irreversible per world. This is a commitment. Players who want to experience base difficulty can start a new world.
 
 5 Ascension levels. Each adds a new modifier layer ON TOP of all previous levels. Modifiers are cumulative.
 
@@ -4602,17 +4665,27 @@ Ascension 1: “The Awakening”
 Theme: The world notices you. Enemies are smarter and more aggressive.
 Modifiers:
 
-| Modifiers: | Category | Change |
-|------|------|------|
-| Mob HP | +25% global (stacks with ScalingMobs dimension multipliers) | Mob Damage |
-| +20% global | Champion Spawn Rate | +5% across all dimensions (so Overworld goes from 5% → 10%) |
-| Champion Minimum Affixes | +1 affix minimum everywhere | Mob Awareness |
-| Hostile detection range +50% (from 16 → 24 blocks default) |  |  |
-| | Improved Mobs | Mobs now pick up and USE player-dropped gear in ALL dimensions (base: Tier 3+ only) |
-New Mechanic — Nemesis System (Light): - When you die, the mob that killed you becomes a Nemesis: +50% HP, +25% damage, keeps your death location, glows, has a name tag (“Player’s Bane”). Nemesis persists until killed. - Killing your Nemesis: bonus XP (5 levels worth) + guaranteed Apotheosis affix drop (Uncommon+) - Only 1 active Nemesis per player at a time.
-Rewards: - Title: “Ascended I” - +3% all stats (permanent passive, stacks with Compendium bonuses) - Ascension Sigil I (curio:
-+5% XP gain) - Unlocks Ascension-exclusive Compendium chapter
-Unlock Ascension 2: Kill 5 Nemeses + reach Rift Floor 15 at Ascension 1 difficulty
+| Category | Change |
+|------|------|
+| Mob HP | +25% global (stacks with ScalingMobs dimension multipliers) |
+| Mob Damage | +20% global |
+| Champion Spawn Rate | +5% across all dimensions (so Overworld goes from 5% → 10%) |
+| Champion Minimum Affixes | +1 affix minimum everywhere |
+| Mob Awareness | Hostile detection range +50% (from 16 → 24 blocks default) |
+| Improved Mobs | Mobs now pick up and USE player-dropped gear in ALL dimensions (base: Tier 3+ only) |
+
+**New Mechanic — Nemesis System (Light):**
+- When you die, the mob that killed you becomes a Nemesis: +50% HP, +25% damage, keeps your death location, glows, has a name tag (“Player’s Bane”). Nemesis persists until killed.
+- Killing your Nemesis: bonus XP (5 levels worth) + guaranteed Apotheosis affix drop (Uncommon+)
+- Only 1 active Nemesis per player at a time.
+
+**Rewards:**
+- Title: “Ascended I”
+- +3% all stats (permanent passive, stacks with Compendium bonuses)
+- Ascension Sigil I (curio: +5% XP gain)
+- Unlocks Ascension-exclusive Compendium chapter
+
+**Unlock Ascension 2:** Kill 5 Nemeses + reach Rift Floor 15 at Ascension 1 difficulty
 
 Ascension 2: “Corruption Spreads”
 
@@ -4625,11 +4698,23 @@ New modifiers (cumulative with A1):
 | Mob Damage | +40% total |
 | Champion Spawn Rate | +10% total |
 | Hostile Spawns in Light | Mobs can now spawn at light level 5 or below (vanilla: 0) |
-| Corruption Zones | Random 32-block radius zones spawn in Overworld every 30 min. Inside: Weakness I, |
--20% healing, mobs spawn at 2x rate. Zones last 10 min, marked on JourneyMap. | | Boss HP | All bosses +30% HP (stacks with Progressive Bosses) |
-New Mechanic — Corrupted Champions: - Champions now have a 15% chance to be “Corrupted” — visually distinct (particle effect), +1 additional affix beyond normal maximum, and drops a Corrupted Shard on death. - Corrupted Shards: New crafting material for Ascension-exclusive gear (see rewards).
-Rewards: - Title: “Ascended II” - +6% all stats total - Ascension Sigil II (curio: +10% XP, +5% loot quality) - Corrupted Forge unlocked (uses Corrupted Shards to craft): - Corrupted weapon coating: +15% damage vs Champions (consumable, 30 min duration) - Corrupted armor reinforcement: +10% DR vs Champions (consumable, 30 min duration) - Corrupted Essence: Reroll one Mythic affix with guaranteed Rare+ (better than base Mythic Reforging)
-Unlock Ascension 3: Kill 10 Corrupted Champions + reach Rift Floor 20 at A2 difficulty + Compendium 50%
+| Corruption Zones | Random 32-block radius zones spawn in Overworld every 30 min. Inside: Weakness I, -20% healing, mobs spawn at 2x rate. Zones last 10 min, marked on JourneyMap. |
+| Boss HP | All bosses +30% HP (stacks with Progressive Bosses) |
+
+**New Mechanic — Corrupted Champions:**
+- Champions now have a 15% chance to be “Corrupted” — visually distinct (particle effect), +1 additional affix beyond normal maximum, and drops a Corrupted Shard on death.
+- Corrupted Shards: New crafting material for Ascension-exclusive gear (see rewards).
+
+**Rewards:**
+- Title: “Ascended II”
+- +6% all stats total
+- Ascension Sigil II (curio: +10% XP, +5% loot quality)
+- Corrupted Forge unlocked (uses Corrupted Shards to craft):
+  - Corrupted weapon coating: +15% damage vs Champions (consumable, 30 min duration)
+  - Corrupted armor reinforcement: +10% DR vs Champions (consumable, 30 min duration)
+  - Corrupted Essence: Reroll one Mythic affix with guaranteed Rare+ (better than base Mythic Reforging)
+
+**Unlock Ascension 3:** Kill 10 Corrupted Champions + reach Rift Floor 20 at A2 difficulty + Compendium 50%
 
 Ascension 3: “World Fracture”
 
@@ -4646,11 +4731,21 @@ New modifiers (cumulative):
 | Champion Max Affixes | +2 beyond base (so Overworld Champions can have 4 affixes) |
 | Dimensional Bleed | Nether mobs spawn rarely in Overworld caves (5% of spawns). End mobs spawn rarely in Nether (5%). |
 | Environmental Hazard | Random “Fracture Storms” — 5 min events where damage taken +25%, but loot drops +50%. Visual: sky crackles with void lightning. |
-New Mechanic — Rift Echoes: - Killing any boss now has a 20% chance to spawn a Rift Echo — a shadow copy of the boss at 50% HP but with 2 random Oblivion’s Rift floor modifiers applied (e.g., Frenzied + Armored Host). - Killing the Rift Echo: Guaranteed Rift Shard drop + chance at Rift-Touched Book outside of the Rift. - This gives surface-world access to Rift materials at a low rate, rewarding Ascension players with an alternative farming path.
-Rewards: - Title: “Ascended III — Fracture Walker” - +9% all stats total - Ascension Sigil III (curio: +15% XP, +10% loot quality,
-+5% movement speed) - Fracture Forge unlocked (upgrade from Corrupted Forge): - Fracture-Touched weapons: Permanent
-+10% damage vs all enemies in dimensions above Overworld - Dimensional Anchor Charm: Immune to Corruption Zone debuffs (curio) - Void-Threaded Armor: Permanent +5% DR in Oblivion’s Rift
-Unlock Ascension 4: Kill 5 Rift Echoes + reach Rift Floor 25 at A3 difficulty + kill every Tier 4 boss at A3
+**New Mechanic — Rift Echoes:**
+- Killing any boss now has a 20% chance to spawn a Rift Echo — a shadow copy of the boss at 50% HP but with 2 random Oblivion’s Rift floor modifiers applied (e.g., Frenzied + Armored Host).
+- Killing the Rift Echo: Guaranteed Rift Shard drop + chance at Rift-Touched Book outside of the Rift.
+- This gives surface-world access to Rift materials at a low rate, rewarding Ascension players with an alternative farming path.
+
+**Rewards:**
+- Title: “Ascended III — Fracture Walker”
+- +9% all stats total
+- Ascension Sigil III (curio: +15% XP, +10% loot quality, +5% movement speed)
+- Fracture Forge unlocked (upgrade from Corrupted Forge):
+  - Fracture-Touched weapons: Permanent +10% damage vs all enemies in dimensions above Overworld
+  - Dimensional Anchor Charm: Immune to Corruption Zone debuffs (curio)
+  - Void-Threaded Armor: Permanent +5% DR in Oblivion’s Rift
+
+**Unlock Ascension 4:** Kill 5 Rift Echoes + reach Rift Floor 25 at A3 difficulty + kill every Tier 4 boss at A3
 
 Ascension 4: “The Gauntlet”
 
@@ -4663,12 +4758,32 @@ New modifiers (cumulative):
 | Category | Change |
 |------|------|
 | Mob HP | +100% total (double base) |
-| Mob Damage |  |
-+80% total | | Champion Spawn Rate | +20% total (Overworld at 25%, Nether at 35%) | | Respawn Penalty | On death, 30 second respawn delay (can’t instantly retry) | | Hunger Pressure | Food saturation effectiveness -25% (eat more, carry more) | | No Safe Zones | No Hostiles Around Campfire disabled. Torchmaster mega-torch radius halved. | | Night Raids | Every 3rd night, a wave of scaled enemies attacks within 64 blocks of the player (10-20 mobs, Champion-tier). |
-New Mechanic — Gauntlet Challenges: - Weekly (real-time) rotating challenges that appear in FTB Quests: - “Slay 50 Champions this week” → Bonus: 10 Rift Shards - “Clear Rift Floor 20 without dying” → Bonus: Guaranteed Rift Blueprint - “Kill [specific boss] at Progressive difficulty 10+” → Bonus: Unique cosmetic - “Survive 3 Night Raids without dying” → Bonus: Gauntlet Trophy - Challenges auto-rotate. Missed challenges return to the pool.
-Rewards: - Title: “Ascended IV — The Gauntlet” - +12% all stats total - Ascension Sigil IV (curio: +20% XP, +15% loot quality,
-+10% speed, +5% max HP) - Gauntlet Forge unlocked: - Gauntlet Champion Weapons: Weapons that gain +1% permanent damage per 100 Champion kills (tracked per weapon, caps at +25%) - Gauntlet Armor: Armor that gains +0.5% permanent DR per 100 deaths survived (caps at +10%) - These are the only items in the pack with truly permanent kill-based scaling
-Unlock Ascension 5: Complete 20 Gauntlet Challenges + reach Rift Floor 30 at A4 + Compendium 75%
+| Mob Damage | +80% total |
+| Champion Spawn Rate | +20% total (Overworld at 25%, Nether at 35%) |
+| Respawn Penalty | On death, 30 second respawn delay (can’t instantly retry) |
+| Hunger Pressure | Food saturation effectiveness -25% (eat more, carry more) |
+| No Safe Zones | No Hostiles Around Campfire disabled. Torchmaster mega-torch radius halved. |
+| Night Raids | Every 3rd night, a wave of scaled enemies attacks within 64 blocks of the player (10-20 mobs, Champion-tier). |
+
+**New Mechanic — Gauntlet Challenges:**
+
+Weekly (real-time) rotating challenges that appear in FTB Quests:
+- “Slay 50 Champions this week” → Bonus: 10 Rift Shards
+- “Clear Rift Floor 20 without dying” → Bonus: Guaranteed Rift Blueprint
+- “Kill [specific boss] at Progressive difficulty 10+” → Bonus: Unique cosmetic
+- “Survive 3 Night Raids without dying” → Bonus: Gauntlet Trophy
+- Challenges auto-rotate. Missed challenges return to the pool.
+
+**Rewards:**
+- Title: “Ascended IV — The Gauntlet”
+- +12% all stats total
+- Ascension Sigil IV (curio: +20% XP, +15% loot quality, +10% speed, +5% max HP)
+- Gauntlet Forge unlocked:
+  - Gauntlet Champion Weapons: Weapons that gain +1% permanent damage per 100 Champion kills (tracked per weapon, caps at +25%)
+  - Gauntlet Armor: Armor that gains +0.5% permanent DR per 100 deaths survived (caps at +10%)
+  - These are the only items in the pack with truly permanent kill-based scaling
+
+**Unlock Ascension 5:** Complete 20 Gauntlet Challenges + reach Rift Floor 30 at A4 + Compendium 75%
 
 Ascension 5: “Oblivion”
 
@@ -4686,126 +4801,73 @@ New modifiers (cumulative):
 | Permanent Corruption | Corruption Zones no longer despawn. They slowly expand (1 block/min). Players must destroy the Corruption Core (spawns in center, 500 HP, guarded by Corrupted Champions) to remove them. |
 | Death Penalty | Durability loss +10% across all dimensions (Overworld: 20%, End: 35%) |
 | Oblivion’s Rift | Floor scaling starts 50% harder. Floor 1 at A5 ≈ Floor 8 at A0. |
-New Mechanic — The Oblivion Trial: - A one-time challenge unlocked at Ascension 5: enter a special Rift dimension with 10 consecutive floors, no banking, no exit until completion or death. - Each floor has a boss from a different mod (randomized from the full boss pool). - Death = lose ALL items collected during the trial (not equipped gear, just trial loot). - Completion reward: The single rarest item in the pack.
-Rewards: - Title: “Oblivion’s End” (animated, glowing) - +15% all stats total - Ascension Crown (curio: +25% XP, +20% loot,
-+15% speed, +10% HP, +5% all damage) — the single most powerful curio in the pack - Animated void particle armor overlay (permanent cosmetic) - Compendium: “The Absolute” entry unlocked (separate from 100% completion)
-The Oblivion Trial completion reward — “Shard of Oblivion”: - Trophy item. Placeable. When placed, emits void particles in a 16-block radius. - Grants all players within radius: +3% all stats (stacks with Ascension bonuses) - One per world. The ultimate flex item.
+**New Mechanic — The Oblivion Trial:**
+- A one-time challenge unlocked at Ascension 5: enter a special Rift dimension with 10 consecutive floors, no banking, no exit until completion or death.
+- Each floor has a boss from a different mod (randomized from the full boss pool).
+- Death = lose ALL items collected during the trial (not equipped gear, just trial loot).
+- Completion reward: The single rarest item in the pack.
 
-Level
-Mob HP
-Mob Damage
-Champion Rate
-Key Mechanic
-Stat Bonus
-Base (0)
-1x
-1x
-5-15%
-—
-—
-1
-1.25x
-1.2x
-+5%
-Nemesis System
-+3%
-2
-1.5x
-1.4x
-+10%
-Corrupted Champions
-+6%
+**Rewards:**
+- Title: “Oblivion’s End” (animated, glowing)
+- +15% all stats total
+- Ascension Crown (curio: +25% XP, +20% loot, +15% speed, +10% HP, +5% all damage) — the single most powerful curio in the pack
+- Animated void particle armor overlay (permanent cosmetic)
+- Compendium: “The Absolute” entry unlocked (separate from 100% completion)
 
-3
+**The Oblivion Trial completion reward — “Shard of Oblivion”:**
+- Trophy item. Placeable. When placed, emits void particles in a 16-block radius.
+- Grants all players within radius: +3% all stats (stacks with Ascension bonuses)
+- One per world. The ultimate flex item.
 
-1.75x
+#### Ascension Summary
 
-1.6x
-
-+15%
-Rift Echoes, Dimensional Bleed
-
-+9%
-
-4
-
-2.0x
-
-1.8x
-
-+20%
-Night Raids, Gauntlet Challenges
-
-+12%
-
-5
-
-2.5x
-
-2.0x
-
-+25%
-Permanent Corruption, Oblivion Trial
-
-+15%
+| Level | Mob HP | Mob Damage | Champion Rate | Key Mechanic | Stat Bonus |
+|-------|--------|-----------|--------------|-------------|-----------|
+| Base (0) | 1x | 1x | 5-15% | — | — |
+| 1 | 1.25x | 1.2x | +5% | Nemesis System | +3% |
+| 2 | 1.5x | 1.4x | +10% | Corrupted Champions | +6% |
+| 3 | 1.75x | 1.6x | +15% | Rift Echoes, Dimensional Bleed | +9% |
+| 4 | 2.0x | 1.8x | +20% | Night Raids, Gauntlet Challenges | +12% |
+| 5 | 2.5x | 2.0x | +25% | Permanent Corruption, Oblivion Trial | +15% |
 Important: These multiply ON TOP of ScalingMobs dimension multipliers and Progressive Bosses scaling.
-Example — Nether mob at Ascension 5: - Base HP: 20 - ScalingMobs Nether (4x): 80 - Ascension 5 (+150%): 200 - If Champion with 4 affixes: ~350-400 HP
+**Example — Nether mob at Ascension 5:**
+- Base HP: 20
+- ScalingMobs Nether (4x): 80
+- Ascension 5 (+150%): 200
+- If Champion with 4 affixes: ~350-400 HP
 This is why Ascension is endgame-only. A fresh Tier 4 player would be obliterated. But a player with Mythic V gear, maxed skills, and class mastery has the tools to handle it.
 
 At Ascension 5, a fully invested player has:
-SourceBonus
-Mythic V gear
-+12% effectiveness
-Rift-Touched enchants
-+8-10%
-Rift Gems
-+5-8%
-Mythic Uniques
-+10-15% situational
-Pufferfish Skills (60 points)
-~+15% from relevant nodes
-Compendium (90%+)
-+5% all stats
-Ascension stat bonus
-+15%
-Ascension Sigil V
-+5% damage, +10% HP, +15% speed
-Gauntlet weapons (maxed)
-+25% weapon damage
-Gauntlet armor (maxed)
-+10% DR
-Fracture-Touched gear
-+10% damage in non-Overworld
-Void-Threaded armor
-+5% DR in Rift
-Total offensive boost vs base Tier 4: roughly +80-100% damage Total defensive boost vs base Tier 4: roughly +50-60% effective HP/DR
+
+| Source | Bonus |
+|--------|-------|
+| Mythic V gear | +12% effectiveness |
+| Rift-Touched enchants | +8-10% |
+| Rift Gems | +5-8% |
+| Mythic Uniques | +10-15% situational |
+| Pufferfish Skills (60 points) | ~+15% from relevant nodes |
+| Compendium (90%+) | +5% all stats |
+| Ascension stat bonus | +15% |
+| Ascension Sigil V | +5% damage, +10% HP, +15% speed |
+| Gauntlet weapons (maxed) | +25% weapon damage |
+| Gauntlet armor (maxed) | +10% DR |
+| Fracture-Touched gear | +10% damage in non-Overworld |
+| Void-Threaded armor | +5% DR in Rift |
+
+**Total offensive boost vs base Tier 4:** roughly +80-100% damage. **Total defensive boost vs base Tier 4:** roughly +50-60% effective HP/DR.
 Enemies at A5 are +150% HP, +100% damage. So even at maximum investment, combat is tighter than base Tier 4. The player is stronger, but the world is proportionally stronger. The gap between player power and enemy power is narrower at A5 than at base — which is exactly the point.
 
-Milestone
+#### Ascension Timeline
 
-Hours (from pack start)
-Hours (from Ascension unlock)
-Ascension 1 unlock
-200-300
-0
-Ascension 2 unlock
-250-350
-30-60
-Ascension 3 unlock
-320-420
-80-140
-Ascension 4 unlock
-400-520
-150-250
-Ascension 5 unlock
-500-650
-250-380
-Oblivion Trial complete
-550-700+
-300-430+
-Full Ascension + 100% Compendium
-600-800+
-350-500+
+| Milestone | Hours (from pack start) | Hours (from Ascension unlock) |
+|-----------|------------------------|------------------------------|
+| Ascension 1 unlock | 200-300 | 0 |
+| Ascension 2 unlock | 250-350 | 30-60 |
+| Ascension 3 unlock | 320-420 | 80-140 |
+| Ascension 4 unlock | 400-520 | 150-250 |
+| Ascension 5 unlock | 500-650 | 250-380 |
+| Oblivion Trial complete | 550-700+ | 300-430+ |
+| Full Ascension + 100% Compendium | 600-800+ | 350-500+ |
 This extends the pack’s total meaningful content from 400 hours to 600-800 hours for the most dedicated players, without forcing anyone who stops at 200-400 hours to feel like they missed the “real” game.
 
 

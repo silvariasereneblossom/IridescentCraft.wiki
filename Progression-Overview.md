@@ -54,6 +54,6 @@ AStages enforces per-player tier restrictions on:
 
 ## Related Pages
 
-- [Master Design Document](Master-Design-Document) — Full specification (Parts I-XII)
-- [Classes & Races](Classes-and-Races) — Character build system
-- [Systems](Systems-Overview) — Combat scaling, death penalty, loot
+- [Master Design Document](../design/master.md) — Full specification (Parts I-XII)
+- [Classes & Races](../classes/overview.md) — Character build system
+- [Systems](../systems/overview.md) — Combat scaling, death penalty, loot

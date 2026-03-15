@@ -74,5 +74,5 @@ Other: CC: Tweaked, Quark, Disenchanting, Enchantment Transfer, Flux Networks, I
 
 ## Related Pages
 
-- [Master Design Document](Master-Design-Document) — Full mod list and tier assignments
-- [Progression](Progression-Overview) — How tiers gate mod access
+- [Master Design Document](../design/master.md) — Full mod list and tier assignments
+- [Progression](../progression/overview.md) — How tiers gate mod access

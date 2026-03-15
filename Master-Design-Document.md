@@ -5527,23 +5527,14 @@ Problem: Both manage entity activation/ticking ranges. If both are active with d
 BadOptimizations + Immersive Optimization — CHECK COMPAT
 Problem: Both are broad optimization mods. Usually safe together but worth monitoring for conflicts. Less risky than the above items. Action: Keep both. If startup errors mention either mod, investigate.
 
-Critical (Required by Design Documents)
+#### Critical (Required by Design Documents)
 
-Mod
-Why
-Design Doc Reference
+| Mod | Why | Design Doc Reference |
+|-----|-----|---------------------|
+| Pufferfish’s Attributes | Required for Pufferfish’s Skills custom trees. Provides melee_damage, ranged_damage, magic_damage, life_steal, resistance_shred, fortune, mining_speed attributes that ALL skill tree nodes use. | skill_tree_design.md — every node references puffish_attributes |
+| Improved Mobs | Designed extensively into enemy scaling. Mobs using gear, breaking blocks, coordinating attacks, per-dimension AI config. Without this, Tier 3-4 dimension combat mechanics don’t work. | enemy_scaling_design.md — every dimension section references it |
 
-Pufferfish’s Attributes
-Required for Pufferfish’s Skills custom trees.
-Provides melee_damage, ranged_damage, magic_damage, life_steal, resistance_shred, fortune, mining_speed attributes that ALL skill tree nodes use.
-
-skill_tree_design.md — every node references puffish_attributes
-
-Improved Mobs
-Designed extensively into enemy scaling. Mobs using gear, breaking blocks, coordinating attacks, per- dimension AI config. Without this, Tier 3-4 dimension combat mechanics don’t work.
-
-enemy_scaling_design.md — every dimension section references it
-Recommended (Fills QoL Gaps)
+#### Recommended (Fills QoL Gaps)
 
 | Mod | Why | Priority |
 |---|---|--------|
@@ -5552,14 +5543,17 @@ Recommended (Fills QoL Gaps)
 | Jade Addons | Better tooltips for Create, Mekanism, Thermal, Ars Nouveau machines. Without it, Jade shows limited info for modded blocks. | MEDIUM |
 | Equipment Compare | Side-by-side stat comparison on gear hover. Critical with Apotheosis affixes + enchantments + Mythic levels making gear comparison complex. | MEDIUM |
 | Light Overlay | F7 light level display. Important for mob-proofing bases, especially with Improved Mobs making mobs break blocks to reach players. | MEDIUM |
-| Optional (Nice to Have) | Mod | Why |
-| Priority | Lazy DFU | Faster startup (10-30s saved). |
-| LOW | No gameplay impact. | Alternate Current |
-| Efficient redstone. Matters for complex Create/Mekanism factories. | LOW | Ksyxis |
-| Faster world join. | LOW | Just Enough Effect Descriptions |
-| Shows what potion effects do in JEI. Useful with class buffs, Champion debuffs, dimension mechanics. | LOW | Transmog |
-| Item appearance customization at Transmogrification Table. | Complements Cosmetic Armor Reworked for endgame cosmetics. | LOW |
-| Review Required |  |  |
+#### Optional (Nice to Have)
+
+| Mod | Why | Priority |
+|-----|-----|---------|
+| Lazy DFU | Faster startup (10-30s saved). No gameplay impact. | LOW |
+| Alternate Current | Efficient redstone. Matters for complex Create/Mekanism factories. | LOW |
+| Ksyxis | Faster world join. | LOW |
+| Just Enough Effect Descriptions | Shows what potion effects do in JEI. Useful with class buffs, Champion debuffs, dimension mechanics. | LOW |
+| Transmog | Item appearance customization at Transmogrification Table. Complements Cosmetic Armor Reworked for endgame cosmetics. | LOW |
+
+#### Review Required
 
 These mods are in your list and directly touch systems we’ve designed. They need careful configuration to not conflict with or undermine the design.
 
@@ -5575,7 +5569,8 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 | Enchantment Level Cap Indicator | Shows when enchant is at max level | Good QoL for Apotheosis above-vanilla levels. Keep. |
 | Tax Free Levels | Flattens XP level cost curve | REVIEW. Your XP economy assumes XP is valuable. If Tax Free Levels makes high levels trivially cheap, repair costs and respec costs lose meaning. May need to disable or configure to maintain cost curve. |
 | Table Of Expieriance | Store/retrieve XP from a block | GATE TO TIER 2. Free XP banking from Tier 1 undermines early-game XP scarcity. |
-| Combat & Difficulty |  |  |
+#### Combat & Difficulty
+
 | Mod | Interaction | Action Needed |
 |---|-----------|-------------|
 | Azukaar’s Fair Difficulty Overhaul | Modifies mob damage/health scaling | CHECK FOR CONFLICT with ScalingMobs. Both modify mob stats. If Azukaar’s applies multipliers ON TOP of ScalingMobs, your Tier 4 mobs hit 2x harder than designed. Either disable Azukaar’s stat scaling and keep only its behavior changes, or remove it entirely. |
@@ -5586,75 +5581,86 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 | Too Fast | Prevents “moved too quickly” server kicks | ESSENTIAL. With class speed bonuses, Agility skill nodes, and high movement speed builds, vanilla’s speed check will kick players constantly. Keep. |
 | Multiplayer Bosses | Scales boss HP for multiplayer | REVIEW interaction with Progressive Bosses. If both scale boss HP, bosses in multiplayer become exponentially tanky (Progressive scaling × multiplayer scaling). May need to reduce Progressive Bosses multipliers when Multiplayer Bosses is active. |
 | No Hostiles Around Campfire | Safe zone around campfires | Fine for Tier 1-2. Consider disabling in Tier 3-4 dimensions where constant threat is the design intent (Nether’s Infernal Rage, Undergarden’s attrition). |
-| Food & Hunger |  |  |
+#### Food & Hunger
+
 | Mod | Interaction | Action Needed |
 |---|-----------|-------------|
 | Hunger Overhaul | Modifies hunger/saturation mechanics | CONFIGURE alongside Spice of Life: Carrot Edition. Both modify food. Ensure they’re complementary, not conflicting. Hunger Overhaul can make food less effective, which pairs well with Spice of Life’s “eat variety” incentive. |
 | Sleep Hunger | Lose hunger while sleeping | Fine — minor realism addition. Doesn’t conflict with food systems. |
 | Absolutely Stuffed | Extended saturation system | CHECK interaction with Spice of Life. If Absolutely Stuffed lets players stay full indefinitely, it undermines Spice of Life’s “eat new foods” pressure. |
-| XP Economy |  |  |
+#### XP Economy
+
 | Mod | Interaction | Action Needed |
 |---|-----------|-------------|
 | XP from Crops | Farming gives XP | Fine — diversifies XP sources beyond combat. Helps Artificer builds that farm more than fight. |
 | Experienced Crops | Similar — crops give XP | CHECK if this stacks with XP from Crops. If both are active, farming becomes the dominant XP source and undermines combat XP value. Pick one or configure them to not stack. |
 | Table Of Expieriance | XP storage block | Gate to Tier 2 as noted above. |
-| Gear & Items |  |  |
+#### Gear & Items
+
 | Mod | Interaction | Action Needed |
 |---|-----------|-------------|
 | Bigger Stacks | Increases stack sizes | REVIEW. If this affects materials used in Mythic Forge / repair costs, it changes the economy. Stacking ingots to 256 means repair material costs feel less impactful. May be fine for QoL but be aware of the economic impact. |
 | Armor Unlocked | Lets non-armor items go in armor slots | Fine — enables creative builds. |
 | Treasure Reforging | Apotheosis reforging system | Already designed into the affix system. Verify gating matches: Tier 1 basic, Tier 2 rare, Tier 3 epic, Tier 4 mythic reforging. |
 | Furnace Recycle | Smelt gear back into materials | Fine — helps with gear economy. Unwanted affix gear can be recycled rather than trashed. |
-| Dimensions & Worldgen |  |  |
+#### Dimensions & Worldgen
+
 | Mod | Interaction | Action Needed |
 |---|-----------|-------------|
 | Difficult Caves | Harder cave mobs/generation | CHECK interaction with ScalingMobs Overworld config. If Difficult Caves adds its own mob scaling on top of ScalingMobs, Overworld caves become harder than designed. May be fine (caves SHOULD be harder than surface) but verify the numbers. |
 | Serene Seasons | Seasonal weather | Fine aesthetically. CHECK if seasons affect crop growth — this interacts with Spice of Life and farming XP. If winter kills crops, that’s a significant food economy change. |
-| The Abyss: The | Is this your Abyss implementation, or a separate mod? If separate, CHECK if it conflicts with the custom Abyss | Other Side |
-| Another dimension mod | dungeon design (which uses RFTools Dimensions). If this IS the Abyss, the endgame design doc needs updating. | Flight |
+| The Abyss: The Other Side | Is this your Abyss implementation, or a separate mod? If separate, CHECK if it conflicts with the custom Abyss dungeon design (which uses RFTools Dimensions). If this IS the Abyss, the endgame design doc needs updating. |
+
+#### Flight
+
 | Mod | Interaction | Action Needed |
 |---|-----------|-------------|
 | Icarus | Custom wings/flight mechanics | CHECK gating. If Icarus provides free flight before Tier 4 Elytra, it trivializes vertical dimensions (Aether, Deep Aether, Blue Skies). Gate Icarus wings to Tier 3-4 materials. |
 | Iron Jetpacks | Tiered jetpacks | Already designed as tiered by materials. Verify tier gating is enforced via AStages. |
-| Networking & Stability |  |  |
+#### Networking & Stability
+
 | Mod | Interaction | Action Needed |
 |---|-----------|-------------|
 | Connectivity Mod | Fixes connection issues | Keep. Important for multiplayer with this many mods. |
 | PacketFixer | Fixes packet size issues | Keep. Large modpacks can exceed vanilla packet limits. |
 | FullStack Watchdog | Detects and reports server freezes | Keep for debugging. Disable in production if it causes log spam. |
 | Neruina | Catches and handles ticking entity crashes | ESSENTIAL. With ScalingMobs, Champions, and Improved Mobs all modifying entity behavior, ticking entity crashes are likely during development. Neruina prevents server- wide crashes from one bad entity. |
-| Entry | Issue | connectedglass-1.1.13-forge-mc1.19.2.jar.duplicate |
-| Wrong MC version (1.19.2). Remove. | fusion-1.2.7b-forge-mc1.19.2.jar.duplicate | Wrong MC version (1.19.2). Remove. |
-| Origins appears twice | Check if this is Origins + Origins Overhaul or an actual duplicate jar. |  |
+#### Stale/Duplicate Files
+
+| Entry | Issue |
+|-------|-------|
+| connectedglass-1.1.13-forge-mc1.19.2.jar.duplicate | Wrong MC version (1.19.2). Remove. |
+| fusion-1.2.7b-forge-mc1.19.2.jar.duplicate | Wrong MC version (1.19.2). Remove. |
+| Origins appears twice | Check if this is Origins + Origins Overhaul or an actual duplicate jar. |
+
+---
+
+#### Neutral Mods (Fine As-Is)
 
 These are in your list, weren’t part of design discussions, and don’t conflict with anything. They’re neutral additions.
-Ambiance/Aesthetic: AmbientSounds, Fallingleaves, Pretty Beaches, Pretty Rain, Sound Physics Remastered, Traveler’s Titles, Chat Heads, biomemusic mod, Beautiful Enchanted Books, Better Animations Collection, Prism, Highlighter
-Mob Additions: Alex’s Mobs, Creeper Overhaul, Naturalist, Mutant Monsters, Savage & Ravage, Enemy Expansion, Nether Skeletons, Nether Zombies, Undead_revamp2, Majestic Menaces, Zombie Horse Spawn
-Structure Additions: YUNG’s suite (all good — better vanilla structures), When Dungeons Arise, Structory/Towers, Explorify, Stalwart Dungeons, Valhelsia Structures, ChoiceTheorem’s Village, Integrated Dungeons and Structures, Keebsz’s Battle Towers, Moog’s End Structures, Unwrecked Ships, Waystone Towers, Cherry Samurai Temple, Cherry_Village, Villages & Pillages, Dungeons Plus, Epic Dungeons
-Boss Additions: LuMoreBossesAndMobs, NovaBosses, Ultimate Bosses, Ultris: Boss Expansion, brutalbosses mod — all add to Progressive Bosses’ pool. Fine.
-Food/Cooking: Brewin’ And Chewin’, Cultural Delights, Alex’s Delight, Nether’s Delight, Delightful, Refined Cooking, CookingForBlockheads, Farming for Blockheads — all feed into Spice of Life diversity. Good.
-Misc QoL: Akashic Tome (all-in-one guide book), Morph-o-Tool (multi-tool wrench), FindMe (locate items in nearby chests), QuickStack, Visual Workbench, Comforts (sleeping bags/hammocks), CraftingTweaks, ToolStats, Advanced Hook Launchers, Supplementaries, Multi-Piston
-Tech/Automation: CC: Tweaked (computers), Flux Networks (wireless RF), XNet (item/fluid/RF routing), Cable Tiers — all complement the tech tree without conflicting.
 
-Category
-Count
-REMOVE
-1 (AI-Improvements)
-REMOVE (stale files)
-2 (1.19.2 duplicates)
+- **Ambiance/Aesthetic:** AmbientSounds, Fallingleaves, Pretty Beaches, Pretty Rain, Sound Physics Remastered, Traveler’s Titles, Chat Heads, biomemusic mod, Beautiful Enchanted Books, Better Animations Collection, Prism, Highlighter
+- **Mob Additions:** Alex’s Mobs, Creeper Overhaul, Naturalist, Mutant Monsters, Savage & Ravage, Enemy Expansion, Nether Skeletons, Nether Zombies, Undead_revamp2, Majestic Menaces, Zombie Horse Spawn
+- **Structure Additions:** YUNG’s suite (all good — better vanilla structures), When Dungeons Arise, Structory/Towers, Explorify, Stalwart Dungeons, Valhelsia Structures, ChoiceTheorem’s Village, Integrated Dungeons and Structures, Keebsz’s Battle Towers, Moog’s End Structures, Unwrecked Ships, Waystone Towers, Cherry Samurai Temple, Cherry_Village, Villages & Pillages, Dungeons Plus, Epic Dungeons
+- **Boss Additions:** LuMoreBossesAndMobs, NovaBosses, Ultimate Bosses, Ultris: Boss Expansion, brutalbosses mod — all add to Progressive Bosses’ pool. Fine.
+- **Food/Cooking:** Brewin’ And Chewin’, Cultural Delights, Alex’s Delight, Nether’s Delight, Delightful, Refined Cooking, CookingForBlockheads, Farming for Blockheads — all feed into Spice of Life diversity. Good.
+- **Misc QoL:** Akashic Tome (all-in-one guide book), Morph-o-Tool (multi-tool wrench), FindMe (locate items in nearby chests), QuickStack, Visual Workbench, Comforts (sleeping bags/hammocks), CraftingTweaks, ToolStats, Advanced Hook Launchers, Supplementaries, Multi-Piston
+- **Tech/Automation:** CC: Tweaked (computers), Flux Networks (wireless RF), XNet (item/fluid/RF routing), Cable Tiers — all complement the tech tree without conflicting.
 
-MONITOR for conflicts
-4 (Starlight/ModernFix, Mobtimizations/Canary, No See No tick/ServerCore, BadOptimizations/Immersive Optimization)
+#### Audit Summary
 
-CONFIG REVIEW REQUIRED
-14 (Easy Anvils, Tax Free Levels, Azukaar’s, Armor Damage Limit, Multiplayer Bosses, Hunger Overhaul, Absolutely Stuffed, Experienced Crops + XP from Crops, Difficult Caves, Icarus, Bigger Stacks, Footwork, Serene Seasons, The Abyss: The Other Side)
-ADD (critical)
-2 (Pufferfish’s Attributes, Improved Mobs)
+| Category | Count |
+|----------|-------|
+| REMOVE | 1 (AI-Improvements) |
+| REMOVE (stale files) | 2 (1.19.2 duplicates) |
+| MONITOR for conflicts | 4 (Starlight/ModernFix, Mobtimizations/Canary, No See No tick/ServerCore, BadOptimizations/Immersive Optimization) |
+| CONFIG REVIEW REQUIRED | 14 (Easy Anvils, Tax Free Levels, Azukaar’s, Armor Damage Limit, Multiplayer Bosses, Hunger Overhaul, Absolutely Stuffed, Experienced Crops + XP from Crops, Difficult Caves, Icarus, Bigger Stacks, Footwork, Serene Seasons, The Abyss: The Other Side) |
+| ADD (critical) | 2 (Pufferfish’s Attributes, Improved Mobs) |
+| ADD (recommended) | 5 (ImmediatelyFast, Oculus, Jade Addons, Equipment Compare, Light Overlay) |
+| Fine as-is | ~380 |
 
-ADD (recommended)
-5 (ImmediatelyFast, Oculus, Jade Addons, Equipment Compare, Light Overlay)
-Fine as-is
-~380
+---
 
-Total systems designed: Tier progression, 9 dimensions, 10 classes, 7 races, 110 skill nodes, ~95 custom affixes, 25 custom enchantments, ~40 unique boss weapons, 5 endgame loops, 5 Ascension levels, full quest structure, 406 mods audited.
-Estimated content: 150-200 hours to soft endpoint, 400-600 hours for completionist, 600-800+ hours with full Ascension.
+**Total systems designed:** Tier progression, 9 dimensions, 10 classes, 7 races, 110 skill nodes, ~95 custom affixes, 25 custom enchantments, ~40 unique boss weapons, 5 endgame loops, 5 Ascension levels, full quest structure, 406 mods audited.
+
+**Estimated content:** 150-200 hours to soft endpoint, 400-600 hours for completionist, 600-800+ hours with full Ascension.

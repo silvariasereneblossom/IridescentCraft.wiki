@@ -5649,7 +5649,7 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 |---|-----------|-------------|
 | Gods and Heroes RPG Classes | RPG class system | REVIEW interaction with Iridescent Classes & Races. If both provide class systems, they may conflict or create redundancy. Clarify which mod handles the 10-class system and which (if any) is supplementary. |
 | JustLevelingFork | Adds RPG-style leveling with stats | REVIEW interaction with Pufferfish’s Skills. Both provide character progression systems. Ensure they complement rather than compete — e.g., JustLevelingFork handles base stat leveling while Pufferfish’s Skills handles the skill tree. |
-| Origins (appears twice) + Origins++ + Origins: Gender | Race/origin system | CHECK why Origins appears twice in the modlist. May be Origins + Origins (Forge port) or an actual duplicate jar. Origins++ extends the origin system. Ensure all Origins mods work together and that race abilities match the 7-race design. |
+| Origins (appears twice) + Origins++ + Origins: Gender | Race/origin system | Origins appears twice — likely the mod listed twice as a Forge dependency entry or via Sinytra Connector shim. NOT the custom `iridescent_classes.jar` (which reports as "Iridescent Classes & Races"). **Potential dependency:** the custom jar contains a stale `data/origins/origin_layers/origin.json` with `replace: false` — the Paxi datapack override in `iridescent_races.zip` takes precedence, but if datapack load order changes, the jar's version could resurface and re-enable vanilla origins:human on the Origin layer. |
 | Pehkui | Entity size scaling | Fine — likely used for race size differences. Verify it integrates properly with Origins race definitions. |
 
 #### Networking & Stability
@@ -5667,7 +5667,7 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 |-------|-------|--------|
 | Connected Glass | Was flagged as 1.19.2 duplicate (connectedglass-1.1.13-forge-mc1.19.2.jar.duplicate). Connected Glass is in the current modlist, so the correct version appears to be installed. | VERIFY the .duplicate file has been removed. If the 1.19.2 jar is still in the mods folder alongside the correct version, delete the old one. |
 | Fusion | Was flagged as 1.19.2 duplicate (fusion-1.2.7b-forge-mc1.19.2.jar.duplicate). Fusion is in the current modlist, so the correct version appears to be installed. | VERIFY the .duplicate file has been removed. If the 1.19.2 jar is still in the mods folder alongside the correct version, delete the old one. |
-| Origins appears twice | Origins is listed twice in the modlist. | CHECK if this is Origins (Fabric) + Origins (Forge port via Sinytra Connector), or Origins + a different Origins mod, or an actual duplicate jar. Only one Origins jar should be loaded. |
+| Origins appears twice | Origins is listed twice in the modlist. Confirmed NOT the custom `iridescent_classes.jar` (which displays as "Iridescent Classes & Races"). Likely Origins mod double-listed via Sinytra Connector Fabric shim. | LOW RISK — monitor but probably harmless. The custom jar's stale origin layer override (`replace: false`) is a potential dependency if Paxi datapack load order changes. |
 
 ---
 

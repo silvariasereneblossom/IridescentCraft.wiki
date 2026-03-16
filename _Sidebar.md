@@ -10,6 +10,7 @@
 - [[Progression Overview]]
 - [[Classes and Races]]
 - [[Systems Overview]]
+- [[Tetra Materials]]
 - [[KubeJS Overview]]
 - [[Mod Overview]]
 

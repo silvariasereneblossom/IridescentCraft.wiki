@@ -4,6 +4,103 @@ All changes to the master design document are logged here with date, description
 
 ---
 
+## 2026-03-16 — Ad Astra, Mekanism balance, food system, Tetra expansion, Farmer's Delight, bug fixes
+
+### Ad Astra Integration
+- Ad Astra added as post-T4 endgame space dimension mod. 5 planets (Moon, Mars, Mercury, Venus, Glacio) at 7x-12x difficulty.
+- MekaSuit Mk2 designed as space-tier armor upgrade requiring T4 completion + Ad Astra materials.
+- Planetary extraction system designed for unique resources per planet.
+- Space enchantments designed for vacuum/radiation/gravity protection.
+- Full integration design doc exists. Requires T4 gate + recipe gating. Implementation in progress.
+
+### Mekanism Balance Overhaul
+- Generator nerfs applied across all Mekanism generators to prevent early-game RF flooding.
+- All Mekanism machine RF costs doubled (2x) to align with progression curve.
+- Digital Miner recipe changed to require higher-tier materials (prevents T3 cheese).
+- Mekanism tool and armor recipes removed entirely (MekaTool/MekaSuit remain T4-only via existing gating).
+
+### Food System Overhaul
+- Hunger drain rate increased to 2.5x vanilla baseline.
+- Seed drops from grass reduced to 5% (from vanilla ~8%).
+- Structure food loot reduced across all loot tables.
+- Spawn protection area provides slower hunger drain for new players.
+
+### Tetra Integration Expansion
+- Tetra material count expanded from 15 to 20 modded metals.
+- New materials include Abyss metals and Forbidden & Arcanus metals.
+- Diamond hammer tier now required for high-tier material crafting.
+- Full reference page updated in wiki.
+
+### Farmer's Delight Cooking Conversion
+- 70 recipes converted to use Farmer's Delight cooking mechanics.
+- Cooking Station and Skillet now serve as primary food crafting stations.
+
+### Design Decisions (Planned)
+- Abyss ring and armor design documented for future implementation.
+
+### Bug Fixes
+- Apotheosis affix JSONs: uppercase rarity keys changed to lowercase (fixed world load crash).
+- Cherry Village: template pool feature references fixed (unregistered feature crash).
+- Zeta race condition: coremod jar added to synchronize ForgeZetaEventBus.
+
+---
+
+## 2026-03-16 — New mod additions and Ad Astra integration
+
+### New Mods Added
+- Ad Astra added as post-T4 endgame space dimension mod. 5 planets (Moon, Mars, Mercury, Venus, Glacio) at 7x-12x difficulty. Full integration design doc exists. Requires T4 gate + recipe gating. Implementation in progress.
+- Tetra + Tetracelium added for weapon/tool overhaul. Custom material datapack (`icraft_tetra_materials`) created with 15 modded metals across all 4 tiers.
+- Soul Fire'd added for Nether soul fire mechanics. No gating needed.
+- Cobweb (Crystal Nest library) and mutil (Tetra library dependency) added as library mods.
+
+### Previously Recommended/Optional Mods Now Installed
+- ImmediatelyFast, Oculus, Equipment Compare, Jade Addons, Light Overlay (all previously recommended — now installed)
+- LazyDFU [UNOFFICIAL PORT], Alternate Current, Ksyxis, JEED, Transmog (all previously optional — now installed)
+
+### GitHub Wiki Audit Updated
+- "ADD recommended" count reduced from 5 to 0
+- All optional mods marked as resolved
+- New mods categorized in audit
+
+---
+
+## 2026-03-16 — Config review implementation pass
+
+### Enchanting & Repair
+- Easy Anvils verified correct — "too expensive" removed, repair costs at 1.0+, no changes needed
+- Disenchanting Table recipe gated to T2 (requires 4x `thermal:steel_ingot`)
+- Table of Experience recipe gated to T2 (requires 4x `thermal:steel_ingot`)
+- Enchantment Transfer: no gating needed — works through vanilla anvil, XP cost is the gate
+- DarkOrb Orb of Origin recipe gated to T2 (4x steel + 4x amethyst + heart of the sea). Resets ALL Origins layers (can't be configured per-layer).
+
+### Combat & Difficulty
+- Azukaar's Fair Difficulty: all stat scaling zeroed out (damage, luck, XP multipliers). Behavior features kept (hunger nerf, night purge, no-sleep enforcement, respawn distance).
+- Icarus wings: all default recipes removed. 5 new T3 recipes added requiring diamond + phantom membrane.
+- Configurable Extra Mob Drops: audited — all entries empty, no tier-breaking drops.
+
+### Dimensions
+- Aethersteel moved to T4 endgame. Worldgen disabled via biome modifier override datapack. 17 items added to T4 AStages restrictions. Ore replacement added (appears as holystone until T4).
+
+### Content Removal
+- Terramity: 22 gun recipes removed, 64 armor pieces across 16 sets removed, gunsmith station removed. Bosses, structures, mobs, accessories untouched. No custom enchantments found.
+
+### Documentation
+- Serene Seasons: 4-page Patchouli Codex entry added explaining seasonal farming, winter crop death, greenhouse bypass
+- Iron Jetpacks: verified — uses single dynamic item ID with NBT, material gating already enforces tier progression. Documented in code.
+
+### Tetra Integration
+- 15 modded metal material definitions created as Paxi datapack (`icraft_tetra_materials`)
+- Covers: Brass (T1), Steel/Signalum/Lumium/Manasteel/Steeleaf/Ironwood/Fiery/Knightmetal (T2), Osmium/Refined Obsidian/Terrasteel/Elementium/Enderium (T3), Aethersteel (T4)
+- Full reference page added to wiki
+
+### Bug Fixes
+- Apotheosis affix JSONs: uppercase rarity keys → lowercase (fixed world load crash)
+- Cherry Village: template pool feature references fixed (unregistered feature crash)
+- Zeta race condition: coremod jar added to synchronize ForgeZetaEventBus
+- Vanilla Origin layer: origins:human removed to prevent overlap with icraft:human race
+
+---
+
 ## 2026-03-15 — Champions, affixes, skills, and gating expansion
 
 - 5 custom Champions affixes implemented: Commanding (buffs nearby mobs), Draining (leeches XP), Hexing (random debuffs), Leaping (lunges at players), Summoning (spawns reinforcements)

@@ -11,9 +11,9 @@
 | Thermal Series | 2 | RF power, 2x ore processing, Phytogenic automation |
 | Industrial Foregoing (basic) | 2 | Basic mob interaction, simple automation |
 | Industrial Foregoing (advanced) | 3 | Laser Drill, Mob Crusher, auto-mining |
-| Mekanism (basic) | 3 | Up to 5x ore processing, basic machines |
+| Mekanism (basic) | 3 | Up to 5x ore processing, basic machines (2x RF costs, generator nerfs) |
 | Refined Storage | 3 | Digital storage (dual-path recipes: tech or magic) |
-| Mekanism (advanced) | 4 | Digital Miner, Fusion Reactor, MekaTool, Mekasuit, QIO |
+| Mekanism (advanced) | 4 | Digital Miner (recipe changed), Fusion Reactor, MekaTool, Mekasuit, QIO. Tool/armor recipes removed. |
 | RFTools Dimensions | 4 | Dimension creation |
 
 ## Core Magic (Tiered)
@@ -29,7 +29,7 @@
 
 ## Combat & Scaling
 
-Apotheosis, ScalingMobs, Champions Unofficial, Progressive Bosses, Cataclysmic Combat, Better Combat, Simply Swords, Too Many Bows, Truly Modular (+Archery/Armory/Arsenal), Iron's Spells, Improved Mobs, JustLevelingFork
+Apotheosis, ScalingMobs, Champions Unofficial, Progressive Bosses, Cataclysmic Combat, Better Combat, Simply Swords, Too Many Bows, Truly Modular (+Archery/Armory/Arsenal), Iron's Spells, Improved Mobs, JustLevelingFork, Tetra (+Tetracelium compat, mutil library), Soul Fire'd
 
 ## Player Systems
 
@@ -37,7 +37,21 @@ Origins (+Origins++, Origins Overhaul), Gods and Heroes RPG Classes, Pufferfish'
 
 ## Dimensions
 
-Twilight Forest, Blue Skies, The Aether, The Undergarden, Deeper and Darker, Deep Aether
+Twilight Forest, Blue Skies, The Aether, The Undergarden, Deeper and Darker, Deep Aether, Ad Astra
+
+| Dimension | Tier | Notes |
+|-----------|------|-------|
+| Twilight Forest | 2 | AStages-gated |
+| Blue Skies | 2 | AStages-gated |
+| The Aether | 2 | AStages-gated |
+| Deep Aether | 2 | Aether extension |
+| The Undergarden | 3 | AStages-gated |
+| Deeper and Darker | 3 | AStages-gated |
+| Ad Astra (Moon) | Post-T4 | 7x difficulty. BEING IMPLEMENTED |
+| Ad Astra (Mars) | Post-T4 | 8x difficulty. BEING IMPLEMENTED |
+| Ad Astra (Mercury) | Post-T4 | 9x difficulty. BEING IMPLEMENTED |
+| Ad Astra (Venus) | Post-T4 | 10x difficulty. BEING IMPLEMENTED |
+| Ad Astra (Glacio) | Post-T4 | 12x difficulty. BEING IMPLEMENTED |
 
 ## Boss Mods
 
@@ -59,9 +73,11 @@ KubeJS (+addons), CraftTweaker, JeiTweaker, LootJS, AStages, FTB Quests
 
 Building: Chipped, Macaw's suite, Decorative Blocks, ConnectedTexturesMod, Rechiseled, Structurize
 
-QoL: JourneyMap, Jade, AppleSkin, Mouse Tweaks, FTB Ultimine/Chunks/Essentials, Simple Voice Chat
+QoL: JourneyMap, Jade, Jade Addons, AppleSkin, Mouse Tweaks, FTB Ultimine/Chunks/Essentials, Simple Voice Chat, Equipment Compare, Light Overlay, JEED, Transmog
 
-Other: CC: Tweaked, Quark, Disenchanting, Enchantment Transfer, Flux Networks, Iron Jetpacks (tiered by materials)
+Performance: ImmediatelyFast, Oculus, LazyDFU [UNOFFICIAL PORT], Alternate Current, Ksyxis
+
+Other: CC: Tweaked, Quark, Disenchanting (T2-gated recipe), Enchantment Transfer (ungated — XP cost is gate), Flux Networks, Iron Jetpacks (tiered by materials, single dynamic item ID with NBT), Table of Experience (T2-gated recipe), DarkOrb Orb of Origin (T2-gated recipe)
 
 ## Config Changes Made
 
@@ -71,8 +87,18 @@ Other: CC: Tweaked, Quark, Disenchanting, Enchantment Transfer, Flux Networks, I
 | The Abyss | `theabyss.toml` | `"Spawn Book" = false` |
 | TA The Other Side | `ta_theotherside.toml` | `GuideBook = false` |
 | Celestial Artifacts | `celestial_artifacts-common.toml` | `giveItemsOnStart = false` |
+| Azukaar's Fair Difficulty | config | All stat scaling zeroed (damage, luck, XP multipliers). Behavior features kept. |
+| Icarus | recipes | All default wing recipes removed. 5 new T3 recipes (diamond + phantom membrane). |
+| Disenchanting Table | recipe | T2-gated (requires 4x `thermal:steel_ingot`) |
+| Table of Experience | recipe | T2-gated (requires 4x `thermal:steel_ingot`) |
+| DarkOrb Orb of Origin | recipe | T2-gated (4x steel + 4x amethyst + heart of the sea) |
+| Aethersteel | datapack/config | T4 endgame. Worldgen disabled, 17 items AStages-restricted, ore replacement. |
+| Terramity | recipes | 22 gun recipes removed, 64 armor pieces removed, gunsmith station removed. |
+| Tetra | datapack (`icraft_tetra_materials`) | 20 modded metal material definitions including Abyss + F&A metals. Diamond hammer tier. |
+| Ad Astra | recipes/config | Post-T4 space dimension. T4 gate + recipe gating. BEING IMPLEMENTED. |
+| Mekanism | config/recipes | Generator nerfs, 2x RF costs, Digital Miner recipe change, tool/armor removal. |
 
 ## Related Pages
 
-- [Master Design Document](../design/master.md) — Full mod list and tier assignments
-- [Progression](../progression/overview.md) — How tiers gate mod access
+- [[Master Design Document]] — Full mod list and tier assignments
+- [[Progression Overview]] — How tiers gate mod access

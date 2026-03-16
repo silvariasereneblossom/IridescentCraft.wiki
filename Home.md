@@ -9,30 +9,25 @@ Living documentation for IridescentCraft, a progression-focused expert-lite Mine
 ### Design
 The canonical design reference for all modpack systems.
 
-- [Master Design Document](design/master.md) — Complete system specifications (Parts I-XII)
-- [Design Changelog](design/changelog.md) — Tracked changes to design across sessions
+- [[Master Design Document]] — Complete system specifications (Parts I-XXIX)
+- [[Design Changelog]] — Tracked changes to design across sessions
 
-### Progression
-- [Progression Overview](progression/overview.md) — Tier system, dimension gates, unlock paths
+### Reference
+- [[Progression Overview]] — Tier system, dimension gates, unlock paths
+- [[Classes and Races]] — 10 classes, 7+ races, glass cannon mechanics
+- [[Systems Overview]] — Death penalty, scaling, enchantments, affixes, skills, loot, food
+- [[Tetra Materials]] — 20 modded metal material definitions for Tetra tool crafting
 
-### Classes & Races
-- [Classes & Races Overview](classes/overview.md) — 10 classes, 7+ races, glass cannon mechanics
+### Technical
+- [[KubeJS Overview]] — Script reference, event compatibility, datapack loading
+- [[Mod Overview]] — Key mods by tier, config changes
 
-### Systems
-- [Systems Overview](systems/overview.md) — Death penalty, scaling, enchantments, affixes, skills, loot, food
-
-### KubeJS & Technical
-- [KubeJS Overview](kubejs/overview.md) — Script reference, event compatibility, datapack loading
-
-### Mods
-- [Mod Overview](mods/overview.md) — Key mods by tier, config changes
-
-### Known Issues
-- [Issue Tracker](known-issues/tracker.md) — Active bugs, testing needed, resolved
+### Tracking
+- [[Known Issues]] — Active bugs, testing needed, resolved
 
 ### Meta
-- [Style Guide](meta/style-guide.md) — Writing conventions for wiki pages
-- [License](LICENSE.md) — Standard's Petty Software License v2.0
+- [[Style Guide]] — Writing conventions for wiki pages
+- [[License|License]] — Standard's Petty Software License v2.0
 
 ---
 
@@ -62,6 +57,13 @@ The canonical design reference for all modpack systems.
 | Waystone recipes | Implemented | Boss-drop gated crafting, all variants |
 | Cross-mod recipe audit | Implemented | 30+ tier-breaking recipes blocked across 8 mods |
 | Mod config audit | Implemented | ScalingMobs, Champions, Apotheosis configs aligned to design |
+| Config review pass | Implemented | Easy Anvils verified, Disenchanting/Table of XP/DarkOrb T2-gated, Azukaar's stat scaling zeroed, Icarus T3-gated, Aethersteel T4, Terramity guns/armor removed |
+| Tetra integration | Implemented | 20 modded metal materials via Paxi datapack (`icraft_tetra_materials`), T1-T4, including Abyss + F&A metals |
+| Serene Seasons documentation | Implemented | 4-page Patchouli Codex entry for seasonal farming |
+| Mekanism balance overhaul | Implemented | Generator nerfs, 2x RF costs, Digital Miner recipe change, tool/armor removal |
+| Food system overhaul | Implemented | Hunger drain 2.5x, seed drops 5%, structure food reduction, spawn protection |
+| Farmer's Delight cooking conversion | Implemented | 70 recipes converted to Farmer's Delight cooking |
+| Ad Astra integration | In progress | 5 planets, post-T4 endgame, MekaSuit Mk2, planetary extraction, space enchantments |
 
 ---
 

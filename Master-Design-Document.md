@@ -5510,7 +5510,7 @@ FerriteCore + ModernFix reduce baseline by ~1-2 GB, but 80+ mods still need head
 
 ### Cross-Referenced Against All Design Documents
 
-*Last updated: 2026-03-15. Cross-referenced against finalized modlist.*
+*Last updated: 2026-03-16. Cross-referenced against finalized modlist.*
 
 Total mods in list: ~390 (including libraries, APIs, compat layers)
 
@@ -5564,21 +5564,21 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 
 | Mod | Interaction | Action Needed |
 |---|-----------|-------------|
-| Easy Anvils | Reduces anvil costs/removes “too expensive” cap | CONFIGURE CAREFULLY. Your death penalty relies on repair costs being meaningful. If Easy Anvils trivializes repairs, the death penalty has no teeth. Recommend: keep “too expensive” removal (Apotheosis needs high-level enchants to be combinable) but do NOT reduce XP costs. |
+| Easy Anvils | Reduces anvil costs/removes “too expensive” cap | RESOLVED (2026-03-16). Verified correct — “too expensive” removed, repair costs at 1.0+. Death penalty retains teeth. No changes needed. |
 | Easy Magic | Reroll enchanting table, keep lapis on pickup | Fine as-is. Doesn’t undermine Apotheosis enchanting balance. |
-| Disenchanting | Extract enchants from items | GATE TO TIER 2+. If free from Tier 1, players can strip enchants from found gear and trivialize early enchanting progression. |
-| Enchantment Transfer | Move enchants between items | GATE TO TIER 2+. Same reasoning as Disenchanting. |
+| Disenchanting | Extract enchants from items | RESOLVED (2026-03-16). Recipe gated to T2 (requires 4x `thermal:steel_ingot`). |
+| Enchantment Transfer | Move enchants between items | RESOLVED (2026-03-16). No gating needed — works through vanilla anvil, XP cost is the gate. |
 | Merge Enchantments | Combine enchanted books | Fine — QoL for anvil work. |
 | Enchantment Level Cap Indicator | Shows when enchant is at max level | Good QoL for Apotheosis above-vanilla levels. Keep. |
 | Tax Free Levels | Flattens XP level cost curve | REVIEW. Your XP economy assumes XP is valuable. If Tax Free Levels makes high levels trivially cheap, repair costs and respec costs lose meaning. May need to disable or configure to maintain cost curve. |
-| Table Of Expieriance | Store/retrieve XP from a block | GATE TO TIER 2. Free XP banking from Tier 1 undermines early-game XP scarcity. |
-| DarkOrb - Orb of Origin Recipes | Adds recipes for Orb of Origin (respec item) | REVIEW. If Orb of Origin is too easy to craft, race/origin respeccing becomes trivial. Gate recipe behind appropriate tier materials. |
+| Table Of Expieriance | Store/retrieve XP from a block | RESOLVED (2026-03-16). Recipe gated to T2 (requires 4x `thermal:steel_ingot`). |
+| DarkOrb - Orb of Origin Recipes | Adds recipes for Orb of Origin (respec item) | RESOLVED (2026-03-16). Recipe gated to T2 (4x steel + 4x amethyst + heart of the sea). Resets ALL Origins layers (can't be configured per-layer). |
 
 #### Combat & Difficulty
 
 | Mod | Interaction | Action Needed |
 |---|-----------|-------------|
-| Azukaar’s Fair Difficulty Overhaul | Modifies mob damage/health scaling | CHECK FOR CONFLICT with ScalingMobs. Both modify mob stats. If Azukaar’s applies multipliers ON TOP of ScalingMobs, your Tier 4 mobs hit 2x harder than designed. Either disable Azukaar’s stat scaling and keep only its behavior changes, or remove it entirely. |
+| Azukaar’s Fair Difficulty Overhaul | Modifies mob damage/health scaling | RESOLVED (2026-03-16). All stat scaling zeroed out (damage, luck, XP multipliers). Behavior features kept (hunger nerf, night purge, no-sleep enforcement, respawn distance). No conflict with ScalingMobs. |
 | Armor Damage Limit | Caps how much durability armor loses per hit | REVIEW. Your death penalty removes % durability on death. If Armor Damage Limit also caps combat durability loss too aggressively, armor never needs repair from combat — only from death. This might be fine (death penalty is the main durability sink) or might make Soulbound too easy to ignore. |
 | KeepDurable1.20.1 | Prevents items from breaking (0 durability = unusable but not destroyed) | THIS IS YOUR INERT SYSTEM. Keep. This mod likely implements the “items go inert at 0 durability” behavior you designed. Verify it works as expected. |
 | Cut Through | Attacks hit multiple mobs in a swing | Fine — good melee QoL. Synergizes with Berserker/Crowd Control builds. |
@@ -5593,7 +5593,7 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 | Meet Your Fight | Adds custom boss encounters | REVIEW tier placement. Assign Meet Your Fight bosses to appropriate dimension tiers and verify loot doesn’t bypass tier gating. |
 | Ender Dragon Fight Remastered | Overhauls the Ender Dragon fight | REVIEW. The End is Tier 3. Ensure the remastered fight difficulty matches Tier 3 expectations and doesn’t conflict with More Dragon Eggs. |
 | More Dragon Eggs | Multiple dragon eggs obtainable | Fine — allows multiple players to get eggs. Review if dragon eggs are used in any gated recipes. |
-| Configurable Extra Mob Drops | Adds configurable drops to mobs | REVIEW. Ensure custom drops don’t bypass tier-gated material acquisition. |
+| Configurable Extra Mob Drops | Adds configurable drops to mobs | RESOLVED (2026-03-16). Audited — all entries empty, no tier-breaking drops configured. |
 | Mahou Tsukai + Mahou Tsukai Combat | Magic combat system | REVIEW interaction with Iron’s Spells ‘n Spellbooks and Ars Nouveau. Three magic systems could overlap. Ensure Mahou Tsukai spells don’t trivialize content that Iron’s Spells or Ars Nouveau are designed to gate. |
 
 #### Food & Hunger
@@ -5610,7 +5610,7 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 |---|-----------|-------------|
 | XP from Crops | Farming gives XP | Fine — diversifies XP sources beyond combat. Helps Artificer builds that farm more than fight. |
 | Experienced Crops | Similar — crops give XP | CHECK if this stacks with XP from Crops. If both are active, farming becomes the dominant XP source and undermines combat XP value. Pick one or configure them to not stack. |
-| Table Of Expieriance | XP storage block | Gate to Tier 2 as noted above. |
+| Table Of Expieriance | XP storage block | RESOLVED (2026-03-16). Gated to T2 as noted above. |
 
 #### Gear & Items
 
@@ -5630,18 +5630,18 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 | Mod | Interaction | Action Needed |
 |---|-----------|-------------|
 | Difficult Caves | Harder cave mobs/generation | CHECK interaction with ScalingMobs Overworld config. If Difficult Caves adds its own mob scaling on top of ScalingMobs, Overworld caves become harder than designed. May be fine (caves SHOULD be harder than surface) but verify the numbers. |
-| Serene Seasons | Seasonal weather | Fine aesthetically. CHECK if seasons affect crop growth — this interacts with Spice of Life and farming XP. If winter kills crops, that’s a significant food economy change. |
+| Serene Seasons | Seasonal weather | RESOLVED (2026-03-16). Seasons DO affect crop growth — winter kills crops unless grown in greenhouse (glass-enclosed, torch-lit). 4-page Patchouli Codex entry added explaining seasonal farming, winter crop death, greenhouse bypass. |
 | The Abyss: The Other Side | Is this your Abyss implementation, or a separate mod? If separate, CHECK if it conflicts with the custom Abyss dungeon design (which uses RFTools Dimensions). If this IS the Abyss, the endgame design doc needs updating. |
 | Twilight Aether | Bridges Twilight Forest and Aether content | REVIEW. Both Twilight Forest (Tier 2) and Aether (Tier 2) are designed dimensions. Ensure Twilight Aether content respects the tier boundary and doesn’t let players skip intended progression. |
-| Aethersteel | Adds Aether-themed materials/items | REVIEW. If Aethersteel adds craftable gear, ensure it fits within Tier 2 (Aether tier) power level and doesn’t bypass later tiers. |
+| Aethersteel | Adds Aether-themed materials/items | RESOLVED (2026-03-16). Moved to T4 endgame. Worldgen disabled via biome modifier override datapack. 17 items added to T4 AStages restrictions. Ore replacement added (appears as holystone until T4). |
 | Deimos | Adds dimension content | REVIEW tier placement if it adds a new dimension. Assign to appropriate tier. |
 
 #### Flight
 
 | Mod | Interaction | Action Needed |
 |---|-----------|-------------|
-| Icarus | Custom wings/flight mechanics | CHECK gating. If Icarus provides free flight before Tier 4 Elytra, it trivializes vertical dimensions (Aether, Deep Aether, Blue Skies). Gate Icarus wings to Tier 3-4 materials. |
-| Iron Jetpacks | Tiered jetpacks | Already designed as tiered by materials. Verify tier gating is enforced via AStages. |
+| Icarus | Custom wings/flight mechanics | RESOLVED (2026-03-16). All default recipes removed. 5 new T3 recipes added requiring diamond + phantom membrane. No longer trivializes vertical dimensions. |
+| Iron Jetpacks | Tiered jetpacks | RESOLVED (2026-03-16). Verified — uses single dynamic item ID with NBT, material gating already enforces tier progression. Cannot be AStages-gated by item ID. Documented in code. |
 
 #### Classes, Races & Leveling
 
@@ -5686,7 +5686,7 @@ These are in your list, weren’t part of design discussions, and don’t confli
 - **Magic:** Botania, Ars Nouveau, Forbidden & Arcanus, Occultism, Iron’s Spells ‘n Spellbooks (+ KubeJS addon)
 - **Identity/Social:** Create: Estrogen, Create: Genderless, Origins: Gender — cosmetic/identity mods. Fine.
 - **Libraries/APIs (not gameplay-relevant):** .connector, Addons Lib, Architectury, Apothic Attributes, AStages, AStagesPufferFishSkills, AttributeFix, Attributizer, Auudio, Balm, Blueprint, Bookshelf, Botarium, Caelus API, Citadel, Cloth Config v10 API, CodeChicken Lib, CoFH Core, Collective, Common Networking, Configured, Connector Extras, CorgiLib, CoroUtil, CreativeCore, Crust, Cucumber Library, Cupboard utilities, Curios API, Cynosure, Data Anchor, EdivadLib, Forgified Fabric API, ForgeEndertech, GeckoLib 4, GlitchCore, Iceberg, InsaneLib, Integrated API, Item Filters, Kotlin for Forge, KubeJS suite (KubeJS, Rhino, ProbeJS, KubeJS Additions, KubeJS Botania, KubeJS Thermal, KubeJS Offline, KubeJSDelight, KubeJS Ars Nouveau), LibX, Library ferret, LionfishAPI, Lithostitched, Load My F***ing Tags, LootJS, Lootintegrations mod (+ cataclysm/ctov/dungeoncrawl/hopo/integrated/structory variants), McJtyLib, MaxHealthFix, Modonomicon, Moonlight Library, Necronomicon, OctoLib, Patchouli, Paxi, Placebo, Player Animator, PolyLib, Puzzles Lib, RAM-Compat, RAR-Compat, Resourceful Lib, Resourcefulconfig, Searchables, Sebastrn Lib, ShetiPhian-Core, Silent Lib, Sinytra Connector, SmartBrainLib, Smooth Boot (Reloaded), Smoothchunk mod, Structure Gel API, Structurize, SuperMartijn642’s Config Library, SuperMartijn642’s Core Lib, TenshiLib, TerraBlender, Titanium, UI Library Mod, Valhelsia Core, YetAnotherConfigLib, Zeta, spark, libIPN, AeroBlender, Celestial Core
-- **Dimension Mods (designed separately):** Biomes O’ Plenty, Blue Skies, The Aether, Deep Aether, Deeper and Darker, The Twilight Forest, The Undergarden, Bygone Nether, Tectonic, Terramity, Macaw’s Biomes O’ Plenty
+- **Dimension Mods (designed separately):** Biomes O’ Plenty, Blue Skies, The Aether, Deep Aether, Deeper and Darker, The Twilight Forest, The Undergarden, Bygone Nether, Tectonic, Terramity (guns/armor/gunsmith removed 2026-03-16; bosses/structures/mobs/accessories kept), Macaw’s Biomes O’ Plenty
 - **Progression/Questing:** FTB Quests, FTB Chunks, FTB Teams, FTB Ranks, FTB Essentials, FTB Library, FTB Backups 2, FTB Ultimine, AStages, CraftTweaker, JeiTweaker, JourneyMap/JourneyMap Integration
 - **Performance (non-conflicting):** Embeddium, Embeddium Extra, EntityCulling, Ferrite Core, ModernFix, Clumps, Fast Suite
 
@@ -5698,7 +5698,7 @@ These are in your list, weren’t part of design discussions, and don’t confli
 | REMOVE (stale files) | 0 confirmed, 2 to VERIFY (Connected Glass and Fusion 1.19.2 duplicates may still be in mods folder) |
 | Duplicate check | 1 (Origins appears twice — verify) |
 | MONITOR for conflicts | 4 (Starlight/ModernFix, Mobtimizations/Canary, No See No tick/ServerCore, BadOptimizations/Immersive Optimization) |
-| CONFIG REVIEW REQUIRED | 25 (Easy Anvils, Tax Free Levels, DarkOrb, Azukaar’s, Armor Damage Limit, Multiplayer Bosses, Progressive Bosses, Boss Ultimatum, Cataclysm Apotheosis addon, Meet Your Fight, Ender Dragon Fight Remastered, Configurable Extra Mob Drops, Mahou Tsukai, Hunger Overhaul, Absolutely Stuffed, Experienced Crops + XP from Crops, Difficult Caves, Icarus, Bigger Stacks, Footwork, Serene Seasons, The Abyss: The Other Side, Truly Modular suite, Relics, More Artifacts + Celestial Artifacts, Gods and Heroes RPG Classes, JustLevelingFork, Twilight Aether, Aethersteel, Deimos) |
+| CONFIG REVIEW REQUIRED | 11 RESOLVED 2026-03-16 (Easy Anvils, Disenchanting, Enchantment Transfer, Table of Experience, DarkOrb, Azukaar’s, Configurable Extra Mob Drops, Serene Seasons, Icarus, Iron Jetpacks, Aethersteel). Remaining: Tax Free Levels, Armor Damage Limit, Multiplayer Bosses, Progressive Bosses, Boss Ultimatum, Cataclysm Apotheosis addon, Meet Your Fight, Ender Dragon Fight Remastered, Mahou Tsukai, Hunger Overhaul, Absolutely Stuffed, Experienced Crops + XP from Crops, Difficult Caves, Bigger Stacks, Footwork, The Abyss: The Other Side, Truly Modular suite, Relics, More Artifacts + Celestial Artifacts, Gods and Heroes RPG Classes, JustLevelingFork, Twilight Aether, Deimos. |
 | ADD (critical) | 0 (both previously critical mods — Pufferfish’s Attributes and Improved Mobs — are now in modlist) |
 | ADD (recommended) | 5 (ImmediatelyFast, Oculus, Jade Addons, Equipment Compare, Light Overlay — all still missing) |
 | Fine as-is | ~360 |

@@ -5536,25 +5536,25 @@ Status: Both still present. Both are broad optimization mods. Usually safe toget
 | Pufferfish’s Attributes | Required for Pufferfish’s Skills custom trees. Provides melee_damage, ranged_damage, magic_damage, life_steal, resistance_shred, fortune, mining_speed attributes that ALL skill tree nodes use. | RESOLVED — now in modlist |
 | Improved Mobs | Designed extensively into enemy scaling. Mobs using gear, breaking blocks, coordinating attacks, per-dimension AI config. Without this, Tier 3-4 dimension combat mechanics don’t work. | RESOLVED — now in modlist |
 
-#### Recommended (Still Missing)
+#### Recommended (Previously Missing — All Now Installed)
 
-| Mod | Why | Priority |
+| Mod | Why | Status |
 |---|---|--------|
-| ImmediatelyFast | 10-20% FPS gain on top of Embeddium. Optimizes GUI, text, item rendering. | HIGH |
-| Oculus | Shader support via Embeddium. Only if shader support is wanted. | MEDIUM |
-| Jade Addons | Better tooltips for Create, Mekanism, Thermal, Ars Nouveau machines. Without it, Jade shows limited info for modded blocks. | MEDIUM |
-| Equipment Compare | Side-by-side stat comparison on gear hover. Critical with Apotheosis affixes + enchantments + Mythic levels making gear comparison complex. | MEDIUM |
-| Light Overlay | F7 light level display. Important for mob-proofing bases, especially with Improved Mobs making mobs break blocks to reach players. | MEDIUM |
+| ImmediatelyFast | 10-20% FPS gain on top of Embeddium. Optimizes GUI, text, item rendering. | RESOLVED — NOW INSTALLED |
+| Oculus | Shader support via Embeddium. Only if shader support is wanted. | RESOLVED — NOW INSTALLED |
+| Jade Addons | Better tooltips for Create, Mekanism, Thermal, Ars Nouveau machines. Without it, Jade shows limited info for modded blocks. | RESOLVED — NOW INSTALLED |
+| Equipment Compare | Side-by-side stat comparison on gear hover. Critical with Apotheosis affixes + enchantments + Mythic levels making gear comparison complex. | RESOLVED — NOW INSTALLED |
+| Light Overlay | F7 light level display. Important for mob-proofing bases, especially with Improved Mobs making mobs break blocks to reach players. | RESOLVED — NOW INSTALLED |
 
-#### Optional (Nice to Have)
+#### Optional (Previously Nice to Have — All Now Installed)
 
-| Mod | Why | Priority |
+| Mod | Why | Status |
 |-----|-----|---------|
-| Lazy DFU | Faster startup (10-30s saved). No gameplay impact. | LOW |
-| Alternate Current | Efficient redstone. Matters for complex Create/Mekanism factories. | LOW |
-| Ksyxis | Faster world join. | LOW |
-| Just Enough Effect Descriptions | Shows what potion effects do in JEI. Useful with class buffs, Champion debuffs, dimension mechanics. | LOW |
-| Transmog | Item appearance customization at Transmogrification Table. Complements Cosmetic Armor Reworked for endgame cosmetics. | LOW |
+| LazyDFU [UNOFFICIAL PORT] | Faster startup (10-30s saved). No gameplay impact. | RESOLVED — NOW INSTALLED |
+| Alternate Current | Efficient redstone. Matters for complex Create/Mekanism factories. | RESOLVED — NOW INSTALLED |
+| Ksyxis | Faster world join. | RESOLVED — NOW INSTALLED |
+| Just Enough Effect Descriptions (JEED) | Shows what potion effects do in JEI. Useful with class buffs, Champion debuffs, dimension mechanics. | RESOLVED — NOW INSTALLED |
+| Transmog | Item appearance customization at Transmogrification Table. Complements Cosmetic Armor Reworked for endgame cosmetics. | RESOLVED — NOW INSTALLED |
 
 #### Review Required
 
@@ -5669,6 +5669,16 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 | Fusion | Was flagged as 1.19.2 duplicate (.duplicate jar). | RESOLVED — confirmed removed (2026-03-16). |
 | Origins appears twice | Origins listed twice in modlist. Confirmed NOT the custom `iridescent_classes.jar` (displays as "Iridescent Classes & Races"). Likely Origins mod double-listed via Sinytra Connector Fabric shim. | CONFIRMED HARMLESS — the custom jar's stale origin layer override (`replace: false`) is a potential dependency if Paxi datapack load order changes. |
 
+#### Newly Added Mods (2026-03-16)
+
+| Mod | Category | Status |
+|-----|----------|--------|
+| Ad Astra | Endgame (post-T4) space dimension mod. 5 planets (Moon, Mars, Mercury, Venus, Glacio) at 7x-12x difficulty. Requires T4 gate + recipe gating. Full integration design doc exists. | BEING IMPLEMENTED |
+| Tetra + Tetracelium | Tetra weapon/tool overhaul + compat module. Custom material datapack created (`icraft_tetra_materials`) covering 15 metals across all 4 tiers. | IMPLEMENTED |
+| Soul Fire'd | Adds soul fire mechanics for Nether content. Confirmed acceptable. | Fine as-is |
+| Cobweb | Crystal Nest library/API mod. No gameplay impact. | Neutral (library) |
+| mutil | Tetra's library dependency. No gameplay impact. | Neutral (library) |
+
 ---
 
 #### Neutral Mods (Fine As-Is)
@@ -5700,8 +5710,10 @@ These are in your list, weren’t part of design discussions, and don’t confli
 | MONITOR for conflicts | 4 (Starlight/ModernFix, Mobtimizations/Canary, No See No tick/ServerCore, BadOptimizations/Immersive Optimization) |
 | CONFIG REVIEW REQUIRED | 11 RESOLVED 2026-03-16 (Easy Anvils, Disenchanting, Enchantment Transfer, Table of Experience, DarkOrb, Azukaar’s, Configurable Extra Mob Drops, Serene Seasons, Icarus, Iron Jetpacks, Aethersteel). Remaining: Tax Free Levels, Armor Damage Limit, Multiplayer Bosses, Progressive Bosses, Boss Ultimatum, Cataclysm Apotheosis addon, Meet Your Fight, Ender Dragon Fight Remastered, Mahou Tsukai, Hunger Overhaul, Absolutely Stuffed, Experienced Crops + XP from Crops, Difficult Caves, Bigger Stacks, Footwork, The Abyss: The Other Side, Truly Modular suite, Relics, More Artifacts + Celestial Artifacts, Gods and Heroes RPG Classes, JustLevelingFork, Twilight Aether, Deimos. |
 | ADD (critical) | 0 (both previously critical mods — Pufferfish’s Attributes and Improved Mobs — are now in modlist) |
-| ADD (recommended) | 5 (ImmediatelyFast, Oculus, Jade Addons, Equipment Compare, Light Overlay — all still missing) |
-| Fine as-is | ~360 |
+| ADD (recommended) | 0 (all 5 previously recommended mods now installed: ImmediatelyFast, Oculus, Jade Addons, Equipment Compare, Light Overlay) |
+| ADD (optional) | 0 (all 5 previously optional mods now installed: LazyDFU, Alternate Current, Ksyxis, JEED, Transmog) |
+| Newly added | 5 (Ad Astra — BEING IMPLEMENTED, Tetra + Tetracelium — IMPLEMENTED, Soul Fire’d — fine, Cobweb — library, mutil — library) |
+| Fine as-is | ~365 |
 
 ---
 

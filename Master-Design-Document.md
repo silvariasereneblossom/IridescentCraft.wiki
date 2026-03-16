@@ -5665,9 +5665,9 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 
 | Entry | Issue | Status |
 |-------|-------|--------|
-| Connected Glass | Was flagged as 1.19.2 duplicate (connectedglass-1.1.13-forge-mc1.19.2.jar.duplicate). Connected Glass is in the current modlist, so the correct version appears to be installed. | VERIFY the .duplicate file has been removed. If the 1.19.2 jar is still in the mods folder alongside the correct version, delete the old one. |
-| Fusion | Was flagged as 1.19.2 duplicate (fusion-1.2.7b-forge-mc1.19.2.jar.duplicate). Fusion is in the current modlist, so the correct version appears to be installed. | VERIFY the .duplicate file has been removed. If the 1.19.2 jar is still in the mods folder alongside the correct version, delete the old one. |
-| Origins appears twice | Origins is listed twice in the modlist. Confirmed NOT the custom `iridescent_classes.jar` (which displays as "Iridescent Classes & Races"). Likely Origins mod double-listed via Sinytra Connector Fabric shim. | LOW RISK — monitor but probably harmless. The custom jar's stale origin layer override (`replace: false`) is a potential dependency if Paxi datapack load order changes. |
+| Connected Glass | Was flagged as 1.19.2 duplicate (.duplicate jar). | RESOLVED — confirmed removed (2026-03-16). |
+| Fusion | Was flagged as 1.19.2 duplicate (.duplicate jar). | RESOLVED — confirmed removed (2026-03-16). |
+| Origins appears twice | Origins listed twice in modlist. Confirmed NOT the custom `iridescent_classes.jar` (displays as "Iridescent Classes & Races"). Likely Origins mod double-listed via Sinytra Connector Fabric shim. | CONFIRMED HARMLESS — the custom jar's stale origin layer override (`replace: false`) is a potential dependency if Paxi datapack load order changes. |
 
 ---
 

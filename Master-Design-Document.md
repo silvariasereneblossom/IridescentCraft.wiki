@@ -5510,31 +5510,33 @@ FerriteCore + ModernFix reduce baseline by ~1-2 GB, but 80+ mods still need head
 
 ### Cross-Referenced Against All Design Documents
 
-Total mods in list: ~406 (including libraries, APIs, compat layers)
+*Last updated: 2026-03-15. Cross-referenced against finalized modlist.*
 
-AI-Improvements — REMOVE
-Problem: Directly conflicts with Improved Mobs (which you need to add) AND potentially with Champions Unofficial. AI- Improvements modifies mob pathfinding and targeting at a low level. When Champions adds its own AI affixes (Blink, Commanding, Summoning) and Improved Mobs adds gear usage, block breaking, and coordination, three mods fighting over the same AI systems causes unpredictable behavior. Action: Remove AI-Improvements. Improved Mobs handles behavioral AI, Champions handles elite affixes, and Cataclysmic Combat handles animation improvements. AI-Improvements is redundant.
+Total mods in list: ~390 (including libraries, APIs, compat layers)
 
-Starlight + ModernFix — POTENTIAL REDUNDANCY
-Problem: On 1.20.1, ModernFix includes light engine optimizations that overlap with Starlight. Having both installed can cause conflicts or at minimum wasted processing. Action: Test with both installed — some 1.20.1 builds of ModernFix defer to Starlight if present. If you see light engine errors in logs, remove Starlight and let ModernFix handle it. Monitor this.
+AI-Improvements — RESOLVED (REMOVED)
+Previously recommended for removal due to conflicts with Improved Mobs and Champions Unofficial. AI-Improvements is no longer in the modlist. No action needed.
 
-Mobtimizations + Canary — POTENTIAL OVERLAP
-Problem: Both optimize mob AI and spawning. Mobtimizations specifically targets spawn event optimization, while Canary (Lithium port) optimizes pathfinding and collision. They CAN coexist, but test for entity behavior oddities — especially with your custom ScalingMobs + Champions + Improved Mobs stack. Action: Keep both for now. If mobs behave strangely (frozen, not pathfinding, not spawning Champions), remove Mobtimizations first.
+Starlight + ModernFix — MONITOR
+Status: Both still present. On 1.20.1, ModernFix includes light engine optimizations that overlap with Starlight. Having both installed can cause conflicts or at minimum wasted processing. Action: Test with both installed — some 1.20.1 builds of ModernFix defer to Starlight if present. If you see light engine errors in logs, remove Starlight and let ModernFix handle it. Monitor this.
 
-No See, No tick + ServerCore — OVERLAP
-Problem: Both manage entity activation/ticking ranges. If both are active with different configs, mobs might not tick when they should (breaking ScalingMobs scaling, Champions affix behavior, Improved Mobs AI). Action: Use ServerCore as the primary entity management tool. Disable or remove No See, No tick, OR configure them identically. Don’t have two mods fighting over which entities tick.
+Mobtimizations + Canary — MONITOR
+Status: Both still present. Both optimize mob AI and spawning. Mobtimizations specifically targets spawn event optimization, while Canary (Lithium port) optimizes pathfinding and collision. They CAN coexist, but test for entity behavior oddities — especially with your custom ScalingMobs + Champions + Improved Mobs stack. Action: Keep both for now. If mobs behave strangely (frozen, not pathfinding, not spawning Champions), remove Mobtimizations first.
 
-BadOptimizations + Immersive Optimization — CHECK COMPAT
-Problem: Both are broad optimization mods. Usually safe together but worth monitoring for conflicts. Less risky than the above items. Action: Keep both. If startup errors mention either mod, investigate.
+No See, No tick + ServerCore — MONITOR
+Status: Both still present. Both manage entity activation/ticking ranges. If both are active with different configs, mobs might not tick when they should (breaking ScalingMobs scaling, Champions affix behavior, Improved Mobs AI). Action: Use ServerCore as the primary entity management tool. Disable or remove No See, No tick, OR configure them identically. Don’t have two mods fighting over which entities tick.
+
+BadOptimizations + Immersive Optimization — MONITOR
+Status: Both still present. Both are broad optimization mods. Usually safe together but worth monitoring for conflicts. Less risky than the above items. Action: Keep both. If startup errors mention either mod, investigate.
 
 #### Critical (Required by Design Documents)
 
-| Mod | Why | Design Doc Reference |
-|-----|-----|---------------------|
-| Pufferfish’s Attributes | Required for Pufferfish’s Skills custom trees. Provides melee_damage, ranged_damage, magic_damage, life_steal, resistance_shred, fortune, mining_speed attributes that ALL skill tree nodes use. | skill_tree_design.md — every node references puffish_attributes |
-| Improved Mobs | Designed extensively into enemy scaling. Mobs using gear, breaking blocks, coordinating attacks, per-dimension AI config. Without this, Tier 3-4 dimension combat mechanics don’t work. | enemy_scaling_design.md — every dimension section references it |
+| Mod | Why | Status |
+|-----|-----|--------|
+| Pufferfish’s Attributes | Required for Pufferfish’s Skills custom trees. Provides melee_damage, ranged_damage, magic_damage, life_steal, resistance_shred, fortune, mining_speed attributes that ALL skill tree nodes use. | RESOLVED — now in modlist |
+| Improved Mobs | Designed extensively into enemy scaling. Mobs using gear, breaking blocks, coordinating attacks, per-dimension AI config. Without this, Tier 3-4 dimension combat mechanics don’t work. | RESOLVED — now in modlist |
 
-#### Recommended (Fills QoL Gaps)
+#### Recommended (Still Missing)
 
 | Mod | Why | Priority |
 |---|---|--------|
@@ -5543,6 +5545,7 @@ Problem: Both are broad optimization mods. Usually safe together but worth monit
 | Jade Addons | Better tooltips for Create, Mekanism, Thermal, Ars Nouveau machines. Without it, Jade shows limited info for modded blocks. | MEDIUM |
 | Equipment Compare | Side-by-side stat comparison on gear hover. Critical with Apotheosis affixes + enchantments + Mythic levels making gear comparison complex. | MEDIUM |
 | Light Overlay | F7 light level display. Important for mob-proofing bases, especially with Improved Mobs making mobs break blocks to reach players. | MEDIUM |
+
 #### Optional (Nice to Have)
 
 | Mod | Why | Priority |
@@ -5569,6 +5572,8 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 | Enchantment Level Cap Indicator | Shows when enchant is at max level | Good QoL for Apotheosis above-vanilla levels. Keep. |
 | Tax Free Levels | Flattens XP level cost curve | REVIEW. Your XP economy assumes XP is valuable. If Tax Free Levels makes high levels trivially cheap, repair costs and respec costs lose meaning. May need to disable or configure to maintain cost curve. |
 | Table Of Expieriance | Store/retrieve XP from a block | GATE TO TIER 2. Free XP banking from Tier 1 undermines early-game XP scarcity. |
+| DarkOrb - Orb of Origin Recipes | Adds recipes for Orb of Origin (respec item) | REVIEW. If Orb of Origin is too easy to craft, race/origin respeccing becomes trivial. Gate recipe behind appropriate tier materials. |
+
 #### Combat & Difficulty
 
 | Mod | Interaction | Action Needed |
@@ -5579,8 +5584,18 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 | Cut Through | Attacks hit multiple mobs in a swing | Fine — good melee QoL. Synergizes with Berserker/Crowd Control builds. |
 | Footwork | Dodge/movement mechanics | CHECK for conflict with Better Combat. Both modify combat movement. If they fight over dodge/dash, one should be disabled. Also check if Estrogen’s dash conflicts. |
 | Too Fast | Prevents “moved too quickly” server kicks | ESSENTIAL. With class speed bonuses, Agility skill nodes, and high movement speed builds, vanilla’s speed check will kick players constantly. Keep. |
-| Multiplayer Bosses | Scales boss HP for multiplayer | REVIEW interaction with Progressive Bosses. If both scale boss HP, bosses in multiplayer become exponentially tanky (Progressive scaling × multiplayer scaling). May need to reduce Progressive Bosses multipliers when Multiplayer Bosses is active. |
+| Multiplayer Bosses | Scales boss HP for multiplayer | REVIEW interaction with Progressive Bosses. Both are present. If both scale boss HP, bosses in multiplayer become exponentially tanky (Progressive scaling x multiplayer scaling). May need to reduce Progressive Bosses multipliers when Multiplayer Bosses is active. |
+| Progressive Bosses | Scales boss difficulty over time | REVIEW interaction with Multiplayer Bosses (see above) and with Boss Ultimatum. Multiple boss-scaling mods can compound. |
+| Boss Ultimatum | Modifies boss encounters | REVIEW interaction with Progressive Bosses and Multiplayer Bosses. Three mods all modifying boss behavior can create unpredictable stacking. Decide which mod handles what aspect of boss scaling. |
 | No Hostiles Around Campfire | Safe zone around campfires | Fine for Tier 1-2. Consider disabling in Tier 3-4 dimensions where constant threat is the design intent (Nether’s Infernal Rage, Undergarden’s attrition). |
+| Cataclysmic Combat | Combat animation improvements for Cataclysm bosses | Fine — complements Better Combat. Keep. |
+| Cataclysm Apotheosis addon | Adds Apotheosis affix support to Cataclysm items | REVIEW. Ensure affix tiers on Cataclysm gear match intended tier gating. Cataclysm gear is generally Tier 3-4, so affixes should match. |
+| Meet Your Fight | Adds custom boss encounters | REVIEW tier placement. Assign Meet Your Fight bosses to appropriate dimension tiers and verify loot doesn’t bypass tier gating. |
+| Ender Dragon Fight Remastered | Overhauls the Ender Dragon fight | REVIEW. The End is Tier 3. Ensure the remastered fight difficulty matches Tier 3 expectations and doesn’t conflict with More Dragon Eggs. |
+| More Dragon Eggs | Multiple dragon eggs obtainable | Fine — allows multiple players to get eggs. Review if dragon eggs are used in any gated recipes. |
+| Configurable Extra Mob Drops | Adds configurable drops to mobs | REVIEW. Ensure custom drops don’t bypass tier-gated material acquisition. |
+| Mahou Tsukai + Mahou Tsukai Combat | Magic combat system | REVIEW interaction with Iron’s Spells ‘n Spellbooks and Ars Nouveau. Three magic systems could overlap. Ensure Mahou Tsukai spells don’t trivialize content that Iron’s Spells or Ars Nouveau are designed to gate. |
+
 #### Food & Hunger
 
 | Mod | Interaction | Action Needed |
@@ -5588,6 +5603,7 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 | Hunger Overhaul | Modifies hunger/saturation mechanics | CONFIGURE alongside Spice of Life: Carrot Edition. Both modify food. Ensure they’re complementary, not conflicting. Hunger Overhaul can make food less effective, which pairs well with Spice of Life’s “eat variety” incentive. |
 | Sleep Hunger | Lose hunger while sleeping | Fine — minor realism addition. Doesn’t conflict with food systems. |
 | Absolutely Stuffed | Extended saturation system | CHECK interaction with Spice of Life. If Absolutely Stuffed lets players stay full indefinitely, it undermines Spice of Life’s “eat new foods” pressure. |
+
 #### XP Economy
 
 | Mod | Interaction | Action Needed |
@@ -5595,6 +5611,7 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 | XP from Crops | Farming gives XP | Fine — diversifies XP sources beyond combat. Helps Artificer builds that farm more than fight. |
 | Experienced Crops | Similar — crops give XP | CHECK if this stacks with XP from Crops. If both are active, farming becomes the dominant XP source and undermines combat XP value. Pick one or configure them to not stack. |
 | Table Of Expieriance | XP storage block | Gate to Tier 2 as noted above. |
+
 #### Gear & Items
 
 | Mod | Interaction | Action Needed |
@@ -5603,6 +5620,11 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 | Armor Unlocked | Lets non-armor items go in armor slots | Fine — enables creative builds. |
 | Treasure Reforging | Apotheosis reforging system | Already designed into the affix system. Verify gating matches: Tier 1 basic, Tier 2 rare, Tier 3 epic, Tier 4 mythic reforging. |
 | Furnace Recycle | Smelt gear back into materials | Fine — helps with gear economy. Unwanted affix gear can be recycled rather than trashed. |
+| Truly Modular suite | Truly Modular, Truly Modular: Archery, Truly Modular: Armory, Truly Modular: Arsenal, Truly Modular Create Compat | REVIEW. Adds modular weapon/armor crafting. This is a parallel gear progression system alongside Apotheosis affixes. Ensure modular weapons don’t outclass affix weapons at the same tier, or gate Truly Modular materials behind tier-appropriate dimensions. |
+| Relics | Adds unique relic items with special abilities | REVIEW tier gating. Relics can be very powerful. Ensure relic acquisition is gated behind appropriate tiers via AStages or loot tables. |
+| More Artifacts + Celestial Artifacts | Additional artifact items | REVIEW. Combined with base Artifacts mod, this is a large pool of equippable items. Ensure powerful artifacts don’t bypass tier gating. |
+| Simply Swords | Unique weapon types | Fine — diversifies combat options. Verify strongest swords are tier-gated. |
+
 #### Dimensions & Worldgen
 
 | Mod | Interaction | Action Needed |
@@ -5610,6 +5632,9 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 | Difficult Caves | Harder cave mobs/generation | CHECK interaction with ScalingMobs Overworld config. If Difficult Caves adds its own mob scaling on top of ScalingMobs, Overworld caves become harder than designed. May be fine (caves SHOULD be harder than surface) but verify the numbers. |
 | Serene Seasons | Seasonal weather | Fine aesthetically. CHECK if seasons affect crop growth — this interacts with Spice of Life and farming XP. If winter kills crops, that’s a significant food economy change. |
 | The Abyss: The Other Side | Is this your Abyss implementation, or a separate mod? If separate, CHECK if it conflicts with the custom Abyss dungeon design (which uses RFTools Dimensions). If this IS the Abyss, the endgame design doc needs updating. |
+| Twilight Aether | Bridges Twilight Forest and Aether content | REVIEW. Both Twilight Forest (Tier 2) and Aether (Tier 2) are designed dimensions. Ensure Twilight Aether content respects the tier boundary and doesn’t let players skip intended progression. |
+| Aethersteel | Adds Aether-themed materials/items | REVIEW. If Aethersteel adds craftable gear, ensure it fits within Tier 2 (Aether tier) power level and doesn’t bypass later tiers. |
+| Deimos | Adds dimension content | REVIEW tier placement if it adds a new dimension. Assign to appropriate tier. |
 
 #### Flight
 
@@ -5617,6 +5642,16 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 |---|-----------|-------------|
 | Icarus | Custom wings/flight mechanics | CHECK gating. If Icarus provides free flight before Tier 4 Elytra, it trivializes vertical dimensions (Aether, Deep Aether, Blue Skies). Gate Icarus wings to Tier 3-4 materials. |
 | Iron Jetpacks | Tiered jetpacks | Already designed as tiered by materials. Verify tier gating is enforced via AStages. |
+
+#### Classes, Races & Leveling
+
+| Mod | Interaction | Action Needed |
+|---|-----------|-------------|
+| Gods and Heroes RPG Classes | RPG class system | REVIEW interaction with Iridescent Classes & Races. If both provide class systems, they may conflict or create redundancy. Clarify which mod handles the 10-class system and which (if any) is supplementary. |
+| JustLevelingFork | Adds RPG-style leveling with stats | REVIEW interaction with Pufferfish’s Skills. Both provide character progression systems. Ensure they complement rather than compete — e.g., JustLevelingFork handles base stat leveling while Pufferfish’s Skills handles the skill tree. |
+| Origins (appears twice) + Origins++ + Origins: Gender | Race/origin system | CHECK why Origins appears twice in the modlist. May be Origins + Origins (Forge port) or an actual duplicate jar. Origins++ extends the origin system. Ensure all Origins mods work together and that race abilities match the 7-race design. |
+| Pehkui | Entity size scaling | Fine — likely used for race size differences. Verify it integrates properly with Origins race definitions. |
+
 #### Networking & Stability
 
 | Mod | Interaction | Action Needed |
@@ -5624,14 +5659,15 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 | Connectivity Mod | Fixes connection issues | Keep. Important for multiplayer with this many mods. |
 | PacketFixer | Fixes packet size issues | Keep. Large modpacks can exceed vanilla packet limits. |
 | FullStack Watchdog | Detects and reports server freezes | Keep for debugging. Disable in production if it causes log spam. |
-| Neruina | Catches and handles ticking entity crashes | ESSENTIAL. With ScalingMobs, Champions, and Improved Mobs all modifying entity behavior, ticking entity crashes are likely during development. Neruina prevents server- wide crashes from one bad entity. |
+| Neruina | Catches and handles ticking entity crashes | ESSENTIAL. With ScalingMobs, Champions, and Improved Mobs all modifying entity behavior, ticking entity crashes are likely during development. Neruina prevents server-wide crashes from one bad entity. |
+
 #### Stale/Duplicate Files
 
-| Entry | Issue |
-|-------|-------|
-| connectedglass-1.1.13-forge-mc1.19.2.jar.duplicate | Wrong MC version (1.19.2). Remove. |
-| fusion-1.2.7b-forge-mc1.19.2.jar.duplicate | Wrong MC version (1.19.2). Remove. |
-| Origins appears twice | Check if this is Origins + Origins Overhaul or an actual duplicate jar. |
+| Entry | Issue | Status |
+|-------|-------|--------|
+| Connected Glass | Was flagged as 1.19.2 duplicate (connectedglass-1.1.13-forge-mc1.19.2.jar.duplicate). Connected Glass is in the current modlist, so the correct version appears to be installed. | VERIFY the .duplicate file has been removed. If the 1.19.2 jar is still in the mods folder alongside the correct version, delete the old one. |
+| Fusion | Was flagged as 1.19.2 duplicate (fusion-1.2.7b-forge-mc1.19.2.jar.duplicate). Fusion is in the current modlist, so the correct version appears to be installed. | VERIFY the .duplicate file has been removed. If the 1.19.2 jar is still in the mods folder alongside the correct version, delete the old one. |
+| Origins appears twice | Origins is listed twice in the modlist. | CHECK if this is Origins (Fabric) + Origins (Forge port via Sinytra Connector), or Origins + a different Origins mod, or an actual duplicate jar. Only one Origins jar should be loaded. |
 
 ---
 
@@ -5639,28 +5675,36 @@ These mods are in your list and directly touch systems we’ve designed. They ne
 
 These are in your list, weren’t part of design discussions, and don’t conflict with anything. They’re neutral additions.
 
-- **Ambiance/Aesthetic:** AmbientSounds, Fallingleaves, Pretty Beaches, Pretty Rain, Sound Physics Remastered, Traveler’s Titles, Chat Heads, biomemusic mod, Beautiful Enchanted Books, Better Animations Collection, Prism, Highlighter
-- **Mob Additions:** Alex’s Mobs, Creeper Overhaul, Naturalist, Mutant Monsters, Savage & Ravage, Enemy Expansion, Nether Skeletons, Nether Zombies, Undead_revamp2, Majestic Menaces, Zombie Horse Spawn
-- **Structure Additions:** YUNG’s suite (all good — better vanilla structures), When Dungeons Arise, Structory/Towers, Explorify, Stalwart Dungeons, Valhelsia Structures, ChoiceTheorem’s Village, Integrated Dungeons and Structures, Keebsz’s Battle Towers, Moog’s End Structures, Unwrecked Ships, Waystone Towers, Cherry Samurai Temple, Cherry_Village, Villages & Pillages, Dungeons Plus, Epic Dungeons
-- **Boss Additions:** LuMoreBossesAndMobs, NovaBosses, Ultimate Bosses, Ultris: Boss Expansion, brutalbosses mod — all add to Progressive Bosses’ pool. Fine.
-- **Food/Cooking:** Brewin’ And Chewin’, Cultural Delights, Alex’s Delight, Nether’s Delight, Delightful, Refined Cooking, CookingForBlockheads, Farming for Blockheads — all feed into Spice of Life diversity. Good.
-- **Misc QoL:** Akashic Tome (all-in-one guide book), Morph-o-Tool (multi-tool wrench), FindMe (locate items in nearby chests), QuickStack, Visual Workbench, Comforts (sleeping bags/hammocks), CraftingTweaks, ToolStats, Advanced Hook Launchers, Supplementaries, Multi-Piston
-- **Tech/Automation:** CC: Tweaked (computers), Flux Networks (wireless RF), XNet (item/fluid/RF routing), Cable Tiers — all complement the tech tree without conflicting.
+- **Ambiance/Aesthetic:** AmbientSounds, Fallingleaves, Pretty Beaches, Pretty Rain, Sound Physics Remastered, Traveler’s Titles, Chat Heads, biomemusic mod, Beautiful Enchanted Books, Better Animations Collection, Prism, Highlighter, 3D Area Effect Clouds, Enhanced Celestials, Alex’s Mobs EXTRA Music, Overflowing Bars, Overloaded Armor Bar
+- **Mob Additions:** Alex’s Mobs, Creeper Overhaul, Naturalist, Mutant Monsters, Savage & Ravage, Enemy Expansion, Nether Skeletons, Nether Zombies, Undead_revamp2, Majestic Menaces, Zombie Horse Spawn, Let Me Despawn
+- **Structure Additions:** YUNG’s suite (all good — better vanilla structures), When Dungeons Arise, Structory/Towers, Explorify, Stalwart Dungeons, Valhelsia Structures, ChoiceTheorem’s Village, Integrated Dungeons and Structures, Integrated Stronghold, Keebsz’s Battle Towers, Moog’s End Structures, Unwrecked Ships, Waystone Towers, Cherry Samurai Temple, Cherry_Village, Villages & Pillages, Dungeons Plus, Epic Dungeons, Repurposed Structures, Explorations+
+- **Boss Additions:** Ultimate Bosses, Ultris: Boss Expansion, brutalbosses mod, Boss Checklist (tracking tool — good QoL for boss progression) — all complement Progressive Bosses’ pool. Fine.
+- **Food/Cooking:** Brewin’ And Chewin’, Cultural Delights, Alex’s Delight, Nether’s Delight, Delightful, Refined Cooking, CookingForBlockheads, Farming for Blockheads, Pam’s HarvestCraft 2 suite (Crops, Food Core, Food Extended, Trees), Simple Farming, Animal Feeding Trough — all feed into Spice of Life diversity. Good.
+- **Decoration/Building:** Chipped, Macaw’s suite (Bridges, Fences and Walls, Furniture, Roofs, Trapdoors, Biomes O’ Plenty), Decorative Blocks, Decorative LGBT Wall Flags, Valhelsia Furniture, Rechiseled, chisels-and-bits, Athena, ConnectedTexturesMod, Happy Pride Moth!, Blahaj
+- **Misc QoL:** Akashic Tome (all-in-one guide book), Morph-o-Tool (multi-tool wrench), FindMe (locate items in nearby chests), QuickStack, Visual Workbench, Comforts (sleeping bags/hammocks), CraftingTweaks, ToolStats, Advanced Hook Launchers, Supplementaries, Multi-Piston, AppleSkin, Better Advancements, Corpse, CosmeticArmorReworked, Controlling, Mouse Tweaks, TrashSlot, Trash Cans, EnchantmentDescriptions, Inventory HUD+, Just Enough Advancements, NetherPortalFix, No Chat Reports, Simple Discord Rich Presence, Simple Voice Chat, Almanac, Better Compatibility Checker, Jade, Explorer’s Compass, Nature’s Compass, Elytra Slot, Fast Leaf Decay, Smelting Sand in a Blast Furnace, Keep My Soil Tilled, End Portal Recipe, Torchmaster, Waystones, Lootr, Storage Drawers, Polymorph
+- **Tech/Automation:** Flux Networks (wireless RF), XNet/XNet Gases (item/fluid/RF routing), Cable Tiers, Industrial Foregoing, Mekanism/Mekanism: Generators, Thermal suite (Foundation, Expansion, Innovation, Dynamics, Cultivation, Integration), Refined Storage/Refined Storage Addons/Extra Disks/ExtraStorage/RSInfinityBooster/RSRequestify, PrettyPipes, Sophisticated Backpacks/Storage/Core, Iron Furnaces, Jumbo Furnace, Fast Workbench, FastFurnace, Create/Create Crafts & Additions/Create: Steam ‘n’ Rails, Flux Networks
+- **Magic:** Botania, Ars Nouveau, Forbidden & Arcanus, Occultism, Iron’s Spells ‘n Spellbooks (+ KubeJS addon)
+- **Identity/Social:** Create: Estrogen, Create: Genderless, Origins: Gender — cosmetic/identity mods. Fine.
+- **Libraries/APIs (not gameplay-relevant):** .connector, Addons Lib, Architectury, Apothic Attributes, AStages, AStagesPufferFishSkills, AttributeFix, Attributizer, Auudio, Balm, Blueprint, Bookshelf, Botarium, Caelus API, Citadel, Cloth Config v10 API, CodeChicken Lib, CoFH Core, Collective, Common Networking, Configured, Connector Extras, CorgiLib, CoroUtil, CreativeCore, Crust, Cucumber Library, Cupboard utilities, Curios API, Cynosure, Data Anchor, EdivadLib, Forgified Fabric API, ForgeEndertech, GeckoLib 4, GlitchCore, Iceberg, InsaneLib, Integrated API, Item Filters, Kotlin for Forge, KubeJS suite (KubeJS, Rhino, ProbeJS, KubeJS Additions, KubeJS Botania, KubeJS Thermal, KubeJS Offline, KubeJSDelight, KubeJS Ars Nouveau), LibX, Library ferret, LionfishAPI, Lithostitched, Load My F***ing Tags, LootJS, Lootintegrations mod (+ cataclysm/ctov/dungeoncrawl/hopo/integrated/structory variants), McJtyLib, MaxHealthFix, Modonomicon, Moonlight Library, Necronomicon, OctoLib, Patchouli, Paxi, Placebo, Player Animator, PolyLib, Puzzles Lib, RAM-Compat, RAR-Compat, Resourceful Lib, Resourcefulconfig, Searchables, Sebastrn Lib, ShetiPhian-Core, Silent Lib, Sinytra Connector, SmartBrainLib, Smooth Boot (Reloaded), Smoothchunk mod, Structure Gel API, Structurize, SuperMartijn642’s Config Library, SuperMartijn642’s Core Lib, TenshiLib, TerraBlender, Titanium, UI Library Mod, Valhelsia Core, YetAnotherConfigLib, Zeta, spark, libIPN, AeroBlender, Celestial Core
+- **Dimension Mods (designed separately):** Biomes O’ Plenty, Blue Skies, The Aether, Deep Aether, Deeper and Darker, The Twilight Forest, The Undergarden, Bygone Nether, Tectonic, Terramity, Macaw’s Biomes O’ Plenty
+- **Progression/Questing:** FTB Quests, FTB Chunks, FTB Teams, FTB Ranks, FTB Essentials, FTB Library, FTB Backups 2, FTB Ultimine, AStages, CraftTweaker, JeiTweaker, JourneyMap/JourneyMap Integration
+- **Performance (non-conflicting):** Embeddium, Embeddium Extra, EntityCulling, Ferrite Core, ModernFix, Clumps, Fast Suite
 
 #### Audit Summary
 
 | Category | Count |
 |----------|-------|
-| REMOVE | 1 (AI-Improvements) |
-| REMOVE (stale files) | 2 (1.19.2 duplicates) |
+| REMOVE | 0 (AI-Improvements previously recommended — now resolved, already removed) |
+| REMOVE (stale files) | 0 confirmed, 2 to VERIFY (Connected Glass and Fusion 1.19.2 duplicates may still be in mods folder) |
+| Duplicate check | 1 (Origins appears twice — verify) |
 | MONITOR for conflicts | 4 (Starlight/ModernFix, Mobtimizations/Canary, No See No tick/ServerCore, BadOptimizations/Immersive Optimization) |
-| CONFIG REVIEW REQUIRED | 14 (Easy Anvils, Tax Free Levels, Azukaar’s, Armor Damage Limit, Multiplayer Bosses, Hunger Overhaul, Absolutely Stuffed, Experienced Crops + XP from Crops, Difficult Caves, Icarus, Bigger Stacks, Footwork, Serene Seasons, The Abyss: The Other Side) |
-| ADD (critical) | 2 (Pufferfish’s Attributes, Improved Mobs) |
-| ADD (recommended) | 5 (ImmediatelyFast, Oculus, Jade Addons, Equipment Compare, Light Overlay) |
-| Fine as-is | ~380 |
+| CONFIG REVIEW REQUIRED | 25 (Easy Anvils, Tax Free Levels, DarkOrb, Azukaar’s, Armor Damage Limit, Multiplayer Bosses, Progressive Bosses, Boss Ultimatum, Cataclysm Apotheosis addon, Meet Your Fight, Ender Dragon Fight Remastered, Configurable Extra Mob Drops, Mahou Tsukai, Hunger Overhaul, Absolutely Stuffed, Experienced Crops + XP from Crops, Difficult Caves, Icarus, Bigger Stacks, Footwork, Serene Seasons, The Abyss: The Other Side, Truly Modular suite, Relics, More Artifacts + Celestial Artifacts, Gods and Heroes RPG Classes, JustLevelingFork, Twilight Aether, Aethersteel, Deimos) |
+| ADD (critical) | 0 (both previously critical mods — Pufferfish’s Attributes and Improved Mobs — are now in modlist) |
+| ADD (recommended) | 5 (ImmediatelyFast, Oculus, Jade Addons, Equipment Compare, Light Overlay — all still missing) |
+| Fine as-is | ~360 |
 
 ---
 
-**Total systems designed:** Tier progression, 9 dimensions, 10 classes, 7 races, 110 skill nodes, ~95 custom affixes, 25 custom enchantments, ~40 unique boss weapons, 5 endgame loops, 5 Ascension levels, full quest structure, 406 mods audited.
+**Total systems designed:** Tier progression, 9 dimensions, 10 classes, 7 races, 110 skill nodes, ~95 custom affixes, 25 custom enchantments, ~40 unique boss weapons, 5 endgame loops, 5 Ascension levels, full quest structure, ~390 mods audited.
 
 **Estimated content:** 150-200 hours to soft endpoint, 400-600 hours for completionist, 600-800+ hours with full Ascension.

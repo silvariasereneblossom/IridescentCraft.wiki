@@ -4,6 +4,268 @@ All changes to the master design document are logged here with date, description
 
 ---
 
+## 2026-04-01 — Origins++ port, JustLeveling redesign, Heracles POC, loot/artifact overhaul
+
+### Origins++ → icraft Namespace Port
+- All 6 Origins++ origins/races fully ported to `icraft` namespace (80 powers, 15 mcfunctions, 3 tags)
+- Origins++ mod removed as dependency — all data self-contained in Iridescent Origins mod
+- Iridescent Origins now builds as a proper Forge mod via Gradle (compiled @Mod class)
+- Origin layers must live under `data/origins/origin_layers/` (Origins Forge only scans that namespace)
+- Missing race powers created: Ryu (slow_fall, meat_preference, food_healing), Fallen Angel (slow_fall, damage_bonus, meat_preference)
+- All 37 ported powers given names/descriptions or set to hidden
+- `origins:falling` condition doesn't exist in Origins Forge — removed from slow fall powers (always-on Slow Falling effect)
+
+### JustLeveling Fork Overhaul
+- Lock items list cleared entirely — AStages handles all item/tier gating
+- 24 skills redesigned across 8 aptitudes (10/20/30 unlock levels):
+  - STR: One Handed / Hemorrhage / True Strength
+  - CON: Hearty Meals / Overflow / Iron Stomach
+  - DEX: Fleet of Foot / Rapid Fire [WIP] / Excitement
+  - DEF: Second Wind / Turtle Shield / Lion Heart
+  - INT: Haggler / Potion Manipulation / Enlightenment
+  - BLD: Obsidian Smasher / Resourceful [WIP] / Master Craftsman [WIP]
+  - MAG: Arcane Efficiency [WIP] / Spell Attunement / Mystic Ward
+  - LCK: Lucky Strike / Fortune's Favor / Motherlode [WIP]
+- 13 skills implemented via KubeJS (justleveling_skills.js)
+- Mastery tax system: quadratic XP drain for aptitude breadth beyond 32 total levels
+- Lang overrides rename all skills in the UI
+- Scholar skill disabled (enchanting no longer level-gated)
+
+### Heracles Quest Mod (Proof of Concept)
+- Heracles (Odyssey Quests) 1.1.13 added to modpack
+- Proof-of-concept integration chain: Quest → command reward → advancement grant → Codex entry unlocks
+- "First Blood" quest: kill 1 zombie → unlocks Combat Guide in Codex
+- Advancements use `trigger: minecraft:impossible` (only grantable via command)
+
+### Loot & Artifact Overhaul
+- Village loot tables overridden via Paxi datapack (kubejs/data doesn't override loot tables on Forge)
+- Village food reduced to weight 1 / count 1, seeds/plants reduced, T1 materials added (iron nuggets, raw copper, string, leather, torches)
+- 2.5% spell scroll chance in village chests
+- Artifact injection rates tiered via loot table overrides: ~1% village, ~5% overworld structures, ~10% endgame
+- Artifacts mod `artifact_rarity` config is overwritten on startup — bypassed via datapack loot table overrides
+- `Ingredient.custom()` silently fails in LootJS — all instances replaced with `@mod` syntax
+- Tower loot: diamonds/manasteel removed, guaranteed magic scroll + 40% second scroll
+- RFTools/Mahou items removed from chest loot via `@mod` syntax
+
+### Codex Overhaul
+- Complete rebuild for 3-layer system: 37 entries (3 overviews + 13 origins + 11 races + 10 classes)
+- All multi-page entries condensed to single pages (85 entries total — second pages rendered as broken textures)
+- Race/origin stats verified against actual power JSON values
+- Welcome guides updated for 13 origins / 11 races / 10 classes
+
+### Combat & Spawn
+- Spawn protection zone (64 blocks): hostile mob spawns cancelled, existing hostiles killed every 5s
+- Cute Villagers UV fix: non-integer UVs (89.1/93.1) rounded to integers for EMF compatibility
+
+### Technical Discoveries
+- Forge 1.20.1 ignores pure datapack JARs in mods/ — needs compiled @Mod class
+- `kubejs/data/` does NOT override loot tables on Forge — use Paxi datapacks instead
+- LootJS `group()` and `modifyLoot(Ingredient.of())` silently fail — datapack overrides are reliable
+- Artifacts mod config is overwritten on startup — use Forge `global_loot_modifiers.json` overrides
+
+---
+
+## 2026-03-30 — New origins, Orc rework, loot curation, mod fixes, distribution overhaul
+
+### New Origins (11 → 13)
+- **Witherborn:** DOT melee origin. Wither on hit, hunger-based damage penalty.
+- **Slimebodied:** Food management tank. 5% food efficiency, satiety damage reduction.
+
+### Race & Origin Reworks
+- **Orc rework:** +10% attack speed, +20% HP, +10% melee, +50% hunger drain, Bloodlust (+20% damage scaling with hunger).
+- **Witch of Ink:** Paint actives stripped, now pure passive hyperscaler.
+- **Construct:** Description updated to reflect 5/5/5/10/10% scaling, Regen III, +35% max.
+
+### Relics Curation
+- 15 Relics removed from loot tables.
+- 3 special drops added: Ender's Hand (dragon-only), Space Dissector (T4 1%), Shadow Glaive (T2/T3 1%).
+
+### Loot Overhaul
+- Village loot: gear removed, T1 materials added, food capped at 1.
+- Curio drop rates halved (~10% cumulative).
+- Infinity Ham removed from all loot tables.
+- RFTools/Mahou items removed from chest loot.
+
+### Mod & Config Fixes
+- 30 mods fixed from `side='server'` to `side='both'` (root cause of pig rift shard bug and other missing client content).
+- `Platform.isLoaded` guards added on modded entity loot modifiers.
+- Improved Mobs equipment disabled (Equipment Chance = 0).
+- Loot Integrations mod removed (redundant, caused item leakage).
+- APTweaks passive mob caps tripled.
+- AStages mod-wide gates removed for mods with food/crops (Thermal, Ars, etc.).
+
+### Distribution & Packaging
+- Client installer switched to repo zip download (reliable binary file handling).
+- Resource packs now distributed via Paxi.
+- `iridescent_classes.jar` rebuilt without baked-in origin layers.
+- `global_packs/required_data` moved to `datapack_sources` (prevents double-loading).
+
+---
+
+## 2026-03-20 — Client installer fixes, transmuted materials, Codex update
+
+### Client Installer Fixes
+- CurseForge CDN download (319/450 mods) confirmed working via `edge.forgecdn.net`
+- Identified and fixed bat→PowerShell regex escaping bug: inline `[''\""]` character class was corrupted by CMD's quote parser, causing some TOML URL extractions to silently fail (including Iron's Spells base mod)
+- Moved mod download logic to external `download_mods.ps1` — clean PowerShell syntax, no escaping layers
+- Added 3x retry with 2s delay, `WebClient.DownloadFile` (streams to disk), error reporting with failed mod names
+- Removed `irons_spells_js` KubeJS addon (crashed when base mod failed to download, addon unused)
+- Re-run behavior: always checks for missing mods, skips existing ones instantly
+- Linux `.sh` verified working locally — both Modrinth and CurseForge CDN paths parse and download correctly
+
+### Transmuted Materials (Tier-Skip Fix)
+- AStages gates entire mods (e.g., `thermal`=tier_2), which blocked tier-skip recipe outputs
+- Created 5 ungated transmuted items: `kubejs:transmuted_steel`, `transmuted_manasteel`, `transmuted_osmium`, `transmuted_diamond`, `transmuted_ancient_debris`
+- Added to same forge tags as originals — work in ALL tag-based recipes automatically
+- Hidden from JEI via `jei_hiding.js` — discoverable through Codex or experimentation
+- `tier_skip.js` updated to output transmuted versions
+
+### Codex Update
+- Origins Guide: 6 pages (fixed missing texture from odd page count), updated with Phantom undeath, Witch of Ink, Artificial Construct
+- 7 class entries rewritten to match current implementations (Berserker, Samurai, Battlemage, Wanderer, Archmage, Vanguard, Void Summoner)
+- Faefolk race entry: removed Iron Weakness reference
+- 4 new race entries added: Demi-God, Ryu, Fallen Angel, Kirin
+
+### OfflineSkins
+- Added client-only OfflineSkins mod for skin display on offline-mode servers
+
+### Wiki & Memory
+- Added wiki update rule and memory update rule to CLAUDE.md
+- Script parity rule (.bat ↔ .sh) added to CLAUDE.md
+
+---
+
+## 2026-03-19 — Class passives, magic system, balance pass, client installer
+
+### Class Passive Implementations
+All 10 classes now have fully functional passives (previously 6 were description-only):
+- **Berserker:** Battle Trance converted to real +5% ATK/+1 armor attribute. Brutal Strikes changed from axe-conditional to +15% base melee.
+- **Samurai:** Bushido converted to +10% attack speed. Focus reworked: movement builds absorption shield (10% max HP cap), 10s CD on break. Vorpal I-V via Strength scaling with progression tier.
+- **Battlemage:** Reworked to +15% melee/+15% magic. Mana Shield replaced with scaling Resistance (I at base, II with Faefolk, III with Faefolk+affixes).
+- **Wanderer:** Adaptable replaced with Seasoned Traveler (+5% XP/+2.5% speed per new dimension visited, permanent stacking).
+- **Paladin:** Healing Aura implemented (0.5 HP/5s AoE, 1 HP/5s self above 50% HP).
+- **Vanguard:** Guardian's Presence implemented (Weakness I to all mobs within 5 blocks).
+- **Archmage:** +50% magic (up from 25%). Mana Attunement: -25% melee penalty + tier-scaling magic amplifier (T1:+0%, T2:+5%, T3:+10%, T4:+15%). Weak early, devastating late.
+- **Void Summoner:** Soul Tether implemented (5% lifesteal from nearby mob deaths, 10% bonus XP within 16 blocks).
+
+### Magic Damage System Fix
+- `puffish_attributes:magic_damage` was registered but never read by magic mods. Added sync in `skill_effects.js` pushing bonuses to both `ars_nouveau:spell_damage` and `irons_spellbooks:spell_power`.
+- Iron's Spells re-enabled (was disabled — only the KubeJS addon was broken, base mod always worked).
+- Iron's Spells loot tiered: T1 copper/iron books, T2 iron/gold, T3 gold/diamond, T4 diamond/netherite. Inks scale similarly.
+
+### Construct & Balance Changes
+- Artificial Construct: iron upgrade scaling changed from flat +5% to 5/5/5/10/10% (max +35%, back-loaded). Iron eating now grants Regen III (400% healing). Offhand healing removed.
+- Faefolk: iron_weakness.json removed (was orphaned, never in power list).
+
+### Phantom Undeath
+- Phantoms never truly die. At 0 HP, death cancelled, health locks to 0.5 hearts. Spectral Collapse: Weakness II, Slowness II, Mining Fatigue I for 5 minutes. Resistance II during collapse for survival.
+
+### Loot Tier Fix
+- Nether correctly placed at T3 (was grouped with T2). Enchanted books and spell books re-tiered: T1 OW, T2 TF/Aether/Blue Skies, T3 Nether/Undergarden, T4 End/Abyss.
+
+### Compass of Return
+- New item: right-click teleports to last bed, 10 minute cooldown. 2.5% drop in cave/structure chests (T1). Craftable at T2 (compass + ender pearls + gold).
+
+### Stylistic Description Pass
+- All 28 descriptions (11 origins, 11 races, 10 classes) rewritten in consistent evocative tone. Demi-God's god_punch renamed to Divine Fury.
+
+### Client Installer Rewrite
+- CurseForge mods (319/450) now use edge.forgecdn.net CDN (old API endpoint returned 403).
+- All mods download to `.minecraft/mods/` (fixed path confusion). Re-run syncs configs without re-downloading mods.
+- Linux `.sh` version added with full parity. Script parity rule added to CLAUDE.md.
+
+### OfflineSkins
+- Added OfflineSkins mod (client-only) for skin display on offline-mode servers.
+
+---
+
+## 2026-03-19 — Origins expansion: 4 new races, 2 new origins
+
+### Race Layer Expansion (7 → 11 races)
+- 4 new races added to the icraft Race layer:
+  - **Demi-God:** +40% HP (8 hearts), 2x raw meat healing, strength ability, phase ability, fire damage 1.5x, mild Nether weakness.
+  - **Ryu:** 25% damage reduction, slow fall, draconic food healing, meat preference, sparkles, clears debuffs.
+  - **Fallen Angel:** +15% all damage, -20% HP (4 hearts), slow fall, velocity dash, meat preference, translucent.
+  - **Kirin:** +0.1 movement speed, wall climbing, sprint jump, cat vision, -20% HP (4 hearts), speed boost.
+- Design rules maintained: no lethal effects, food preferences not restrictions, each heart = 5% HP.
+
+### Origin Layer Expansion (9+Mundane → 11 total)
+- 2 new custom origins added:
+  - **Witch of Ink:** Paint magic, 50% food reduction, feeds from paintings. Boss counter (200 max) scales damage/reduction/toughness progressively. Blessing of Penthesilea capstone ability.
+  - **Artificial Construct:** 25% food efficiency, iron eating (ingots + blocks). Iron upgrade ladder progression: 1000→16000 iron consumed, +5% per level, max +25% bonus.
+- Elytra flight remains reserved for Elytrian origin only.
+
+---
+
+## 2026-03-19 — Alpha distribution, dedicated server fixes, loot rebalance
+
+### Server Distribution
+- `iridescentserver.bat`: Added `cd /d %~dp0` to fix working directory issues
+- Paxi Forge 4.0 loads datapacks from `config/paxi/datapacks/`, NOT `global_packs/required_data/` on dedicated servers. All 17 datapacks synced there.
+- Phase 0 standalone download checks both `config/` and `global_packs/`
+- Mod download only runs on first install (fewer than 50 JARs)
+- `.gitignore` exceptions added for `config/paxi/datapacks/*.zip`
+- `max-tick-time=-1` for modded server stability
+- `online-mode=false` for alpha testing (production copy preserved)
+
+### Client Distribution
+- `iridescentcraft.bat`: downloads PrismLauncher, creates instance, downloads mods
+- Instance uses `%AppData%\PrismLauncher` (no portable mode)
+- `instance.cfg` has `ManagedPack=true` with `[General]` header
+- Mods go at instance root `mods/`, configs in `.minecraft/`
+
+### Mod Removals
+- Cherry Village removed (unregistered worldgen feature crash). Added to strip/skip lists.
+- Gods & Heroes RPG Classes `.pw.toml` removed (was being re-downloaded, injecting broken class origins)
+
+### Origin Layers Fix
+- Added `order` field (0, 1, 2) and `enabled: true` to all three layer JSONs
+- Added `name` and `gui_title` to Origin layer override
+- All three prompts (Origin → Race → Class) confirmed working on dedicated server
+
+### Translations (185+ entries)
+- 72 custom KubeJS item translations (tokens, boss materials, alloys, rings, endgame, MekaSuit Mk2, planetary elements)
+- 29 custom enchantment translations (icraft namespace)
+- 440 Apotheosis affix translations covering all key formats (.suf/.suffix/.pre/.prefix/bare)
+- Gender layer translation (server-only mod needs client lang)
+
+### Loot Rebalance
+- Enchanted books: no longer globally removed. Scaled by dimension (7.5% OW → 15% End) with tier-appropriate enchant levels.
+- Ars Nouveau spell books: Novice (OW 5%), Apprentice (T2 5%), Archmage (T3 3%, End 5%)
+- Village smith chests: 20% artifact chance (8 starter artifacts at 2.5% each)
+- Ocean structures: heavily oceanic-themed (snorkel/flippers 15%, fishing rods, heart of the sea)
+- Towers of the Wild: ~12% per artifact type
+- Village affix gear: epic+ rarity stripped, white/green only
+- Magic materials: Iron's Spells inks and Ars source gems boosted in structure chests
+
+### Datapacks
+- 17 datapacks synced to `config/paxi/datapacks/` across all distributions
+- Added: Towers of the Wild, ScalingHealth NoCrystalDrops, Infinity Ham Blocker, fix_stone_tags, keepinventory, BOP biome weights (cherry blossom 8x boost)
+
+### KubeJS Optimization Audit
+- 17 tick-based scripts audited — all properly gated with interval checks
+- `codex_delivery.js` and `skill_effects.js` identified as most active but efficiently structured
+- `AStageEvents.added` in milestone_detection.js flagged as potential issue (listed as unavailable in wiki)
+
+---
+
+## 2026-03-17 (session 2) — Server distribution testing, mod removals, bug fixes
+
+### Mod Removals
+- Connected Glass, Trash Cans, SuperMartijn642's Core Lib + Config Lib removed — Core Lib load order incompatibility cascaded to all dependents. All `.pw.toml` metadata deleted from pack.
+
+### Server Distribution
+- Unified `iridescentserver.bat` replaces separate install + start scripts. Auto-detects first run, installs Forge, downloads mods, strips client-only/crash mods, launches server, generates crash logs on failure.
+- Added `mods/.index/` (452 `.pw.toml` files) to server distribution — was missing, causing installer to fail.
+- `strip_client_mods.bat` audited — no false positives across all 30 patterns.
+- Server mod channel mismatch tracker: 5 mods resolved (Decorative LGBT Wall Flags, Alex's Mobs EXTRA Music, Rechiseled + SuperMartijn642 + Connected Glass + Trash Cans).
+
+### Bug Fixes
+- Duplicate origin definitions: 17 origin JSONs + layer file existed in both `kubejs/data/` and Paxi datapacks. Caused malformed second class prompt on dedicated server. Removed KubeJS copies.
+- `botania:lexicon` misclassified as Patchouli book in `codex_delivery.js`. Generated malformed `/clear` command every second on login, causing connection timeout on dedicated server (silent on single player). Moved to `OTHER_BOOKS_TO_CLEAR`.
+
+---
+
 ## 2026-03-17 — Origins overhaul, race rebalance, class descriptions, Codex updates, terrain/balance tuning
 
 ### Gameplay & Balance Tuning
@@ -14,7 +276,7 @@ All changes to the master design document are logged here with date, description
 - Early magic access: Iron's Spells scrolls and copper spell book added to Overworld chest loot tables.
 - Walkable Mekanism cables coremod added (v1.0.1), with LocalVariableTable fix.
 - HDPE Circuit Board recipe added, plus alternative Mekanism machine recipes using HDPE components.
-- IF latex/rubber pipeline rework: logs produce latex via Create/Thermal processing routes, HDPE converts to dry rubber.
+- IF latex/rubber pipeline rework: logs produce latex via Create/Thermal processing, HDPE converts to dry rubber.
 
 ### Vanilla Origins Overhaul
 - Design philosophy: no lethal environmental effects, food preferences not restrictions.

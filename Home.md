@@ -9,25 +9,33 @@ Living documentation for IridescentCraft, a progression-focused expert-lite Mine
 ### Design
 The canonical design reference for all modpack systems.
 
-- [[Master Design Document]] — Complete system specifications (Parts I-XXIX)
-- [[Design Changelog]] — Tracked changes to design across sessions
+- [Master Design Document](design/master.md) — Complete system specifications (Parts I-XII)
+- [Design Changelog](design/changelog.md) — Tracked changes to design across sessions
 
-### Reference
-- [[Progression Overview]] — Tier system, dimension gates, unlock paths
-- [[Classes and Races]] — 10 classes, 7+ races, glass cannon mechanics
-- [[Systems Overview]] — Death penalty, scaling, enchantments, affixes, skills, loot, food
-- [[Tetra Materials]] — 27 modded metal material definitions for Tetra tool crafting
+### Progression
+- [Progression Overview](progression/overview.md) — Tier system, dimension gates, unlock paths
 
-### Technical
-- [[KubeJS Overview]] — Script reference, event compatibility, datapack loading
-- [[Mod Overview]] — Key mods by tier, config changes
+### Classes & Races
+- [Classes & Races Overview](classes/overview.md) — 10 classes, 11 races, 13 origins, glass cannon mechanics
 
-### Tracking
-- [[Known Issues]] — Active bugs, testing needed, resolved
+### Systems
+- [Systems Overview](systems/overview.md) — Death penalty, scaling, enchantments, affixes, skills, loot, food
+
+### KubeJS & Technical
+- [KubeJS Overview](kubejs/overview.md) — Script reference, event compatibility, datapack loading
+
+### Mods
+- [Mod Overview](mods/overview.md) — Key mods by tier, config changes
+
+### Known Issues
+- [Issue Tracker](known-issues/tracker.md) — Active bugs, testing needed, resolved
+
+### Roadmap
+- [Planned Changes](roadmap/planned.md) — Future features, improvements, and technical debt
 
 ### Meta
-- [[Style Guide]] — Writing conventions for wiki pages
-- [[License|License]] — Standard's Petty Software License v2.0
+- [Style Guide](meta/style-guide.md) — Writing conventions for wiki pages
+- [License](LICENSE.md) — Standard's Petty Software License v2.0
 
 ---
 
@@ -44,10 +52,10 @@ The canonical design reference for all modpack systems.
 | Apotheosis affixes | Implemented | 84 JSON + 65 event-driven affixes |
 | Champions custom affixes | Implemented | 5 custom affixes (Commanding, Draining, Hexing, Leaping, Summoning) + per-dimension spawn scaling |
 | AStages derivative gating | Implemented | Diamond/netherite/End derivatives fully gated + 6 advancement overrides |
-| Origin layer cleanup | Implemented | Vanilla origins:human removed; 3-prompt flow: Origin (9 vanilla) → Race (7 custom) → Class (10 custom) |
+| Origin layer cleanup | Implemented | Vanilla origins:human removed; 3-prompt flow: Origin (13 total) → Race (11 custom) → Class (10 custom) |
 | Class respec | Implemented | `class_respec.js` |
 | Equipment HP halving | Implemented | `equipment_hp_halving.js` |
-| FTB Quests | Not started | Quest book needs in-game GUI editor |
+| Heracles quest system | In progress | Proof of concept added, replacing FTB Quests |
 | Patchouli Codex | Working | 11 categories, 80 entries. Formatted, advancement-gated |
 | Book suppression | Working | `/clear` with NBT matching, 9 mod books suppressed |
 | Endgame loops (Part VIII) | Implemented | Rift Shards, Mythic Forge, 12 endgame items, boss drops |
@@ -71,9 +79,10 @@ The canonical design reference for all modpack systems.
 | End overhaul | Implemented | Dragon Exploration Gate, 9 advancement overrides, 5 End Apotheosis affixes, Void Blossom loot fix, entity ID fixes, Moog's End Structure loot |
 | TF portal activator | Implemented | Changed from diamond to T1 boss token |
 | Abyss overhaul | Implemented | 30 ring recipes removed, 8 custom rings, 7 armor set bonuses, boss drop gating |
-| Server distribution | Implemented | Server distribution folder created |
-| Vanilla Origins overhaul | Implemented | No lethal environmental effects, food preferences not restrictions. All 9 origins rebalanced. Mundane origin re-added. |
+| Server distribution | Implemented | Unified `iridescentserver.bat` (auto-install + launch + crash logging). Strip script, force-skip list, mod channel mismatch tracker (5 mods resolved). |
+| Vanilla Origins overhaul | Implemented | No lethal environmental effects, food preferences not restrictions. All 9 origins rebalanced. No Mundane, no Human. |
 | Race layer rebalance | Implemented | Elf/Dwarf/Orc/Halfling/Faefolk/Revenant stat adjustments, bug fixes, functional effects |
+| Origins expansion | Implemented | 4 new races (Demi-God, Ryu, Fallen Angel, Kirin) — 11 races total. 4 custom origins (Witch of Ink, Artificial Construct, Witherborn, Slimebodied) — 13 origins total. |
 | Class descriptions update | Implemented | All 10 class descriptions updated to match actual power implementations |
 | Codex expansion | Implemented | "Choosing Your Build" guide, "Origins Guide", updated Champions/Enchantments/Affixes/class entries |
 | Tectonic terrain tuning | Implemented | vertical_scale 1.155→0.8 (-31%), ridge_scale reduced |
@@ -84,7 +93,19 @@ The canonical design reference for all modpack systems.
 | LootJS clutter/food tuning | Implemented | Horse armor/spider eyes removed, food reduction 70%→90% |
 | Apotheosis affix tuning | Implemented | Dimension key prefixes fixed, Overworld generation 50%→25% |
 | Rechiseled removed | Implemented | SuperMartijn642 Core Lib load order incompatibility |
+| Connected Glass removed | Implemented | Depends on SuperMartijn642 libs |
+| Trash Cans removed | Implemented | Depends on SuperMartijn642 libs |
 | Pretty Rain removed | Implemented | Cloth Config incompatibility |
+| Duplicate origin definitions fixed | Implemented | KubeJS/data had duplicate origin JSONs causing malformed class prompt on server |
+| Codex book suppression fix | Implemented | botania:lexicon misclassified as Patchouli book, caused login timeout on server |
+| Relics curation | Implemented | 15 Relics removed, 3 special drops (Ender's Hand, Space Dissector, Shadow Glaive) |
+| Village loot overhaul | Implemented | Gear removed, T1 materials added, food capped at 1 |
+| Mod side labels fixed | Implemented | 30 mods corrected from `side='server'` to `side='both'` (pig rift shard root cause) |
+| Improved Mobs equipment disabled | Implemented | Equipment Chance = 0 |
+| Loot Integrations removed | Implemented | Redundant mod caused item leakage |
+| Client installer rework | Implemented | Switched to repo zip download for reliable binary handling |
+| Resource pack distribution | Implemented | Resource packs now distributed via Paxi |
+| Datapack source reorganization | Implemented | `global_packs/required_data` moved to `datapack_sources` to prevent double-loading |
 
 ---
 

@@ -128,7 +128,7 @@ XP is plentiful with many sinks: JustLevelingFork leveling, skill point investme
 | T3 | Osmium, Refined Obsidian, Terrasteel, Elementium, Enderium, + Undergarden metals, Abyss metals, F&A metals |
 | T4 | Aethersteel |
 
-See [[Tetra Materials]] for full reference.
+See [Tetra Materials](tetra-materials.md) for full reference.
 
 ## Seasonal Farming (Serene Seasons)
 
@@ -172,6 +172,6 @@ HDPE Circuit Board added as a craftable component for alternative Mekanism machi
 
 ## Related Pages
 
-- [[Master Design Document]] — Parts I, II, V, VI, VII
-- [[Progression Overview]] — Tier and dimension details
-- [[Classes and Races]] — How scaling interacts with class roles
+- [Master Design Document](../design/master.md) — Parts I, II, V, VI, VII
+- [Progression](../progression/overview.md) — Tier and dimension details
+- [Classes](../classes/overview.md) — How scaling interacts with class roles

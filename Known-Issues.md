@@ -1,12 +1,23 @@
 # Known Issues Tracker
 
+## Server Mod Channel Mismatches (Running Count)
+
+Forge requires network channel lists to match between client and server. Mods that register channels must be present on both sides, even if they're "client-only". This tracks mods that caused `mismatched mod channel list` on connect.
+
+| # | Mod | Problem | Fix |
+|---|-----|---------|-----|
+| 1 | Decorative LGBT Wall Flags | `side='client'` but registers channel | Changed to `side='both'` |
+| 2 | Alex's Mobs EXTRA Music | Filename uses double quotes in `.pw.toml` (apostrophe in `Alex's`), installer regex only matched single quotes | Fixed TOML parser to accept both quote types |
+| 3 | Rechiseled + SuperMartijn642 libs | Removed from pack but `.pw.toml` still present — both sides re-download, causing channel mismatch | Deleted `.pw.toml` files + `.disabled` jar. Also in server force-skip + strip list as safety net |
+| 4 | Connected Glass | Depends on SuperMartijn642 libs (removed) | Deleted `.pw.toml`, added to force-skip + strip list |
+| 5 | Trash Cans | Depends on SuperMartijn642 libs (removed) | Deleted `.pw.toml`, added to force-skip + strip list |
+
 ## Active Issues
 
 ### Three-Prompt Character Creation
 - **Status:** Working as intended (confirmed 2026-03-14)
-- **Design:** Three sequential prompts on first join: Origin (Origins++) → Race (7 icraft) → Class (10 icraft)
-- **Implementation:** Layer ordering via `order` field (0, 1, 2). Default Origins layer re-enabled.
-- **Origins++ overlap:** Investigated — no removals needed. Zero name collisions, separate layers.
+- **Design:** Three sequential prompts on first join: Origin (13 origins, 9 vanilla + 4 custom) → Race (11 icraft) → Class (10 icraft)
+- **Implementation:** Layer ordering via `order` field (0, 1, 2). Default Origins layer re-enabled. All custom content in Iridescent Origins mod.
 
 
 ### Aethersteel T4 Worldgen Replacement
@@ -19,6 +30,11 @@
 - **Design:** 5 planets (Moon, Mars, Mercury, Venus, Glacio) as post-T4 endgame. MekaSuit Mk2, planetary extraction, space enchantments.
 - **Remaining:** Recipe gating, dimension scaling, loot tables, space enchantment implementation.
 
+### Undergarden Tetra Stat Overrides
+- **Status:** Implemented (2026-03-16), needs in-game verification
+- **Design:** 4 Undergarden metals added to Tetra with stat overrides. Total material count now 27.
+- **Verify:** Confirm Undergarden materials appear correctly in Tetra crafting UI.
+
 ### Fast Leaf Decay ConcurrentModificationException
 - **Status:** Known issue (2026-03-17), intermittent
 - **Description:** Fast Leaf Decay occasionally throws ConcurrentModificationException. Non-fatal, does not crash the game. Monitoring.
@@ -30,20 +46,29 @@
 - **Location:** Textures go in `assets/kubejs/textures/item/` as 16x16 PNGs matching the item registry names
 - **Priority:** Medium — placeholders work but proper art would significantly improve visual polish
 
-### Undergarden Tetra Stat Overrides
-- **Status:** Implemented (2026-03-16), needs in-game verification
-- **Design:** 4 Undergarden metals added to Tetra with stat overrides. Total material count now 27.
-- **Verify:** Confirm Undergarden materials appear correctly in Tetra crafting UI.
-
 ## Needs Testing
 
+- [ ] Witherborn wither on hit — confirm wither effect applies on melee, hunger damage penalty functions
+- [ ] Slimebodied food cooldown/DR — confirm 5% food efficiency, satiety-based damage reduction
+- [ ] Orc Bloodlust — confirm +20% damage scaling with hunger level, +20% HP, +10% attack speed
+- [ ] Witch of Ink progression system — origin detection via NBT, boss counter scaling, Blessing of Penthesilea capstone
+- [ ] Artificial Construct iron eating — iron ingot/block consumption, Regen III on eat, 5/5/5/10/10% upgrade ladder
+- [ ] Phantom Undeath — EntityEvents.death cancel on players, Spectral Collapse debuffs
+- [ ] Samurai Focus — movement shield via absorption, Vorpal (Strength) by progression tier
+- [ ] Wanderer Seasoned Traveler — dimension tracking and stacking speed/XP bonuses
+- [ ] Paladin Healing Aura — AoE regen to nearby players
+- [ ] Vanguard Guardian's Presence — Weakness I to nearby mobs via @e selector
+- [ ] Archmage Mana Attunement — tier-scaling magic amplifier (T1:0%→T4:15%)
+- [ ] Void Summoner Soul Tether — lifesteal and XP from nearby mob deaths
+- [ ] Battlemage Mana Shield — Resistance scaling with magic damage bonuses
+- [ ] Magic damage sync — puffish_attributes → ars_nouveau + irons_spellbooks
+- [ ] Compass of Return — bed tracking via BlockEvents.rightClicked, cross-dimension teleport
+- [ ] Client installer — instance creation works, mod download mostly works, verifying final fix for regex escaping bug
+- [ ] Transmuted materials — verify forge tags work in recipes, JEI hiding functional
+- [ ] Iron's Spells loot tiering — spell books and inks by dimension tier
 - [ ] AStages API method signatures — inferred from docs, looking good per user testing
 - [ ] Simply Swords unique weapon IDs — 6 Abyss weapons unverified
-- [ ] Origins `action_on_callback` syntax for glass cannon auto-tagging
-- [ ] Iron's Spells attribute names for skill effects
 - [ ] Apotheosis affix JSON schema compatibility (84 JSON affixes deployed, untested)
-- [ ] Custom enchantment registration via Apotheosis
-- [ ] Mob equipment setItemSlot API — fixed, needs in-game verification
 - [ ] Mekanism balance changes — generator nerfs, 2x RF costs, Digital Miner recipe
 - [ ] Food system overhaul — hunger drain 2.5x, seed drops 5%, structure food reduction
 - [ ] Farmer's Delight cooking conversion — 70 recipes
@@ -157,8 +182,17 @@
 ### Race Layer Rebalance (2026-03-17)
 - **Resolved:** Elf (+15% ranged, +5% magic), Dwarf (halved mining hunger), Orc (+10% melee, knockback fix), Halfling (+20% food efficiency functional), Faefolk (magic 15%→30%, -50% armor toughness, -10% HP), Revenant (sunlight→weakness+slow, night vision, darkness bonuses, -20% healing functional).
 
-### Rechiseled Removed (2026-03-17)
-- **Resolved:** Removed due to SuperMartijn642 Core Lib load order incompatibility.
+### SuperMartijn642 Mod Family Removed (2026-03-17)
+- **Resolved:** Rechiseled, Connected Glass, Trash Cans all removed — depend on SuperMartijn642's Core Lib which has a load order incompatibility. All `.pw.toml` metadata deleted, added to server force-skip + strip lists.
+
+### Duplicate Origin Definitions Fixed (2026-03-17)
+- **Resolved:** All 17 origin JSONs (7 races + 10 classes) + origin layer definition were duplicated in `kubejs/data/` alongside the Paxi datapacks. Caused malformed second class prompt on dedicated server. Removed KubeJS copies.
+
+### Codex Book Suppression Login Timeout Fixed (2026-03-17)
+- **Resolved:** `botania:lexicon` was in `PATCHOULI_BOOKS_TO_CLEAR` but is its own item, not a Patchouli guide book. Generated malformed `/clear` command every second on login, causing connection timeout on dedicated server. Moved to `OTHER_BOOKS_TO_CLEAR`.
+
+### Server Distribution Overhaul (2026-03-17)
+- **Resolved:** Unified `iridescentserver.bat` (auto-install Forge + download mods + strip client mods + launch + crash logging). Added `mods/.index/` with 452 `.pw.toml` files. `strip_client_mods.bat` verified — no false positives.
 
 ### Pretty Rain Removed (2026-03-17)
 - **Resolved:** Removed due to Cloth Config incompatibility.
@@ -183,3 +217,33 @@
 
 ### HDPE/Rubber Pipeline (2026-03-17)
 - **Resolved:** HDPE Circuit Board recipe added. Alternative Mekanism machine recipes. IF latex/rubber rework (logs→latex via Create/Thermal, HDPE→dry rubber).
+
+### Paxi Datapacks Not Loading on Dedicated Server (2026-03-19)
+- **Resolved:** Paxi Forge 4.0 loads from `config/paxi/datapacks/`, not `global_packs/required_data/` on dedicated servers. All 17 datapacks moved. Added `cd /d %~dp0` to bat for correct working directory.
+
+### Cherry Village Removed (2026-03-19)
+- **Resolved:** Removed due to unregistered worldgen feature crash. Added to force-skip + strip lists.
+
+### Gods & Heroes RPG Classes Removed (2026-03-19)
+- **Resolved:** `.pw.toml` still present, installer re-downloaded the mod every run. Injected broken class origins (hunter, warrior) into Origins class layer. Deleted metadata, added to force-skip + strip lists.
+
+### Origin Layer Order Missing (2026-03-19)
+- **Resolved:** Added `order` (0, 1, 2), `enabled: true`, `name`, and `gui_title` to all three origin layer JSONs. All three prompts confirmed working on dedicated server.
+
+### Custom Content Missing Translations (2026-03-19)
+- **Resolved:** Added 185+ translation entries: 72 KubeJS items, 29 enchantments, 440 Apotheosis affix key variations, Gender layer. All synced to server and client distributions.
+
+### Enchanted Book Loot Rebalance (2026-03-19)
+- **Resolved:** Enchanted books no longer globally removed. Scaled by dimension difficulty (7.5% OW → 15% End). Ars Nouveau spell books added by tier.
+
+### Loot Table Overhaul (2026-03-19)
+- **Resolved:** Village smith chests get 20% artifact chance. Ocean structures heavily oceanic-themed. Towers of the Wild get artifact drops. Village affix gear limited to white/green. Magic materials boosted in structure chests.
+
+### Pig Rift Shard Bug (2026-03-30)
+- **Resolved:** Root cause was 30 mods with `side='server'` instead of `side='both'` in client `.pw.toml` index. Client never downloaded those mods, causing missing entity registrations and loot modifier failures. All 30 mods corrected.
+
+### Class Layer Duplication (2026-03-30)
+- **Resolved:** `iridescent_classes.jar` had baked-in origin layers that duplicated the datapack layers. Rebuilt jar without baked-in layers. `global_packs/required_data` moved to `datapack_sources` to prevent double-loading.
+
+### AStages Food Blocking (2026-03-30)
+- **Resolved:** AStages mod-wide gates for Thermal, Ars Nouveau, and other mods with food/crop items blocked players from eating/harvesting those items at any tier. Removed mod-wide gates for affected mods.

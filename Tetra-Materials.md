@@ -4,8 +4,6 @@ This is the reference for all custom Tetra material definitions added by Iridesc
 
 Vanilla reference values (approximate, from Tetra defaults) are included for comparison. Actual vanilla Tetra values may vary slightly by component.
 
-See also: [[Progression Overview]] for tier gating details, [[Systems Overview]] for how Tetra fits into the broader modpack systems. Diamond hammer tier now required for high-tier material crafting (added 2026-03-16).
-
 ---
 
 ## Master Comparison Table

@@ -10,7 +10,6 @@ IridescentCraft uses a 4-tier progression system gated by AStages, with multiple
 | 2 | Enchanted Adventurer | Twilight Forest, Blue Skies, The Aether | Thermal, IF (basic) | Ars Nouveau | Specialization |
 | 3 | Empowered Slayer | Undergarden, Deeper Darker, Nether | IF (advanced), Mekanism (basic), RS | Occultism, Forbidden & Arcanus | Major power spike |
 | 4 | God-Killer | Deep Aether, The End | Mekanism (advanced), RFTools Dims | Mahou Tsukai | Creative-tier power |
-| Post-T4 | Star Conqueror | Ad Astra planets (Moon, Mars, Mercury, Venus, Glacio) | MekaSuit Mk2 | — | Beyond creative |
 
 ## Unlock Paths (Branching — Complete ANY ONE)
 
@@ -35,14 +34,9 @@ Major change from vanilla: Nether is Tier 3, End is Tier 4.
 | 3 | The Undergarden | 3.0x | 3.0x | 3.5x | 10% |
 | 3 | Deeper and Darker | 3.5x | 3.5x | 4.0x | 10% |
 | 3 | The Nether | 4.0x | 4.0x | 5.0x | 12% |
-| 3 | The Abyss | 3.5x | 3.5x | 4.0x | 10% |
 | 4 | Deep Aether | 5.0x | 5.0x | 6.5x | 13% |
+| 3 | The Abyss | 3.5x | 3.5x | 4.0x | 10% |
 | 4 | The End | 6.0x-10.0x | 6.0x-10.0x | 8.0x-12.0x | 14-15% |
-| Post-T4 | Moon | 7.0x | 7.0x | 9.0x | 15% |
-| Post-T4 | Mars | 8.0x | 8.0x | 10.0x | 16% |
-| Post-T4 | Mercury | 9.0x | 9.0x | 11.0x | 17% |
-| Post-T4 | Venus | 10.0x | 10.0x | 12.0x | 18% |
-| Post-T4 | Glacio | 12.0x | 12.0x | 15.0x | 20% |
 
 ## Staging Implementation
 
@@ -58,11 +52,9 @@ AStages enforces per-player tier restrictions on:
 - **Tier 2:** Steel, Manasteel, Signalum, Lumium, Steeleaf, Ironwood, Fiery. Limited diamonds.
 - **Tier 3:** Full diamond, Terrasteel, Elementium, Enderium, Osmium, Refined Obsidian, Ancient Debris.
 - **Tier 4:** Netherite, Gaia Ingots, Dragon materials, Antimatter, Atomic Alloy.
-- **Post-T4:** Ad Astra planetary materials, MekaSuit Mk2 components.
 
 ## Related Pages
 
-- [[Master Design Document]] — Full specification (Parts I-XXIX)
-- [[Classes and Races]] — Character build system
-- [[Systems Overview]] — Combat scaling, death penalty, loot
-- [[Tetra Materials]] — Modded metal material reference
+- [Master Design Document](../design/master.md) — Full specification (Parts I-XII)
+- [Classes & Races](../classes/overview.md) — Character build system
+- [Systems](../systems/overview.md) — Combat scaling, death penalty, loot

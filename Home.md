@@ -9,33 +9,33 @@ Living documentation for IridescentCraft, a progression-focused expert-lite Mine
 ### Design
 The canonical design reference for all modpack systems.
 
-- [Master Design Document](design/master.md) — Complete system specifications (Parts I-XII)
-- [Design Changelog](design/changelog.md) — Tracked changes to design across sessions
+- [[Master Design Document]] — Complete system specifications (Parts I-XII)
+- [[Design Changelog]] — Tracked changes to design across sessions
 
 ### Progression
-- [Progression Overview](progression/overview.md) — Tier system, dimension gates, unlock paths
+- [[Progression Overview]] — Tier system, dimension gates, unlock paths
 
 ### Classes & Races
-- [Classes & Races Overview](classes/overview.md) — 10 classes, 11 races, 13 origins, glass cannon mechanics
+- [[Classes and Races]] — 10 classes, 11 races, 13 origins, glass cannon mechanics
 
 ### Systems
-- [Systems Overview](systems/overview.md) — Death penalty, scaling, enchantments, affixes, skills, loot, food
+- [[Systems Overview]] — Death penalty, scaling, enchantments, affixes, skills, loot, food
 
 ### KubeJS & Technical
-- [KubeJS Overview](kubejs/overview.md) — Script reference, event compatibility, datapack loading
+- [[KubeJS Overview]] — Script reference, event compatibility, datapack loading
 
 ### Mods
-- [Mod Overview](mods/overview.md) — Key mods by tier, config changes
+- [[Mod Overview]] — Key mods by tier, config changes
 
 ### Known Issues
-- [Issue Tracker](known-issues/tracker.md) — Active bugs, testing needed, resolved
+- [[Known Issues]] — Active bugs, testing needed, resolved
 
-### Roadmap
-- [Planned Changes](roadmap/planned.md) — Future features, improvements, and technical debt
+### Tetra
+- [[Tetra Materials]] — 27 modded metal materials, T1-T4
 
 ### Meta
-- [Style Guide](meta/style-guide.md) — Writing conventions for wiki pages
-- [License](LICENSE.md) — Standard's Petty Software License v2.0
+- [[Style Guide]] — Writing conventions for wiki pages
+- [[License]] — Standard's Petty Software License v2.0
 
 ---
 
@@ -93,8 +93,8 @@ The canonical design reference for all modpack systems.
 | LootJS clutter/food tuning | Implemented | Horse armor/spider eyes removed, food reduction 70%→90% |
 | Apotheosis affix tuning | Implemented | Dimension key prefixes fixed, Overworld generation 50%→25% |
 | Rechiseled removed | Implemented | SuperMartijn642 Core Lib load order incompatibility |
-| Connected Glass removed | Implemented | Depends on SuperMartijn642 libs |
-| Trash Cans removed | Implemented | Depends on SuperMartijn642 libs |
+| Connected Glass re-added | Implemented | SuperMartijn642 dependency resolved |
+| Trash Cans re-added | Implemented | SuperMartijn642 dependency resolved |
 | Pretty Rain removed | Implemented | Cloth Config incompatibility |
 | Duplicate origin definitions fixed | Implemented | KubeJS/data had duplicate origin JSONs causing malformed class prompt on server |
 | Codex book suppression fix | Implemented | botania:lexicon misclassified as Patchouli book, caused login timeout on server |

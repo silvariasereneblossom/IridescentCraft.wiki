@@ -4,6 +4,42 @@ All changes to the master design document are logged here with date, description
 
 ---
 
+## 2026-04-11 — Epic RPG: Class Artifacts integration
+
+### New Mods
+- **Epic RPG: Class Artifacts** (`rpgseteffects:`, forge 2.0.5) — 14 class-themed curios + 14 awakening variants + 25 standalone Relics
+- **XP: Attribute Core** (`attributecore:`) — dep, adds life_steal / crit / dodge / extra_jumps / aoe_healing / etc.
+
+### Drops-Only Design
+- All 14 awakening recipes + magic_leather + artifact_piece_pouch + relics_to_fragment_smelting recipes removed via KubeJS
+- Mod's parallel elite-mob system disabled (`rpgseteffects-common.toml`: `ELITE_CHANCE_TIER_1/2/3 = 0`). Progressive Difficulty remains sole elite source
+- Native aggressive loot GLMs (100% pouch in treasure chests, ~72% relic in overworld chests) blocked by our `replace: true` in global_loot_modifiers.json
+- LootJS re-adds drops with controlled rates and tier gating
+
+### Loot Rate Tuning
+- Fragment Core: 4% from any hostile mob
+- T1-T4 relics spread across dimension chests (0.4% → 1.0% per chest)
+- T2+ bosses drop 1 Artifact Piece Pouch (normals-only: 14 artifacts × weight 10)
+- T4 bosses drop 2 pouches + 14 awakenings × 0.7% independent rolls = ~9.3% combined awakening chance per T4 boss
+- T2 bosses: 0% awakening chance
+
+### Tier Gating
+- Normal artifacts + pouch → T2 (via AStages `modpack/item_t2`)
+- Awakening artifacts → T4 (via AStages `modpack/item_t4`)
+
+### Boss Entity ID Audit
+- Corrected two invalid IDs discovered during audit:
+  - `alexscaves:entities/revenant` (invented) → `alexscaves:entities/atlatitan` (real)
+  - `deeperdarker:entities/warden_shrine` (structure, not entity) → `deeperdarker:entities/shattered`
+
+### Keybind
+- Journeymap `map_toggle_alt` unbound from J (was conflicting). Journeymap's primary M toggle unchanged; J now free for Class Artifacts menu
+
+### Long-Term Roadmap
+- Added "Iridescent Attributes Library (post-1.0)" — unify Puffish + Attribute Core + Apotheosis attribute concepts under one namespace
+
+---
+
 ## 2026-04-11 — Enchanted book loot fix + LootJS parse error + DC debug spam
 
 ### LootJS Overhaul Was Failing to Parse

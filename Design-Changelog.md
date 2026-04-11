@@ -4,6 +4,23 @@ All changes to the master design document are logged here with date, description
 
 ---
 
+## 2026-04-11 — PrismLauncher pre-launch client sync
+
+Added `sync_client.ps1` + `sync_client.bat` for PrismLauncher pre-launch hook. Two modes documented in [[Client Sync Protocol]]:
+
+- **Mode A (git clone instance):** `git -C "%INST_DIR%" pull --ff-only` as pre-launch — instant, git-native
+- **Mode B (installed instance):** `powershell -ExecutionPolicy Bypass -File "%INST_MC_DIR%\sync_client.ps1"` — SHA-check path for testers
+
+Script logic: query GitHub API for main commit SHA (10s timeout) → compare to `.icraft_last_sha` → if match, exit fast; if differ, download zip (60s timeout), overlay non-runtime directories, mirror `mods/.index`, invoke `download_mods.ps1` for any new JARs.
+
+Preserved: `world/`, `logs/`, `crash-reports/`, `backups/`, `libraries/`, `mods/*.jar`, `options.txt`, `servers.dat`.
+
+Failure handling: graceful fallback on any network error — prints a warning and exits 0 so Minecraft still launches. Network hiccups never block a play session.
+
+`install.ps1` updated to copy both files into `$INST_MC_DIR` during initial tester install.
+
+---
+
 ## 2026-04-11 — Epic RPG: Class Artifacts integration
 
 ### New Mods

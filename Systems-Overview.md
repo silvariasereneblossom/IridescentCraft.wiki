@@ -96,6 +96,33 @@ Majrusz's Progressive Difficulty includes a treasure bag system. Bags have been 
 | Path Synergy (4) | Mana Temper, RF Capacitance, Convergence, Primal Force |
 | Utility & Survival (5) | Magnetism, Last Stand, Vitality, Phalanx, Quick Draw |
 
+## Loot System Architecture
+
+Chest loot is fully controlled via a two-phase approach in `lootjs_overhaul.js`:
+
+### Phase 1: Global Strip
+All items from loot-injecting mods are removed from ALL chest loot globally. Currently stripped: `@artifacts`, `@celestial_artifacts`, `@relics`, `@ars_nouveau`, `@irons_spellbooks`. Additional mods are blocked at the GLM level via `global_loot_modifiers.json` with `"replace": true`.
+
+### Phase 2: Tiered Re-Injection
+After stripping, curated item pools are re-injected at tier-appropriate rates per dimension:
+
+| Tier | Dimensions | Combined Artifact Rate |
+|------|-----------|----------------------|
+| T1 | Overworld | ~5% (utility/movement) |
+| T2 | Twilight Forest, Aether, Blue Skies | ~8% (combat/defensive) |
+| T3 | Nether, Undergarden | ~10% (powerful offense) |
+| T4 | End, Deeper Darker, Abyss | ~12% (endgame power) |
+
+### GLM Whitelist
+Mods with whitelisted GLM entries: `artifacts` (26 entries), `celestial_artifacts` (24), `relics` (1), `irons_spellbooks` (13), `alexsmobs` (4), `tetra` (1).
+
+### Other Loot Controls
+- Enchanted books: removed globally, re-added with tier-scaled enchant levels
+- Diamond/netherite gear: stripped from T1/T2 chests
+- Village chests: sanitized with curated 25-artifact pool at ~4% combined rate
+- Clutter items (horse armor, spider eyes, etc.): removed from structure chests
+- Food mod items: stripped from chest loot
+
 ## Apotheosis Affixes
 
 ~95 total designed, 149 implemented (84 JSON datapacks + 65 event-driven).

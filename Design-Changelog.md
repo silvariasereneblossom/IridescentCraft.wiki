@@ -4,6 +4,51 @@ All changes to the master design document are logged here with date, description
 
 ---
 
+## 2026-04-12 — Loot system overhaul: tiered artifacts, village sanitization, battle towers
+
+### Tiered Artifact Loot System
+- Implemented global strip + per-dimension re-injection architecture for artifact/curio items
+- Section 1B of `lootjs_overhaul.js` strips ALL items from `@artifacts`, `@celestial_artifacts`, `@relics`, `@ars_nouveau`, `@irons_spellbooks` from ALL chest loot globally
+- Section 1C re-injects curated artifact pools at tier-appropriate rates per dimension: T1 (Overworld, ~5%), T2 (TF/Aether/Blue Skies, ~8%), T3 (Nether/Undergarden, ~10%), T4 (End/Deeper Darker/Abyss, ~12%)
+- Ars Nouveau spell books re-added after global strip: Novice (OW 5%), Apprentice (T2 5%), Archmage (T3 3%, T4 5%)
+- `global_loot_modifiers.json` uses `"replace": true` to whitelist only specific GLM entries; all unlisted mod GLMs are inert
+
+### Token Removal from Chests
+- Full tier tokens (T1-T4) removed from chest loot; only boss fragments remain
+- Boss kills remain the primary source of full tokens; 10-boss-kill and 1000-fragment tier unlock paths preserved
+
+### Village Chest Sanitization
+- Village chests receive a curated 25-artifact pool at ~4% combined rate, replacing stacked GLMs that produced ~25-30% rates
+- Diamond/iron gear and enchanted books stripped from village chests
+
+### Battle Tower Consumable Pool
+- Battle tower chests receive a consumable pool with potions, arrows, food, and utility items scaled to the tower's tier
+
+### Class Artifacts Integration
+- Epic RPG: Class Artifacts (`rpgseteffects:`) integrated as drops-only system
+- Native loot GLMs blocked via `replace: true` whitelist; LootJS re-adds at controlled rates with tier gating
+
+### Infrastructure and Bug Fixes
+- Patchouli bytecode patch (`athrow` -> `pop`), snow fix (`generate_snow_ice=false`)
+- ArchevokerEntity added to `BROKEN_ENTITIES`, Equipment Compare fully removed
+- Dungeon Crawl spacing increase + Chunky auto-pregen on first world load
+- Phase 0 diff-based sync with SHA check; server bat/sh self-update mechanism
+
+---
+
+## 2026-04-12 — iridescentserver bat/sh now self-updates
+
+### Self-Update Mechanism
+- Phase 0 now SHA1-compares the incoming bat/sh against the current version. If different, stages as `.new`, then Phase 0.5 replaces and relaunches
+- Windows: PowerShell `Move-Item -Force` + `Start-Process` relaunch. Linux: `mv -f` + `exec`
+- One-time manual copy required to bootstrap
+
+### Paxi Datapack Verification Pass
+- Explicit verification after Phase 0 overlay: enumerates every `.zip` in `config/paxi/datapacks/`, force-copies any missing or size-mismatched files
+- Cleaned 11 stale entries from `datapack_load_order.json`
+
+---
+
 ## 2026-04-11 — PrismLauncher pre-launch client sync
 
 Added `sync_client.ps1` + `sync_client.bat` for PrismLauncher pre-launch hook. Two modes documented in [[Client Sync Protocol]]:

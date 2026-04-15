@@ -14,11 +14,6 @@ Forge requires network channel lists to match between client and server. Mods th
 
 ## Active Issues
 
-### Server Main-Thread Stall During Dungeon Crawl Worldgen
-- **Status:** Resolved (2026-04-12) — Chunky auto-pregen now runs on first world load
-- **Description:** On 2026-04-10 the server stalled the main thread for 115 seconds. Dungeon Crawl was generating a multi-node dungeon right next to the player's position.
-- **Fix:** Disabled `dungeon_crawl.toml extended_debug`, added `auto_chunky.js` (radius 1500 pregen on first world load).
-
 ### Apotheosis Tower Loot
 - **Status:** Active
 - **Description:** Some Apotheosis tower chests show gold only. Paxi override may have load order issue causing incomplete loot table replacement.
@@ -55,6 +50,22 @@ Forge requires network channel lists to match between client and server. Mods th
 ### Fast Leaf Decay ConcurrentModificationException
 - **Status:** Known issue (2026-03-17), intermittent
 - **Description:** Fast Leaf Decay occasionally throws ConcurrentModificationException. Non-fatal, does not crash the game. Monitoring.
+
+### IF Latex Rework Script Error
+- **Status:** Known, low priority (pre-existing)
+- **Description:** Non-fatal error in `if_latex_rework` script during recipe event. Does not affect gameplay.
+
+### Planetary Loot withNBT Error
+- **Status:** Known, low priority (pre-existing)
+- **Description:** `planetary_loot` script has a `withNBT` call that silently fails. Deferred until Ad Astra integration is complete.
+
+### Patchouli Codex (Iridescent Codex)
+- **Status:** Tabled pending upstream input
+- **Description:** Waiting on Vazkii (Patchouli) and/or Sinytra (Connector) for guidance. Current bytecode patch works but is fragile.
+
+### Alpha Testing Status
+- **Status:** Active (as of 2026-04-15)
+- **Description:** Stable alpha build deployed. Loot rates finalized, worldgen tuned, distribution tooling in place. 2 known low-priority pre-existing errors. Codex tabled. All major systems functional.
 
 ### Custom Item Artwork Needed (72 items)
 - **Status:** TODO — tinted placeholder textures in place, need proper pixel art
@@ -312,3 +323,15 @@ Forge requires network channel lists to match between client and server. Mods th
 
 ### Server Self-Update (2026-04-12)
 - **Resolved:** `iridescentserver.bat/.sh` can now update themselves via Phase 0.5 staging mechanism.
+
+### Server Main-Thread Stall (2026-04-12)
+- **Resolved:** Chunky auto-pregen on first world load. Dungeon Crawl `extended_debug` disabled.
+
+### Loot Rate Finalization (2026-04-15)
+- **Resolved:** Artifact rates finalized: Village 8%, T1 10%, T2 12%, T3 14%, T4 16%. LootJS persistent filter issue resolved. Ars Nouveau bytecode-patched. Kitty Slippers removed.
+
+### Worldgen Tuning (2026-04-15)
+- **Resolved:** Snow biome reduction + more water worldgen.
+
+### Distribution Sync Tooling (2026-04-15)
+- **Resolved:** `verify_distros.ps1/.bat` added. 21 missing distro files synced.

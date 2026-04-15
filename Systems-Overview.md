@@ -98,28 +98,39 @@ Majrusz's Progressive Difficulty includes a treasure bag system. Bags have been 
 
 ## Loot System Architecture
 
-Chest loot is fully controlled via a two-phase approach in `lootjs_overhaul.js`:
+Chest loot is fully controlled via a multi-layer approach in `lootjs_overhaul.js`:
 
-### Phase 1: Global Strip
-All items from loot-injecting mods are removed from ALL chest loot globally. Currently stripped: `@artifacts`, `@celestial_artifacts`, `@relics`, `@ars_nouveau`, `@irons_spellbooks`. Additional mods are blocked at the GLM level via `global_loot_modifiers.json` with `"replace": true`.
+### Layer 1: GLM Whitelist
+`global_loot_modifiers.json` with `"replace": true` ensures only whitelisted GLM entries fire. All unlisted mod GLMs are inert. Whitelisted: `artifacts` (26 entries), `celestial_artifacts` (24), `relics` (1), `irons_spellbooks` (13), `alexsmobs` (4), `tetra` (1).
 
-### Phase 2: Tiered Re-Injection
-After stripping, curated item pools are re-injected at tier-appropriate rates per dimension:
+**Note:** Global LootJS strip for `@artifacts`, `@celestial_artifacts`, `@relics` was removed due to the persistent filter issue -- `removeLoot(@namespace)` catches items re-added by earlier modifiers in the same pass, stripping tiered re-injections. These mods now rely on the GLM whitelist.
+
+### Layer 2: Bytecode Patches
+- **Ars Nouveau** -- bytecode-patched to disable `dungeon_loot` GLM injection. Complementary `dungeon_loot.json` override with 0% chances via Paxi + KubeJS
+- **Patchouli** -- bytecode-patched for book rendering stability
+
+### Layer 3: LootJS Strip
+Remaining mods stripped from ALL chest loot via LootJS: `@ars_nouveau`, `@irons_spellbooks`.
+
+### Layer 4: Tiered Re-Injection
+Curated item pools re-injected at tier-appropriate rates per dimension:
 
 | Tier | Dimensions | Combined Artifact Rate |
 |------|-----------|----------------------|
-| T1 | Overworld | ~5% (utility/movement) |
-| T2 | Twilight Forest, Aether, Blue Skies | ~8% (combat/defensive) |
-| T3 | Nether, Undergarden | ~10% (powerful offense) |
-| T4 | End, Deeper Darker, Abyss | ~12% (endgame power) |
+| Village | Village chests | 8% |
+| T1 | Overworld | 10% (utility/movement) |
+| T2 | Twilight Forest, Aether, Blue Skies | 12% (combat/defensive) |
+| T3 | Nether, Undergarden | 14% (powerful offense) |
+| T4 | End, Deeper Darker, Abyss | 16% (endgame power) |
 
-### GLM Whitelist
-Mods with whitelisted GLM entries: `artifacts` (26 entries), `celestial_artifacts` (24), `relics` (1), `irons_spellbooks` (13), `alexsmobs` (4), `tetra` (1).
+### Custom Patched JARs
+Patchouli and Ars Nouveau ship as custom bytecode-patched JARs (added to custom JAR allowlist).
 
 ### Other Loot Controls
 - Enchanted books: removed globally, re-added with tier-scaled enchant levels
 - Diamond/netherite gear: stripped from T1/T2 chests
-- Village chests: sanitized with curated 25-artifact pool at ~4% combined rate
+- Village chests: curated artifact pool at 8% combined rate
+- Kitty Slippers: removed from all pools (conflicts with origin flight design)
 - Clutter items (horse armor, spider eyes, etc.): removed from structure chests
 - Food mod items: stripped from chest loot
 

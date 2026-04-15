@@ -4,6 +4,49 @@ All changes to the master design document are logged here with date, description
 
 ---
 
+## 2026-04-14/15 — Stable alpha: loot finalization, worldgen tuning, distro tooling
+
+### Ars Nouveau Bytecode Patch
+- Ars Nouveau's `dungeon_loot` GLM injection disabled via bytecode patch
+- Complementary Ars GLM override with 0% chances deployed via Paxi + KubeJS
+
+### Tiered Artifact Rates Finalized
+- Village chests: 8% combined artifact rate
+- T1 (Overworld): 10%
+- T2 (Twilight Forest, Aether, Blue Skies): 12%
+- T3 (Nether, Undergarden): 14%
+- T4 (End, Deeper Darker, Abyss): 16%
+
+### LootJS Persistent Filter Discovery
+- `removeLoot(@namespace)` catches items re-added by earlier modifiers in the same pass
+- Global strip for `@artifacts`, `@celestial_artifacts`, `@relics` removed -- persistent filter was stripping tiered re-injections
+- These mods now rely on GLM whitelist + Ars bytecode patch
+
+### Village Pool Fix
+- Village loot strip now only removes T1 items NOT in the curated village artifact pool
+
+### Kitty Slippers Removed
+- Removed from all loot pools (conflicts with origin flight design)
+
+### Lootr Configuration
+- `aggressive_mode` set back to `true`
+
+### Snow Biome Reduction
+- Tectonic `temperature_offset` 0.15, BOP snow biomes disabled
+
+### Water Worldgen Increase
+- Tectonic overrides: ridge 0.08, ocean -0.35, erosion 0.10
+
+### Bug Fixes
+- Tower curio `[0.12]` remnant fix, Battle Tower `withNBT` -> `Item.of()` fix, source_gem `limitCount` fix
+
+### Distribution Tooling
+- `verify_distros.ps1/.bat` added with `-Fix` auto-copy mode
+- 21 missing distro files discovered and synced
+- Patchouli + Ars Nouveau now ship as custom bytecode-patched JARs
+
+---
+
 ## 2026-04-12 — Loot system overhaul: tiered artifacts, village sanitization, battle towers
 
 ### Tiered Artifact Loot System

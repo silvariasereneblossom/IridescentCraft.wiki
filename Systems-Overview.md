@@ -71,11 +71,13 @@ Custom HP multipliers applied via `mob_scaling_unified.js` based on mob category
 
 Three-stage world difficulty scaling tied to progression milestones. Replaces Champions as the primary mob challenge system.
 
-| Stage | Tier Range | Trigger | Effects |
-|-------|-----------|---------|---------|
-| Normal | T1-T2 | Default | Base difficulty, standard mob spawns |
-| Expert | T3 | Nether entry | T3-level mob enhancements, new mob abilities |
-| Master | T4 | Dragon kill | T4-level mob enhancements, full difficulty |
+| Stage | Tier Range | Trigger | Damage Bonus | HP Bonus |
+|-------|-----------|---------|--------------|----------|
+| Normal | T1-T2 | Default | +1.5 flat | +25% |
+| Expert | T3 | Nether entry | +3.0 flat | +50% |
+| Master | T4 | Dragon kill | +5.0 flat | +100% |
+
+Flat damage bonus stacks on top of per-dimension damage multipliers. Values retuned 2026-04-17 to fix one-shot feedback on full-iron T1 players.
 
 ### Treasure Bags
 Majrusz's Progressive Difficulty includes a treasure bag system. Bags have been rewritten for all 7 bosses/events with tier-appropriate loot. Bag contents scale with the current difficulty stage.
@@ -122,6 +124,16 @@ Curated item pools re-injected at tier-appropriate rates per dimension:
 | T2 | Twilight Forest, Aether, Blue Skies | 12% (combat/defensive) |
 | T3 | Nether, Undergarden | 14% (powerful offense) |
 | T4 | End, Deeper Darker, Abyss | 16% (endgame power) |
+
+### Ars Nouveau Glyph Pools (added 2026-04-17)
+Ars Nouveau spell books are blank caster tools — they require glyphs inscribed at a Scribes Table to do anything. Glyphs are now seeded into chests so the spell toolkit grows alongside progression. Forms (projectile/touch/self/aoe) front-loaded in T1–T2 so spellbooks function from the start.
+
+| Tier | Glyphs | Combined Rate |
+|------|--------|---------------|
+| T1 | 18 (Forms + basic effects/augments) | ~12% |
+| T2 | 25 (aoe/underfoot + mobility/utility) | ~14% |
+| T3 | 22 (linger + advanced effects) | ~15% |
+| T4 | 12 (summons, rune, wither, endgame augments) | ~18% |
 
 ### Custom Patched JARs
 Patchouli and Ars Nouveau ship as custom bytecode-patched JARs (added to custom JAR allowlist).
@@ -247,6 +259,15 @@ Dragon Exploration Gate: players must explore End islands and complete objective
 ## Improved Mobs
 
 Rebalanced for fairer early game. 3 in-game day grace period before mobs gain equipment/abilities. Equipment and damage caps halved from defaults. Mob breaking tools downgraded from diamond to iron tier.
+
+Scaling factors (2026-04-17): `Equipment Addition` 0.05 (was 0.15), `Damage Increase Multiplier` 0.2 (was 0.4). Damage cap still 1.5x at max difficulty.
+
+## ScalingMobs (Time-Based Scaling)
+
+Daily stat scaling for hostile mobs, layered on top of dimension multipliers.
+
+- Damage Scale Rate: +1.5%/day, capped at +20% total (was uncapped, retuned 2026-04-17)
+- Health Scale Rate: +3%/day, uncapped
 
 ## Tectonic Terrain
 

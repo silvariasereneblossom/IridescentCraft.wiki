@@ -4,6 +4,38 @@ All changes to the master design document are logged here with date, description
 
 ---
 
+## 2026-04-17 — Tiered damage tuning + Ars Nouveau glyph loot
+
+### Damage retune — full-iron players one-shotted on Overworld
+
+Tester feedback triggered an audit. Three compounding systems were pushing T1 damage well past the 1.0x design envelope. Retuned each, preserving the tier architecture:
+
+**Majrusz's Difficulty** — `mobs_spawn_stronger` per game stage (Normal = T1–T2, Expert = T3, Master = T4):
+
+| Field | Normal (was → now) | Expert (was → now) | Master (was → now) |
+|---|---|---|---|
+| `damage_bonus` | 3.5 → **1.5** | 7.0 → **3.0** | 10.0 → **5.0** |
+| `health_bonus` | 0.5 → **0.25** | 0.75 → **0.5** | 1.55 → **1.0** |
+
+Previously, Normal added +3.5 flat damage to every Overworld mob, pushing a baseline zombie from 3 to 6.5 damage and compounding dimension multipliers in higher tiers.
+
+**ScalingMobs** — `Damage Scale Rate` 0.03 → **0.015**, `Max Scaled Damage` `+inf` → **0.20** cap.
+
+**Improved Mobs** — `Equipment Addition` 0.15 → **0.05**, `Damage Increase Multiplier` 0.4 → **0.2**.
+
+### Ars Nouveau glyphs added to chest loot
+
+Tester feedback: spell books appeared useless. They're blank caster tools that require glyphs inscribed at a Scribes Table, but no glyphs were available in loot. Added tiered glyph pools with Forms (projectile/touch/self/aoe) front-loaded in T1–T2 so spellbooks are functional from the start:
+
+| Tier | Dimensions | Glyphs | Combined rate |
+|---|---|---|---|
+| T1 | Overworld | 18 | ~12% |
+| T2 | TF, Aether, Blue Skies | 25 | ~14% |
+| T3 | Nether, Undergarden | 22 | ~15% |
+| T4 | End, Deeper Darker, Abyss | 12 | ~18% |
+
+---
+
 ## 2026-04-14/15 — Stable alpha: loot finalization, worldgen tuning, distro tooling
 
 ### Ars Nouveau Bytecode Patch

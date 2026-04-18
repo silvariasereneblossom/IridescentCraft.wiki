@@ -106,8 +106,10 @@ Forge requires network channel lists to match between client and server. Mods th
 
 ### Iridescent Codex "Invalid book ID" on World Join (2026-04-18)
 - **Reported:** Tester feedback — "Invalid book ID" on world join, both singleplayer and dedicated server.
-- **Root cause:** Four `book.json` copies across the pack with inconsistent `use_resource_pack` config. Patchouli registered whichever source won the load-order race; client and server could land on different winners.
-- **Resolved:** Shipped the codex jar as a proper Forge content mod via `lowcodefml` modLoader (data-only, no Java). Patchouli now registers the book at mod-load time, before NBT validation on join. Deleted the Paxi zip + KubeJS `data/` and `assets/` copies + orphan `kubejs/kubejs/` nested paths. Single source of truth is the mod jar.
+- **Root cause:** Four `book.json` copies across the pack with inconsistent `use_resource_pack` config. Patchouli registered whichever won the load-order race; client vs server could land on different winners.
+- **Morning fix:** Added `META-INF/mods.toml` (`lowcodefml` loader) to the codex jar so Forge loads it at mod-load time. Deleted Paxi zip + KubeJS copies.
+- **Follow-up (tester screenshot):** Error still present. Either lowcodefml doesn't expose the jar's data/ to Patchouli, or client sync missed the jar update.
+- **Resolved (evening):** Restored KubeJS `data/` + `assets/` registration alongside the mod jar. Both ship identical `book.json` — whichever path Patchouli honors, the book registers consistently. Paxi zip (the original conflict source) stays deleted.
 
 ### Full-Iron One-Shots on Overworld (2026-04-17 / revised 2026-04-18)
 - **Reported:** Tester feedback — players in full iron getting one-shotted on Overworld.

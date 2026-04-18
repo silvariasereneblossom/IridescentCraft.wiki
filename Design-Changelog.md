@@ -16,6 +16,14 @@ Tester feedback: enchanted books were still appearing blank despite the 2026-04-
 
 ---
 
+## 2026-04-18 (evening) — Iridescent Codex: restore KubeJS registration as fallback
+
+Tester screenshot showed "Invalid book" still present after the morning's lowcodefml fix. Either `lowcodefml` doesn't expose the jar's `data/` to Patchouli's scanner the way a `javafml` mod does, or the client sync didn't pick up the updated jar.
+
+**Fix:** Belt-and-suspenders — restored the KubeJS `data/` + `assets/` registration alongside the mod jar. Both ship **identical** `book.json` (`use_resource_pack: true`, byte-for-byte matched), so whichever registration path Patchouli honors, the book ends up registered consistently. The Paxi zip — the real conflict source with mismatched `use_resource_pack` — stays deleted.
+
+---
+
 ## 2026-04-18 — Iridescent Codex shipped as proper Forge content mod
 
 Tester feedback: "Invalid book ID" error on world join, both singleplayer and dedicated server.

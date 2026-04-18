@@ -59,13 +59,9 @@ Forge requires network channel lists to match between client and server. Mods th
 - **Status:** Known, low priority (pre-existing)
 - **Description:** `planetary_loot` script has a `withNBT` call that silently fails. Deferred until Ad Astra integration is complete.
 
-### Patchouli Codex (Iridescent Codex)
-- **Status:** Tabled pending upstream input
-- **Description:** Waiting on Vazkii (Patchouli) and/or Sinytra (Connector) for guidance. Current bytecode patch works but is fragile.
-
 ### Alpha Testing Status
-- **Status:** Active (as of 2026-04-15)
-- **Description:** Stable alpha build deployed. Loot rates finalized, worldgen tuned, distribution tooling in place. 2 known low-priority pre-existing errors. Codex tabled. All major systems functional.
+- **Status:** Active (as of 2026-04-18)
+- **Description:** Stable alpha build deployed. Loot rates finalized, worldgen tuned, distribution tooling in place, codex shipped as proper Forge content mod. 2 known low-priority pre-existing errors. All major systems functional.
 
 ### Custom Item Artwork Needed (72 items)
 - **Status:** TODO — tinted placeholder textures in place, need proper pixel art
@@ -102,6 +98,11 @@ Forge requires network channel lists to match between client and server. Mods th
 - [ ] Farmer's Delight cooking conversion — 70 recipes
 
 ## Resolved
+
+### Iridescent Codex "Invalid book ID" on World Join (2026-04-18)
+- **Reported:** Tester feedback — "Invalid book ID" on world join, both singleplayer and dedicated server.
+- **Root cause:** Four `book.json` copies across the pack with inconsistent `use_resource_pack` config. Patchouli registered whichever source won the load-order race; client and server could land on different winners.
+- **Resolved:** Shipped the codex jar as a proper Forge content mod via `lowcodefml` modLoader (data-only, no Java). Patchouli now registers the book at mod-load time, before NBT validation on join. Deleted the Paxi zip + KubeJS `data/` and `assets/` copies + orphan `kubejs/kubejs/` nested paths. Single source of truth is the mod jar.
 
 ### Full-Iron One-Shots on Overworld (2026-04-17 / revised 2026-04-18)
 - **Reported:** Tester feedback — players in full iron getting one-shotted on Overworld.

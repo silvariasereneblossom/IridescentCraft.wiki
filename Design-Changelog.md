@@ -4,6 +4,18 @@ All changes to the master design document are logged here with date, description
 
 ---
 
+## 2026-04-18 — Iridescent Codex shipped as proper Forge content mod
+
+Tester feedback: "Invalid book ID" error on world join, both singleplayer and dedicated server.
+
+**Root cause:** Four copies of the codex `book.json` existed across the pack. Three were reachable by Patchouli, with inconsistent `use_resource_pack` config (KubeJS had `true`, Paxi zip was missing the flag and defaulted to `false`, mod jar had no `mods.toml` so Forge ignored it entirely). Patchouli resolved the book from whichever source won the load-order race — and client vs server could land on different winners. That's the signature of "Invalid book ID" at NBT validation on join.
+
+**Fix:** Shipped the codex as a proper Forge content mod using the `lowcodefml` modLoader (data-only, no Java). Added `META-INF/mods.toml` to `iridescent_codex_data.jar`. Forge now loads the jar at mod-load time, and Patchouli registers `icraft:iridescent_codex` before any player NBT is validated.
+
+Deleted duplicate registrations: the Paxi zip, the KubeJS `data/` + `assets/` copies, and orphan `kubejs/kubejs/` nested paths. Single source of truth is the mod jar. First-join delivery (`codex_delivery.js`) and the backup crafting recipe are unchanged.
+
+---
+
 ## 2026-04-18 — Revert Majrusz health_bonus, keep damage tuning
 
 Follow-up tester feedback: the one-shot complaint was about incoming damage, not mob tankiness. Reducing HP made mobs feel squishy without addressing the actual issue.

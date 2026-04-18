@@ -99,6 +99,11 @@ Forge requires network channel lists to match between client and server. Mods th
 
 ## Resolved
 
+### Blank Enchanted Books in Loot (2026-04-18)
+- **Reported:** Tester feedback — enchanted books in chests still empty despite the 2026-04-11 `.enchantWithLevels` fix.
+- **Root cause:** A global `removeLoot('minecraft:enchanted_book')` created a persistent filter (documented 2026-04-15) that caught our tier re-adds, stripping either the entries or their enchant function.
+- **Resolved:** Deleted the global strip. Vanilla loot tables generate enchanted books naturally; our tier re-adds layer tier-scaled enchants on top.
+
 ### Iridescent Codex "Invalid book ID" on World Join (2026-04-18)
 - **Reported:** Tester feedback — "Invalid book ID" on world join, both singleplayer and dedicated server.
 - **Root cause:** Four `book.json` copies across the pack with inconsistent `use_resource_pack` config. Patchouli registered whichever source won the load-order race; client and server could land on different winners.

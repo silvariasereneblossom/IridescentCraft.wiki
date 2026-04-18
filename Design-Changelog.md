@@ -4,6 +4,18 @@ All changes to the master design document are logged here with date, description
 
 ---
 
+## 2026-04-18 — Blank enchanted books in loot (persistent filter removal)
+
+Tester feedback: enchanted books were still appearing blank despite the 2026-04-11 `.enchantWithLevels` fix.
+
+**Root cause:** A global `removeLoot('minecraft:enchanted_book')` ran before our tier re-adds. Per the 2026-04-15 LootJS persistent-filter discovery, specific-item removes catch items re-added later in the same evaluation pass — our re-adds were being stripped or their enchant function eaten, leaving blank books in chests.
+
+**Fix:** Removed the global strip. Vanilla loot tables generate their own enchanted books naturally; our tier re-adds layer on top at the desired per-dimension rates.
+
+**Tradeoff:** Combined rate per chest +5-10% vs. strip-and-replace. Vanilla may roll enchants we'd consider "too good for T1" (e.g. Sharpness V on Overworld). If this becomes an economy issue, next step is a surgical per-enchantment filter instead of a book-wide strip.
+
+---
+
 ## 2026-04-18 — Iridescent Codex shipped as proper Forge content mod
 
 Tester feedback: "Invalid book ID" error on world join, both singleplayer and dedicated server.

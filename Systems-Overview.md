@@ -73,11 +73,11 @@ Three-stage world difficulty scaling tied to progression milestones. Replaces Ch
 
 | Stage | Tier Range | Trigger | Damage Bonus | HP Bonus |
 |-------|-----------|---------|--------------|----------|
-| Normal | T1-T2 | Default | +1.5 flat | +25% |
-| Expert | T3 | Nether entry | +3.0 flat | +50% |
-| Master | T4 | Dragon kill | +5.0 flat | +100% |
+| Normal | T1-T2 | Default | +1.5 flat | +50% |
+| Expert | T3 | Nether entry | +3.0 flat | +75% |
+| Master | T4 | Dragon kill | +5.0 flat | +155% |
 
-Flat damage bonus stacks on top of per-dimension damage multipliers. Values retuned 2026-04-17 to fix one-shot feedback on full-iron T1 players.
+Flat damage bonus stacks on top of per-dimension damage multipliers. Damage values retuned 2026-04-17 to fix one-shot feedback on full-iron T1 players; HP values left at defaults (tester feedback 2026-04-18 confirmed incoming damage was the issue, not mob tankiness).
 
 ### Treasure Bags
 Majrusz's Progressive Difficulty includes a treasure bag system. Bags have been rewritten for all 7 bosses/events with tier-appropriate loot. Bag contents scale with the current difficulty stage.

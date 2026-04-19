@@ -99,6 +99,18 @@ Forge requires network channel lists to match between client and server. Mods th
 
 ## Resolved
 
+### Sync Pipeline Silent Drift (2026-04-19)
+- **Reported:** Server's `.icraft_last_sha` matched latest commit but 3 config files were still at vanilla defaults.
+- **Root cause:** Diff-based sync wrote the SHA marker even on failed file downloads, so failed files never retried. Also the GitHub compare API caps `.files[]` at 300 and the old threshold was `> 300` (silently treating truncated responses as complete).
+- **Resolved:** Only write SHA on clean sync. Treat `>= 300` as truncated. Switched full-zip overlay to `robocopy /E` for reliable overwrites. Added `-Force` flag to both sync bats.
+
+### Codex Category "Loading Error" — flag vs advancement (2026-04-19)
+- **Root cause:** Tier-gated categories and entries used Patchouli's `"flag":` field, but `flag` requires registration via `/patchouli flag` which never happened for `icraft:stage_tier_N`. Entries referencing those categories appeared orphaned.
+- **Resolved:** Replaced `"flag":` with `"advancement":` across 6 categories + 36 entries. AStages already grants the matching real Minecraft advancements.
+
+### Codex Landing-Page Text/Progress-Bar Overlap (2026-04-19)
+- **Resolved:** Set `show_progress: false` in `book.json` — the codex is a reference guide, not a progression tracker.
+
 ### Codex "Invalid book" — modId mismatch (2026-04-19)
 - **Root cause:** Patchouli scans `data/{modId}/patchouli_books/` — our jar's modId was `iridescent_codex_data` but the book.json lives at `data/icraft/...`. Patchouli was scanning the wrong directory.
 - **Resolved:** Changed the mod's modId from `iridescent_codex_data` to `icraft` so the scan path matches. Jar filename unchanged.

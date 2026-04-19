@@ -16,6 +16,22 @@ Tester feedback: enchanted books were still appearing blank despite the 2026-04-
 
 ---
 
+## 2026-04-19 — Loot namespace audit + tower frequency + sync pipeline fixes + codex tier-gating
+
+Handful of follow-up fixes after the earlier codex + enchanted book root-causes landed:
+
+**Loot namespace audit:** Audited all 122 `addLootTableModifier` calls. Removed 5 dead modifier blocks (`overhauledstructures`, `lootintegrations` — neither mod is installed), fixed one typo (`whendungeonsarise:` → `dungeons_arise:`, verified by fetching the When Dungeons Arise jar which ships `data/dungeons_arise/loot_tables/...`).
+
+**Tower frequency:** New Paxi datapack `icraft_tower_overrides.zip` bumps Apotheosis tome towers (spacing 26 → 20) and TOTW Reworked (spacing 62 → 48) for a ~1.7x more common spawn rate.
+
+**Sync pipeline:** Tester's server marker showed latest SHA but 3 config files still had vanilla defaults. Two bugs: SHA marker was written even on failed downloads, and the GitHub compare API's 300-file cap was threshold `> 300` when it should have been `>= 300`. Fixed both in `phase0_sync.ps1` and `sync_client.ps1`, plus added a `-Force` flag to both bats and a `diagnose.ps1` script for remote state capture.
+
+**Codex tier-gating:** Replaced Patchouli's `"flag":` field (6 categories + 36 entries) with `"advancement":`. The `flag` mechanism requires registering flags with Patchouli separately; the `advancement` field reads Minecraft advancements directly, which AStages already grants. Resolves the "Loading error!" on tier-gated categories.
+
+**Codex layout:** Disabled `show_progress` in `book.json` to fix landing-text / progress-bar overlap.
+
+---
+
 ## 2026-04-19 — Codex + blank enchanted books: real root causes found
 
 ### Codex "Invalid book"

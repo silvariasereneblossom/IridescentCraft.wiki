@@ -16,6 +16,16 @@ Tester feedback: enchanted books were still appearing blank despite the 2026-04-
 
 ---
 
+## 2026-04-19 — Lootr aggressive_mode flipped off
+
+Tester feedback: every village chest generating as vanilla instead of Lootr per-player chests.
+
+**Root cause:** `aggressive_mode = true` in `lootr-common.toml`. Lootr's config comment itself warns this can prevent eligible chests from being converted — the same mechanism that caused spawn-adjacent chests to miss conversion earlier, scaled up.
+
+**Fix:** `aggressive_mode = false` across all 3 distros. Small TPS cost, reliable conversion.
+
+---
+
 ## 2026-04-18 (evening) — Iridescent Codex: restore KubeJS registration as fallback
 
 Tester screenshot showed "Invalid book" still present after the morning's lowcodefml fix. Either `lowcodefml` doesn't expose the jar's `data/` to Patchouli's scanner the way a `javafml` mod does, or the client sync didn't pick up the updated jar.

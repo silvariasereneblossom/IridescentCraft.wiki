@@ -16,6 +16,22 @@ Tester feedback: enchanted books were still appearing blank despite the 2026-04-
 
 ---
 
+## 2026-04-19 — Codex + blank enchanted books: real root causes found
+
+### Codex "Invalid book"
+
+Patchouli's `BookRegistry.init()` scans `data/{modId}/patchouli_books/` where `{modId}` is the scanning mod's OWN modId (not the book's namespace). Our jar's modId was `iridescent_codex_data` but the book.json sits at `data/icraft/patchouli_books/...` — Patchouli was scanning a directory that doesn't exist in our jar and silently not registering the book.
+
+**Fix:** changed the mod's modId from `iridescent_codex_data` to `icraft` in both `mods.toml` and the `@Mod` annotation. Jar filename stays `iridescent_codex_data.jar` (allowlists unaffected).
+
+### Blank enchanted books
+
+Vanilla `EnchantmentHelper.enchantItem()` checks `stack.is(Items.BOOK)` — plain book only. If the stack is already `enchanted_book`, the function writes to `Enchantments` NBT instead of `StoredEnchantments`. Enchanted books display from `StoredEnchantments`, so they appear blank. Vanilla loot tables always start with `minecraft:book` and let the function convert.
+
+**Fix:** changed all 8 `LootEntry.of('minecraft:enchanted_book')` uses to `LootEntry.of('minecraft:book')`.
+
+---
+
 ## 2026-04-19 — NecromancerEntity crash: incomplete guard fixed
 
 Log review after the user pushed 2026-04-18 session logs showed `NecromancerEntity.getItemBySlot ... is abstract` crash still firing per spawn. The original 2026-04-06 fix only guarded `mob_scaling_unified.js`; `mob_equipment.js` hit the same entity via `entity.mainHandItem` in its `hasExistingGear()` check.

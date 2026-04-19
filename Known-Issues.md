@@ -99,6 +99,14 @@ Forge requires network channel lists to match between client and server. Mods th
 
 ## Resolved
 
+### Codex "Invalid book" — modId mismatch (2026-04-19)
+- **Root cause:** Patchouli scans `data/{modId}/patchouli_books/` — our jar's modId was `iridescent_codex_data` but the book.json lives at `data/icraft/...`. Patchouli was scanning the wrong directory.
+- **Resolved:** Changed the mod's modId from `iridescent_codex_data` to `icraft` so the scan path matches. Jar filename unchanged.
+
+### Blank Enchanted Books — wrong loot entry item type (2026-04-19)
+- **Root cause:** Vanilla `EnchantmentHelper.enchantItem()` only writes `StoredEnchantments` NBT (which enchanted books display from) when the INPUT stack is `minecraft:book`. Starting with `minecraft:enchanted_book` drops to the else branch and writes to the wrong NBT tag, leaving the book visually blank.
+- **Resolved:** Changed all 8 `LootEntry.of('minecraft:enchanted_book')` to `LootEntry.of('minecraft:book')` in `lootjs_overhaul.js`.
+
 ### NecromancerEntity Crash — Incomplete Guard (2026-04-19)
 - **Reported:** Log review showed `NecromancerEntity.getItemBySlot ... is abstract` still firing per-spawn; the 2026-04-06 fix was incomplete.
 - **Root cause:** `BROKEN_ENTITIES` guard only existed in `mob_scaling_unified.js`. `mob_equipment.js` hit the same entity via `entity.mainHandItem` / `entity.getItemBySlot` with no guard. Rhino's JS `catch` doesn't catch Java `Error` subclasses, so `AbstractMethodError` propagates through the try/catch unimpeded.

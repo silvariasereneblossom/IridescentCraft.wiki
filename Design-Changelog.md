@@ -16,6 +16,16 @@ Tester feedback: enchanted books were still appearing blank despite the 2026-04-
 
 ---
 
+## 2026-04-19 — Codex: rebuilt as proper javafml mod
+
+Tester confirmed via in-game Mods list that the `lowcodefml` codex jar loaded (`State: done`) but Patchouli still reported "Invalid book" — ruling out Forge-side loading and pinning the issue on Patchouli's book scanner not iterating `lowcodefml` mods' `data/` properly.
+
+**Fix:** Rebuilt the jar with a minimal compiled `@Mod` class (mirrors the existing working `iridescent_origins` jar). Added a Java source file with `@net.minecraftforge.fml.common.Mod("iridescent_codex_data")`, a Forge annotation stub so `javac` can compile without the real Forge jar on classpath, and updated `build_codex.sh` to compile + pack everything. `mods.toml` switched to `javafml` with proper dependencies (patchouli ordered `AFTER`).
+
+KubeJS fallback kept in place; removable once testers confirm reliability.
+
+---
+
 ## 2026-04-19 — Lootr aggressive_mode flipped off
 
 Tester feedback: every village chest generating as vanilla instead of Lootr per-player chests.

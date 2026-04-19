@@ -104,7 +104,10 @@ Forge requires network channel lists to match between client and server. Mods th
 - **Root cause:** A global `removeLoot('minecraft:enchanted_book')` created a persistent filter (documented 2026-04-15) that caught our tier re-adds, stripping either the entries or their enchant function.
 - **Resolved:** Deleted the global strip. Vanilla loot tables generate enchanted books naturally; our tier re-adds layer tier-scaled enchants on top.
 
-### Iridescent Codex "Invalid book ID" on World Join (2026-04-18)
+### Iridescent Codex "Invalid book ID" on World Join (2026-04-18 → 2026-04-19)
+- **Reported:** Tester — "Invalid book ID" on world join, both singleplayer and dedicated server.
+- **Diagnostic (tester screenshot, 2026-04-19):** The `lowcodefml` codex mod loaded (State: done) but Patchouli still reported "Invalid book". Pins the issue on Patchouli's `BookRegistry.init()` not iterating `lowcodefml` mods' `data/` the way it does `javafml` mods.
+- **Resolved (2026-04-19):** Rebuilt the codex jar as a proper `javafml` mod with a minimal compiled `@Mod` class (mirrors the working `iridescent_origins-1.0.0.jar` pattern). KubeJS fallback kept as a safety net.
 - **Reported:** Tester feedback — "Invalid book ID" on world join, both singleplayer and dedicated server.
 - **Root cause:** Four `book.json` copies across the pack with inconsistent `use_resource_pack` config. Patchouli registered whichever won the load-order race; client vs server could land on different winners.
 - **Morning fix:** Added `META-INF/mods.toml` (`lowcodefml` loader) to the codex jar so Forge loads it at mod-load time. Deleted Paxi zip + KubeJS copies.

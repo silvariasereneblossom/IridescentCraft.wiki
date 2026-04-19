@@ -4,6 +4,28 @@ All changes to the master design document are logged here with date, description
 
 ---
 
+## 2026-04-19 — Rivers never generating (Tectonic + BoP custom region)
+
+Tester feedback: rivers have never appeared on any tested world, even across multiple freshly-seeded tests after the 2026-04-15 "More water" commit.
+
+### Root cause (two issues stacked)
+
+1. **Tectonic knobs moved in the wrong direction.** The prior commit set `ridge_scale 0.12→0.08` and `erosion_scale 0.14→0.10` under the commit message "More water". In Tectonic, *lower* ridge_scale means less-prominent ridges, and *lower* erosion_scale means less-eroded terrain — both reduce the frequency and depth of river channels.
+
+2. **BoP Paxi datapack had no river biomes.** `config/paxi/datapacks/bop_biome_weights.zip` ships a `type: terra:overworld` TerraBlender region listing 20 landmass biomes (BoP + `icraft:cherry_river_meadow`, `icraft:cherry_mountains`). Neither `minecraft:river` nor `minecraft:frozen_river` were in the biome pool, so whenever TerraBlender selected this region for a river parameter point, it substituted a landmass biome.
+
+### Fix
+
+- `config/tectonic.json` (all 3 distros): `ridge_scale 0.08 → 0.3`, `erosion_scale 0.1 → 0.4` (slightly above Tectonic defaults).
+- `bop_custom_region.json`: prepended `minecraft:river` (weight 20) + `minecraft:frozen_river` (weight 6). Zip rebuilt and redeployed to all 3 distros.
+- Source-tracked the previously pre-built zip at `datapack_sources/bop_biome_weights/`.
+
+### Tradeoff
+
+Higher ridge_scale and erosion_scale produce more dramatic vertical variation overall — mountains will be taller/more cliffed, plains less flat. If testers report terrain feels too chaotic, walk ridge_scale back toward 0.23 while keeping the river biomes in place. New chunks only; existing worlds keep their river-less terrain.
+
+---
+
 ## 2026-04-18 — Blank enchanted books in loot (persistent filter removal)
 
 Tester feedback: enchanted books were still appearing blank despite the 2026-04-11 `.enchantWithLevels` fix.

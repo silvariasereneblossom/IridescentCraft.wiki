@@ -293,6 +293,9 @@ Forge requires network channel lists to match between client and server. Mods th
 ### Apotheosis Affix Tuning (2026-03-17)
 - **Resolved:** Dimension key prefixes fixed, Overworld Affix Item generation reduced from 50% to 25%.
 
+### Epic Dungeons Overhaul + Magic Class Starter (2026-04-19)
+- **Resolved:** Epic Dungeons mod (slug `epic-dungeons-a-roguelike-minecraft`) ships its data under internal namespace `overhauledstructures`. A prior audit had removed LootJS coverage thinking that namespace was dead. Overworld dungeons were dropping netherite (~4.5%) and diamond armor (~1.5%). New overhaul block in `lootjs_overhaul.js`: strips diamond/netherite gear from all 12 chest tables, adds T1 magic kit (source gems, common ink, copper spell book @ 6%, enchanted books levels 5-15), per-family thematic additions (basic dungeon: torches/iron/bread/map; prison: chains/soul_lantern/bones; spiders: string/cobweb/spider_eye), and bonus magic drops on the final-room / master chests. Also added `magic_class_starter.js`: one-time starter kit for Archmage (copper + novice spell books, 5 source gems, 2 ink), Battlemage (copper spell book, 3 source gems, 1 ink), Void Summoner (copper spell book, 1 ink, 1 ender pearl) — gated on first class detection so you can actually play the class from the start.
+
 ### Tectonic Terrain Tuning (2026-03-17)
 - **Resolved:** vertical_scale 1.155→0.8 (-31%), ridge_scale reduced.
 

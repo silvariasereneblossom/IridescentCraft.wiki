@@ -99,6 +99,11 @@ Forge requires network channel lists to match between client and server. Mods th
 
 ## Resolved
 
+### NecromancerEntity Crash — Incomplete Guard (2026-04-19)
+- **Reported:** Log review showed `NecromancerEntity.getItemBySlot ... is abstract` still firing per-spawn; the 2026-04-06 fix was incomplete.
+- **Root cause:** `BROKEN_ENTITIES` guard only existed in `mob_scaling_unified.js`. `mob_equipment.js` hit the same entity via `entity.mainHandItem` / `entity.getItemBySlot` with no guard. Rhino's JS `catch` doesn't catch Java `Error` subclasses, so `AbstractMethodError` propagates through the try/catch unimpeded.
+- **Resolved:** Added `MOB_EQUIP_BROKEN_ENTITIES` set + early-exit guard at the top of `mob_equipment.js`'s spawned handler.
+
 ### Blank Enchanted Books in Loot (2026-04-18)
 - **Reported:** Tester feedback — enchanted books in chests still empty despite the 2026-04-11 `.enchantWithLevels` fix.
 - **Root cause:** A global `removeLoot('minecraft:enchanted_book')` created a persistent filter (documented 2026-04-15) that caught our tier re-adds, stripping either the entries or their enchant function.

@@ -16,6 +16,16 @@ Tester feedback: enchanted books were still appearing blank despite the 2026-04-
 
 ---
 
+## 2026-04-19 — NecromancerEntity crash: incomplete guard fixed
+
+Log review after the user pushed 2026-04-18 session logs showed `NecromancerEntity.getItemBySlot ... is abstract` crash still firing per spawn. The original 2026-04-06 fix only guarded `mob_scaling_unified.js`; `mob_equipment.js` hit the same entity via `entity.mainHandItem` in its `hasExistingGear()` check.
+
+**Why try/catch didn't save us:** Rhino's JS `catch` doesn't catch Java `Error` subclasses like `AbstractMethodError` — they propagate through the try unimpeded.
+
+**Fix:** Added `MOB_EQUIP_BROKEN_ENTITIES` set + early-exit guard at the top of `mob_equipment.js`'s spawned handler. Documented the cross-file sync requirement.
+
+---
+
 ## 2026-04-19 — Codex: rebuilt as proper javafml mod
 
 Tester confirmed via in-game Mods list that the `lowcodefml` codex jar loaded (`State: done`) but Patchouli still reported "Invalid book" — ruling out Forge-side loading and pinning the issue on Patchouli's book scanner not iterating `lowcodefml` mods' `data/` properly.

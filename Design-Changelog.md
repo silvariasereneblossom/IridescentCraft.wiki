@@ -4,127 +4,328 @@ All changes to the master design document are logged here with date, description
 
 ---
 
+## 2026-04-21 — Village chest loot pool: dedupe bed, restore realistic artifact rate, whitelist-strip non-curated artifacts
+
+### Changes
+
+1. **Bed dedupe.** `white_bed` was present in two overlapping weighted pools for the five village house tables (`villageHouseChests`): once in the dedicated house QoL flavor pool at line ~990 (weight 30), and again in the general `villageQoLPool` applied to all 15 village tables (line ~1633). Two rolls per chest meant testers observed two beds occasionally. Removed the bed entry from `villageQoLPool`; houses still get a bed from their dedicated flavor pool.
+
+2. **Artifact rate restored to ~12%.** An earlier diagnostic commit had set `villageArtifactWeighted` to only 12 artifact entries with no air slot, which meant every chest rolled an artifact guaranteed. Restored the air slot at weight 440 against 12 x weight 5 artifacts (total 60); expected artifact-per-chest rate ~12%.
+
+3. **Non-curated artifact strip switched to predicate.** Per-item string `removeLoot` on village tables wasn't catching artifacts injected by the Section 1C type-level `addLootTypeModifier(LootType.CHEST).anyDimension('minecraft:overworld')` T1 broadcast. Switched to a predicate-based `removeLoot(function(stack) { ... })` that whitelists `villageArtifactPool` and strips anything else from `artifacts:` / `relics:` / `celestial_artifacts:` namespaces. Predicate runs at roll time, so it's robust to registration-order quirks between type-level and table-level modifiers.
+
+Rationale for (3) lives in `wiki/dev/lessons-learned.md` (2026-04-21 entry).
+
+### Files changed
+
+- `kubejs/server_scripts/loot/lootjs_overhaul.js` — dedupe + air slot + predicate strip
+- `wiki/dev/lessons-learned.md` — postmortem entry
+- `wiki/known-issues/tracker.md` — entry moved to resolved
+
+---
+
 ## 2026-04-19 — Rivers never generating (Tectonic + BoP custom region)
 
-Tester feedback: rivers have never appeared on any tested world, even across multiple freshly-seeded tests after the 2026-04-15 "More water" commit.
+Tester feedback: rivers have never appeared on any tested world, even across multiple freshly-seeded tests after the 2026-04-15 "More water" commit (3b14ec9d).
 
 ### Root cause (two issues stacked)
 
-1. **Tectonic knobs moved in the wrong direction.** The prior commit set `ridge_scale 0.12→0.08` and `erosion_scale 0.14→0.10` under the commit message "More water". In Tectonic, *lower* ridge_scale means less-prominent ridges, and *lower* erosion_scale means less-eroded terrain — both reduce the frequency and depth of river channels.
+1. **Tectonic knobs moved in the wrong direction.** Commit 3b14ec9d set `ridge_scale 0.12→0.08` and `erosion_scale 0.14→0.10` under the commit message "More water". In Tectonic, *lower* ridge_scale means less-prominent ridges, and *lower* erosion_scale means less-eroded terrain — both reduce the frequency and depth of river channels. The intent was right; the direction was inverted.
 
-2. **BoP Paxi datapack had no river biomes.** `config/paxi/datapacks/bop_biome_weights.zip` ships a `type: terra:overworld` TerraBlender region listing 20 landmass biomes (BoP + `icraft:cherry_river_meadow`, `icraft:cherry_mountains`). Neither `minecraft:river` nor `minecraft:frozen_river` were in the biome pool, so whenever TerraBlender selected this region for a river parameter point, it substituted a landmass biome.
+2. **BoP Paxi datapack had no river biomes.** `config/paxi/datapacks/bop_biome_weights.zip` ships `data/custom/worldgen/region/bop_custom_region.json`, a `type: terra:overworld` TerraBlender region listing 20 landmass biomes (BoP biomes plus `icraft:cherry_river_meadow`, `icraft:cherry_mountains`). Neither `minecraft:river` nor `minecraft:frozen_river` were in the biome pool, so whenever TerraBlender selected this region for a river parameter point, it substituted a landmass biome. With a region weight sum of ~128 and no river entries, rivers lost most biome-selection contests.
+
+The zip was also a pre-built artifact with no `datapack_sources/` folder — it had been silently committed as-is without a source-tracked build, which is why the missing rivers were easy to miss during earlier loot/biome audits.
 
 ### Fix
 
-- `config/tectonic.json` (all 3 distros): `ridge_scale 0.08 → 0.3`, `erosion_scale 0.1 → 0.4` (slightly above Tectonic defaults).
-- `bop_custom_region.json`: prepended `minecraft:river` (weight 20) + `minecraft:frozen_river` (weight 6). Zip rebuilt and redeployed to all 3 distros.
-- Source-tracked the previously pre-built zip at `datapack_sources/bop_biome_weights/`.
+- `config/tectonic.json` (all 3 distros): `ridge_scale 0.08 → 0.3`, `erosion_scale 0.1 → 0.4`. These are slightly above Tectonic's defaults (0.23 ridges, 0.375 erosion), biased toward more pronounced ridges and stronger river carving.
+- `datapack_sources/bop_biome_weights/` created by extracting the existing zip, then `bop_custom_region.json` patched to prepend `minecraft:river` (weight 20) and `minecraft:frozen_river` (weight 6). Region rebuilt and redeployed to all 3 distros with identical MD5.
+- `ocean_offset` left at `-0.35` — that's fine for overall ocean/land ratio and wasn't the issue.
 
 ### Tradeoff
 
-Higher ridge_scale and erosion_scale produce more dramatic vertical variation overall — mountains will be taller/more cliffed, plains less flat. If testers report terrain feels too chaotic, walk ridge_scale back toward 0.23 while keeping the river biomes in place. New chunks only; existing worlds keep their river-less terrain.
+Higher ridge_scale and erosion_scale will produce more dramatic vertical variation and more carved valleys, not just rivers. Mountain biomes will be taller and more cliffed; plains will feel less flat. If testers report terrain feels too chaotic, the walk-back is to lower ridge_scale toward 0.23 while keeping rivers in the biome pool. River biomes competing against BoP biomes at weight 20/6 means they should appear at ~20% of region parameter points, which may produce slightly more rivers than vanilla — acceptable since the goal was "more rivers and water" per the 2026-04-15 commit intent. New chunks only; existing worlds keep their river-less terrain.
 
 ---
 
 ## 2026-04-18 — Blank enchanted books in loot (persistent filter removal)
 
-Tester feedback: enchanted books were still appearing blank despite the 2026-04-11 `.enchantWithLevels` fix.
+Tester feedback: enchanted books in chest loot were still appearing blank (no stored enchantments) despite the 2026-04-11 `.enchantWithLevels` fix.
 
-**Root cause:** A global `removeLoot('minecraft:enchanted_book')` ran before our tier re-adds. Per the 2026-04-15 LootJS persistent-filter discovery, specific-item removes catch items re-added later in the same evaluation pass — our re-adds were being stripped or their enchant function eaten, leaving blank books in chests.
+### Root cause
 
-**Fix:** Removed the global strip. Vanilla loot tables generate their own enchanted books naturally; our tier re-adds layer on top at the desired per-dimension rates.
+Line 118-130 of `lootjs_overhaul.js` did a global `removeLoot('minecraft:enchanted_book')` before our tier re-adds. Per the 2026-04-15 LootJS persistent-filter discovery, `removeLoot('specific:item_id')` catches items re-added by **later** modifiers in the same evaluation pass. Our tier re-adds (lines 143, 155, 165, 175) were being caught by this filter — either stripped entirely or having their `.enchantWithLevels(...)` function eaten — leaving blank books in chests.
 
-**Tradeoff:** Combined rate per chest +5-10% vs. strip-and-replace. Vanilla may roll enchants we'd consider "too good for T1" (e.g. Sharpness V on Overworld). If this becomes an economy issue, next step is a surgical per-enchantment filter instead of a book-wide strip.
+The 2026-04-11 fix correctly identified the signature issue (switched to `enchantWithLevels` with a proper `NumberProvider`) but the persistent-filter interaction wasn't discovered until a later LootJS audit (2026-04-15), at which point the namespace strips were removed for artifacts/celestial/relics — but this specific-item strip was missed.
 
----
+### Fix
 
-## 2026-04-19 — Loot namespace audit + tower frequency + sync pipeline fixes + codex tier-gating
+Deleted the global enchanted-book strip block. Vanilla loot tables now generate their own enchanted books (with Minecraft's native random enchant selection, at vanilla rates of ~5-10% depending on table), and our tier re-adds layer tier-scaled enchants on top at the per-dimension rates we want.
 
-Handful of follow-up fixes after the earlier codex + enchanted book root-causes landed:
+### Tradeoff noted in implementation
 
-**Loot namespace audit:** Audited all 122 `addLootTableModifier` calls. Removed 5 dead modifier blocks (`overhauledstructures`, `lootintegrations` — neither mod is installed), fixed one typo (`whendungeonsarise:` → `dungeons_arise:`, verified by fetching the When Dungeons Arise jar which ships `data/dungeons_arise/loot_tables/...`).
-
-**Tower frequency:** New Paxi datapack `icraft_tower_overrides.zip` bumps Apotheosis tome towers (spacing 26 → 20) and TOTW Reworked (spacing 62 → 48) for a ~1.7x more common spawn rate.
-
-**Sync pipeline:** Tester's server marker showed latest SHA but 3 config files still had vanilla defaults. Two bugs: SHA marker was written even on failed downloads, and the GitHub compare API's 300-file cap was threshold `> 300` when it should have been `>= 300`. Fixed both in `phase0_sync.ps1` and `sync_client.ps1`, plus added a `-Force` flag to both bats and a `diagnose.ps1` script for remote state capture.
-
-**Codex tier-gating:** Replaced Patchouli's `"flag":` field (6 categories + 36 entries) with `"advancement":`. The `flag` mechanism requires registering flags with Patchouli separately; the `advancement` field reads Minecraft advancements directly, which AStages already grants. Resolves the "Loading error!" on tier-gated categories.
-
-**Codex layout:** Disabled `show_progress` in `book.json` to fix landing-text / progress-bar overlap.
+Combined rate per chest bumps up 5-10% vs. the old strip-and-replace model. Vanilla can roll enchantments we'd consider "too good for T1" (e.g. Sharpness V on Overworld chests). If that becomes a visible economy issue, the next step is a surgical per-enchantment filter rather than a blanket book strip.
 
 ---
 
-## 2026-04-19 — Codex + blank enchanted books: real root causes found
+## 2026-04-19 — Loot modifier REGEX audit (paths actually matched)
 
-### Codex "Invalid book"
+Follow-up to the namespace audit: verified each regex-based `addLootTableModifier` pattern by fetching the real mod jars and listing their `loot_tables/**/*.json` paths to confirm the pattern actually matches something. Found 4 regex misses that were modifying **zero tables**:
 
-Patchouli's `BookRegistry.init()` scans `data/{modId}/patchouli_books/` where `{modId}` is the scanning mod's OWN modId (not the book's namespace). Our jar's modId was `iridescent_codex_data` but the book.json sits at `data/icraft/patchouli_books/...` — Patchouli was scanning a directory that doesn't exist in our jar and silently not registering the book.
+| Pattern | Problem | Fix |
+|---|---|---|
+| `/mes:.*chests.*/` | MES loot tables live at `data/mes/loot_tables/*.json` directly — no `chests/` subfolder | `/^mes:.+/` |
+| `/structory:.*chests.*/` (2 uses) | Structory uses `extra/harvest/library/mood/outcast/ruin/` subfolders — no `chests/` | `/^structory:.+/` |
+| `/villagesandpillages:.*chests.*/` (3 uses) | VnP uses singular `*_chest.json` under `village_witch/house/` — the regex required plural "chests" | `/^villagesandpillages:.+/` |
+| `/^repurposed_structures:chests\/village_/` | RS uses plural `chests/villages/<biome>_house.json` | `/^repurposed_structures:chests\/villages\//` |
 
-**Fix:** changed the mod's modId from `iridescent_codex_data` to `icraft` in both `mods.toml` and the `@Mod` annotation. Jar filename stays `iridescent_codex_data.jar` (allowlists unaffected).
+Net: every loot modifier regex now matches at least one real loot table in its target mod's jar. Confirmed via downloading and inspecting DungeonsArise, dungeons-plus, yungs-better-desert-temples, moogs-end-structures, structory, valhelsia-structures, villages-and-pillages, repurposed-structures, and explorations jars — jars deleted after inspection.
 
-### Blank enchanted books
-
-Vanilla `EnchantmentHelper.enchantItem()` checks `stack.is(Items.BOOK)` — plain book only. If the stack is already `enchanted_book`, the function writes to `Enchantments` NBT instead of `StoredEnchantments`. Enchanted books display from `StoredEnchantments`, so they appear blank. Vanilla loot tables always start with `minecraft:book` and let the function convert.
-
-**Fix:** changed all 8 `LootEntry.of('minecraft:enchanted_book')` uses to `LootEntry.of('minecraft:book')`.
-
----
-
-## 2026-04-19 — NecromancerEntity crash: incomplete guard fixed
-
-Log review after the user pushed 2026-04-18 session logs showed `NecromancerEntity.getItemBySlot ... is abstract` crash still firing per spawn. The original 2026-04-06 fix only guarded `mob_scaling_unified.js`; `mob_equipment.js` hit the same entity via `entity.mainHandItem` in its `hasExistingGear()` check.
-
-**Why try/catch didn't save us:** Rhino's JS `catch` doesn't catch Java `Error` subclasses like `AbstractMethodError` — they propagate through the try unimpeded.
-
-**Fix:** Added `MOB_EQUIP_BROKEN_ENTITIES` set + early-exit guard at the top of `mob_equipment.js`'s spawned handler. Documented the cross-file sync requirement.
+Other regex patterns verified as correct (they DO match):
+- `/dungeons_arise:chests\/.*treasure/` — matches `chests/aviary/aviary_treasure` etc.
+- `/dungeons_arise:chests\/heavenly_/` — matches `chests/heavenly_challenger/*` etc.
+- `/dungeons_plus:chests\/.*\/common/` + `/rare/` — matches `chests/<dungeon>/common` pattern
+- `/betterdeserttemples:.*(?:food_storage|storage|pot|wardrobe|lab|library|statue|tomb|pharaoh)/` — all keywords match real table paths
+- `/repurposed_structures:.*chests.*/` (broad) — matches `chests/*` across 20+ subfolders
+- `/valhelsia_structures:.*chests.*/` — matches `chests/{castle,forge,kitchen,miscellaneous,player_house,treasure,...}`
+- `/explorations:.*/` — matches `chests/{campsite,desert_ruin,floating_island,jungle_temple,shrine,...}`
 
 ---
 
-## 2026-04-19 — Codex: rebuilt as proper javafml mod
+## 2026-04-19 — Loot modifier namespace audit
 
-Tester confirmed via in-game Mods list that the `lowcodefml` codex jar loaded (`State: done`) but Patchouli still reported "Invalid book" — ruling out Forge-side loading and pinning the issue on Patchouli's book scanner not iterating `lowcodefml` mods' `data/` properly.
+Audited all 122 `addLootTableModifier` / `addLootTypeModifier` calls in `lootjs_overhaul.js` against the installed mod list (`mods/.index/*.pw.toml`). Three real findings:
 
-**Fix:** Rebuilt the jar with a minimal compiled `@Mod` class (mirrors the existing working `iridescent_origins` jar). Added a Java source file with `@net.minecraftforge.fml.common.Mod("iridescent_codex_data")`, a Forge annotation stub so `javac` can compile without the real Forge jar on classpath, and updated `build_codex.sh` to compile + pack everything. `mods.toml` switched to `javafml` with proper dependencies (patchouli ordered `AFTER`).
+1. **Dead references — `overhauledstructures:`** (2 modifier blocks). Mod not installed. Deleted.
+2. **Dead references — `lootintegrations:`** (3 modifier blocks). Mod not installed. Deleted.
+3. **Namespace typo — `whendungeonsarise:` → `dungeons_arise:`**. Verified by fetching the DungeonsArise jar: actual datapack path is `data/dungeons_arise/loot_tables/...`. The old regex matched nothing.
 
-KubeJS fallback kept in place; removable once testers confirm reliability.
+Net: 5 dead modifier blocks removed, 1 typo corrected, -54 lines. Kept `blue_skies:`, `irons_spellbooks:`, `theabyss:` — initial audit pass incorrectly flagged these as uninstalled but the pw.toml filenames (`blue-skies.pw.toml`, `irons-spells-n-spellbooks.pw.toml`, `the-abyss-chapter-ii.pw.toml`) are hyphenated versions of underscored modids; all three are live.
+
+Vanilla village modifiers (`minecraft:chests/village/*`) kept despite CTOV replacing most vanilla villages — they still hit biomes CTOV doesn't cover, and removing them would be a net coverage loss with no upside.
 
 ---
 
-## 2026-04-19 — Lootr aggressive_mode flipped off
+## 2026-04-19 — Tower spawn frequency bump (icraft_tower_overrides datapack)
 
-Tester feedback: every village chest generating as vanilla instead of Lootr per-player chests.
+New Paxi datapack `icraft_tower_overrides.zip` (source at `datapack_sources/icraft_tower_overrides/`) overrides structure_set placement for Apotheosis tome towers and TOTW Reworked towers. Loaded last in Paxi order so it wins over upstream:
 
-**Root cause:** `aggressive_mode = true` in `lootr-common.toml`. Lootr's config comment itself warns this can prevent eligible chests from being converted — the same mechanism that caused spawn-adjacent chests to miss conversion earlier, scaled up.
+| Structure | Before | After |
+|---|---|---|
+| `apotheosis:tower_main` | spacing 26, sep 15 | **20 / 12** |
+| `apotheosis:tower_leaf/sand/spruce` | 26 / 20 | **20 / 14** |
+| `totw_reworked:regular` | 62 / 35 (Waystone variant active) | **48 / 25** |
 
-**Fix:** `aggressive_mode = false` across all 3 distros. Small TPS cost, reliable conversion.
+Apotheosis values confirmed by fetching `Apotheosis-1.20.1-7.4.8.jar` from the CurseForge CDN and reading the shipped structure_set JSONs. All 4 Apotheosis towers share loot table `apotheosis:chests/tome_tower`. Jar deleted after audit.
+
+---
+
+## 2026-04-19 — Sync pipeline fixes (phase0_sync.ps1 + sync_client.ps1)
+
+Tester's server had `.icraft_last_sha` matching latest commit but 3 config files still at vanilla defaults (Majrusz damage_bonus 3.5/7/10 instead of 1.5/3/5 etc.). Root cause was two bugs in the diff-based sync:
+
+1. **SHA marker written on errors.** If `Invoke-WebRequest` threw (404, timeout), try/catch caught it and incremented `$errors` but the SHA still got written at the end. Next run saw "up to date" and never retried the missed files.
+2. **GitHub compare API cap.** The API caps `files[]` at exactly 300. Threshold of `> 300` meant a diff of exactly 300 was treated as complete but was actually silently truncated.
+
+Both bugs applied to `phase0_sync.ps1` (server) and `sync_client.ps1` (client).
+
+**Fixes (commits `c09f2ac7` + `616fb54c`):**
+- Only write `.icraft_last_sha` when `$errors -eq 0`
+- Treat `>= 300` files as truncated, fall back to full-zip download
+- Full-zip overlay uses `robocopy /E` instead of `Copy-Item -Recurse -Force` (PS 5.1 has known quirks overwriting existing directory trees)
+- Added `-Force` / `--force` / `/force` flag to `iridescentserver.bat/.sh` and `sync_client.bat` — deletes the SHA marker before sync to force a full-zip re-download
+
+Also added `diagnose.ps1` + `diagnose.bat` in `server_distribution/` — one-shot diagnostic dump that captures `.icraft_last_sha`, key file hashes + contents, kubejs logs, and config values into `icraft_diagnostic.txt` for remote review when the server drifts from the repo.
+
+---
+
+## 2026-04-19 — Codex tier-gating: flag: → advancement:
+
+The codex rendered correctly after the `modId="icraft"` fix, but tapping some categories showed "Loading error! (Hover for info) → Entry does not have a valid category". Cause: 6 categories + 36 entries used Patchouli's `"flag": "icraft:stage_tier_N"` field. Patchouli's `flag` field checks a config flag registered via `/patchouli flag` or `patchouli_flags` config — `icraft:stage_tier_N` was never registered with Patchouli, so the check always returned false, the gated categories stayed hidden, and entries referencing them were treated as orphaned.
+
+**Fix:** replaced `"flag":` with `"advancement":` across all 6 categories and 36 entries. Patchouli's `advancement` field reads actual Minecraft advancements, and AStages already grants `icraft:stage_tier_2/3/4` as real advancements via `kubejs/data/icraft/advancements/stage_tier_*.json`. Same intent (chapters unlock per progression tier), but using the mechanism that's actually wired up.
+
+Also disabled `show_progress` on the book (`"show_progress": false`) to fix the landing-page text/bar overlap — the codex is a reference guide not a progression tracker, and the progress bar was colliding with the `landing_text` "Chapters expand as you grow in power" line.
+
+---
+
+## 2026-04-19 — Loot fixes: glyph tiering, sapling cleanup, village accessories
+
+Three tester-reported loot issues fixed in `lootjs_overhaul.js`:
+
+### Glyph tiering — off-tier strip
+T2+ glyphs were leaking into Overworld chests despite the dimension-scoped add modifiers. Added explicit per-dimension strips that remove glyphs above the current tier. Overworld strips T2+T3+T4 pools; T2 dims strip T3+T4; T3 dims strip T4. Runs on separate event chains from the adds to avoid LootJS's persistent-filter behavior catching re-adds in the same chain.
+
+### Sapling removal from all chests
+Saplings are clutter — trees are everywhere. Added `removeLoot('#forge:saplings')` + `removeLoot('#minecraft:saplings')` to the global Section 1B strip, covering vanilla + BoP + Aether + Blue Skies saplings in one pass.
+
+### Village combat accessories — never spawned on modded villages
+Tester reported never finding the village artifact pool items (power_glove, feral_claws, cross_necklace, etc.). Two fixes:
+- Bumped `villageArtifactPerItemChance` from 8% combined to 15% combined.
+- Added `moddedVillagePatterns` regex list (CTOV, VillagesAndPillages, RepurposedStructures village_*, Townstead) and applied the same sanitize + artifact-pool injection to those patterns. The old code only covered the 15 vanilla village loot tables; players spawning in CTOV villages never got any of the injected artifacts.
+
+---
+
+## 2026-04-19 — Codex "Invalid book" + blank enchanted books: BOTH root-caused
+
+After extended thrash on these two bugs, the real root causes were found via bytecode inspection of Patchouli and vanilla Minecraft.
+
+### Bug 1: "Invalid book: icraft:iridescent_codex" — modId mismatch
+
+Patchouli's `BookRegistry.init()` iterates `ModList.get().getMods()`. For each mod, it scans a path computed as `"data/%s/%s"` formatted with `mod.getId()` + `"patchouli_books"` — i.e. `data/{modId}/patchouli_books/`. **The modId used for the scan is the mod's OWN modId from its mods.toml, not the namespace of the data directory.**
+
+Our jar's modId was `iridescent_codex_data`, but our book.json lives at `data/icraft/patchouli_books/iridescent_codex/book.json`. Patchouli was scanning `data/iridescent_codex_data/patchouli_books/` which doesn't exist in our jar — the book was silently never registered on either client or server. That's why the tooltip showed "Invalid book: icraft:iridescent_codex" (item NBT says this book ID, Patchouli's registry has no such book, → fallback "Invalid book" text).
+
+All the earlier fixes (lowcodefml → javafml, adding the KubeJS fallback, etc.) missed this because the registration LOOKED correct on paper but the scanner was pointing at the wrong directory.
+
+**Fix:** changed the mod's modId from `iridescent_codex_data` to `icraft` in both `META-INF/mods.toml` and the `@Mod` annotation on `IridescentCodex.java`. Path now aligns: Patchouli scans `data/icraft/patchouli_books/`, finds `iridescent_codex/book.json`, registers the book as `icraft:iridescent_codex` — matching the NBT the codex_delivery.js script stamps on delivered books. Jar filename stays `iridescent_codex_data.jar` so custom-JAR allowlists (iridescentserver.bat, sync_from_repo.bat, update_mods.ps1) are unaffected.
+
+### Bug 2: Blank enchanted books in chest loot
+
+Vanilla Minecraft `EnchantmentHelper.enchantItem(random, stack, level, treasure)`:
+
+```java
+boolean isBook = itemStack.is(Items.BOOK);  // checks plain book, not enchanted_book
+if (isBook) {
+    itemStack = new ItemStack(Items.ENCHANTED_BOOK);
+}
+for (EnchantmentInstance instance : list) {
+    if (isBook) {
+        EnchantedBookItem.addEnchantment(itemStack, instance);  // writes StoredEnchantments NBT
+    } else {
+        itemStack.enchant(instance.enchantment, instance.level);  // writes Enchantments NBT
+    }
+}
+```
+
+Our loot modifiers were doing `LootEntry.of('minecraft:enchanted_book').enchantWithLevels(...)`. Because the input is already `enchanted_book` (not plain `book`), the function falls into the `else` branch and writes enchantments to the `Enchantments` NBT tag — which is for items that USE enchantments. Enchanted books DISPLAY from `StoredEnchantments`, so they appeared blank in-game despite actually having enchantment data elsewhere.
+
+Vanilla loot tables always use `{"name": "minecraft:book", ...}` and rely on the function itself converting plain book → enchanted book; that's the only code path that writes to the correct NBT tag.
+
+**Fix:** changed all 8 `LootEntry.of('minecraft:enchanted_book')` uses to `LootEntry.of('minecraft:book')` in `lootjs_overhaul.js` (4 tier re-adds + 4 structure-specific: TotW, Waystone Towers, Keebsz mid, Keebsz high). The `.enchantWithLevels(UniformGenerator.between(...), true)` calls now work correctly.
+
+Synced to all 3 distros.
+
+---
+
+## 2026-04-19 — NecromancerEntity crash: add missing guard in mob_equipment.js
+
+Log review of `kubejs/startup.log` (after user pushed 2026-04-18 22:27 session logs) showed the `NecromancerEntity.getItemBySlot ... is abstract` crash still firing every tick a Necromancer spawned. The 2026-04-06 fix added a `BROKEN_ENTITIES` guard, but only to `mob_scaling_unified.js` — `mob_equipment.js` was still hitting the same entity via `entity.mainHandItem` / `entity.getItemBySlot('chest')` in `hasExistingGear()`.
+
+### Why the try/catch didn't save us
+
+`hasExistingGear()` wraps the call in try/catch, but Rhino's JS `catch` does **not** catch `java.lang.Error` subclasses — `AbstractMethodError` propagates unwrapped, through to KubeJS's event handler which logs it.
+
+### Fix
+
+Added `MOB_EQUIP_BROKEN_ENTITIES` set at the top of `mob_equipment.js` (same two entries: `irons_spellbooks:necromancer`, `irons_spellbooks:archevoker`) with an early-exit guard before any item-slot access. Documented the cross-file sync requirement in both files.
+
+Synced to all 3 distros.
+
+---
+
+## 2026-04-19 — Codex: rebuild as proper javafml mod (lowcodefml didn't register)
+
+Tester confirmed via in-game Mods list that the `lowcodefml` codex jar **was loaded** (`State: done`) but Patchouli still reported "Invalid book: icraft:iridescent_codex". That rules out Forge-side loading and pins the issue on Patchouli's `BookRegistry.init()` scanner not iterating `lowcodefml` mods' `data/` the same way it does `javafml` mods. The KubeJS `data/` + `assets/` fallback from yesterday didn't help either — Patchouli's book registration scans mod jars only, not runtime-loaded data packs.
+
+### Fix — javafml entrypoint with a minimal @Mod class
+
+Mirrored the pattern of the existing working `iridescent_origins-1.0.0.jar`: added a compiled Java class at `com/iridescentcraft/codex/IridescentCodex.class` with `@net.minecraftforge.fml.common.Mod("iridescent_codex_data")` annotation.
+
+Build pipeline changes (`datapack_sources/iridescent_codex/`):
+- `src/com/iridescentcraft/codex/IridescentCodex.java` — 6-line `@Mod` entrypoint
+- `stub/net/minecraftforge/fml/common/Mod.java` — annotation stub so `javac` can resolve `@Mod` without the Forge jar on classpath (stub class is NOT packed into the final jar)
+- `build_codex.sh` — compiles both → extracts only `IridescentCodex.class` → packs jar → deploys
+
+`META-INF/mods.toml` now uses `modLoader="javafml"` with `forge`/`minecraft`/`patchouli` dependencies (`patchouli` ordered `AFTER`, so the mod registers after Patchouli's plugin is available).
+
+### Kept for safety
+
+The KubeJS `data/` + `assets/` book content from yesterday's belt-and-suspenders fix stays in place. Harmless: byte-identical `book.json` with `use_resource_pack: true`, so any registration that happens to fire from a content reload matches the mod-jar registration. Can be cleaned up once testers confirm the javafml mod registers the book reliably.
+
+---
+
+## 2026-04-19 — Lootr aggressive_mode flipped off (village chests all vanilla)
+
+Tester feedback: every village chest is generating as vanilla (not converted to Lootr per-player chests).
+
+**Root cause:** `aggressive_mode = true` in `lootr-common.toml`. Lootr's own config comment: "aggressive mode may prevent certain chests from properly converted even though eligible." Per the earlier known-issue, this was already partially affecting spawn-adjacent chests; the village-wide symptom is the same mechanism at larger scale — village worldgen happens in parallel threads during initial chunk gen and aggressive mode is missing them.
+
+**Fix:** `aggressive_mode = false` across all 3 distros. Non-aggressive mode checks all block entities naively during ticking — costs a small amount of TPS but converts reliably. Acceptable tradeoff for a small-tester server.
 
 ---
 
 ## 2026-04-18 (evening) — Iridescent Codex: restore KubeJS registration as fallback
 
-Tester screenshot showed "Invalid book" still present after the morning's lowcodefml fix. Either `lowcodefml` doesn't expose the jar's `data/` to Patchouli's scanner the way a `javafml` mod does, or the client sync didn't pick up the updated jar.
+Tester screenshot shows "Invalid book: icraft:iridescent_codex" still present after the morning's lowcodefml fix. Either `lowcodefml` doesn't expose the jar's `data/` to Patchouli's scanner the way a `javafml` mod does, or the client's `sync_client.ps1` size-diff missed the jar update — not worth debugging exhaustively.
 
-**Fix:** Belt-and-suspenders — restored the KubeJS `data/` + `assets/` registration alongside the mod jar. Both ship **identical** `book.json` (`use_resource_pack: true`, byte-for-byte matched), so whichever registration path Patchouli honors, the book ends up registered consistently. The Paxi zip — the real conflict source with mismatched `use_resource_pack` — stays deleted.
+### Fix — belt-and-suspenders registration
+
+Restored the KubeJS `data/icraft/patchouli_books/iridescent_codex/book.json` and `kubejs/assets/icraft/patchouli_books/iridescent_codex/en_us/{categories,entries}/*` copies alongside the mod jar. Both sources ship an **identical** `book.json` (verified byte-for-byte, both `use_resource_pack: true`), so whichever registration path Patchouli honors, the book ends up registered with consistent config. Paxi zip (the one with mismatched `use_resource_pack` that was the original conflict source) stays deleted.
+
+### Architecture note
+
+Two registration paths, both benign if both fire:
+1. Mod jar `data/icraft/patchouli_books/iridescent_codex/book.json` — registered at mod-load time (if lowcodefml works as expected for Patchouli)
+2. KubeJS datapack `kubejs/data/icraft/patchouli_books/iridescent_codex/book.json` — registered during datapack reload (proven working per the 2026-04-16 log showing `iridescent_codex_resources.zip` as a loaded pack)
+
+If the user still sees "Invalid book" after pulling this commit, the next debugging step is to have them check the in-game mods list for `Iridescent Codex` — its presence/absence will tell us if lowcodefml is the issue or if their client simply hasn't synced the new jar.
 
 ---
 
 ## 2026-04-18 — Iridescent Codex shipped as proper Forge content mod
 
-Tester feedback: "Invalid book ID" error on world join, both singleplayer and dedicated server.
+Tester feedback: "Invalid book ID" error on world join (both singleplayer and dedicated server). Untabled from upstream input — diagnosed independently.
 
-**Root cause:** Four copies of the codex `book.json` existed across the pack. Three were reachable by Patchouli, with inconsistent `use_resource_pack` config (KubeJS had `true`, Paxi zip was missing the flag and defaulted to `false`, mod jar had no `mods.toml` so Forge ignored it entirely). Patchouli resolved the book from whichever source won the load-order race — and client vs server could land on different winners. That's the signature of "Invalid book ID" at NBT validation on join.
+### Root cause
 
-**Fix:** Shipped the codex as a proper Forge content mod using the `lowcodefml` modLoader (data-only, no Java). Added `META-INF/mods.toml` to `iridescent_codex_data.jar`. Forge now loads the jar at mod-load time, and Patchouli registers `icraft:iridescent_codex` before any player NBT is validated.
+Four copies of `data/icraft/patchouli_books/iridescent_codex/book.json` existed, three of them reachable by Patchouli, with **inconsistent `use_resource_pack` config** between sources:
 
-Deleted duplicate registrations: the Paxi zip, the KubeJS `data/` + `assets/` copies, and orphan `kubejs/kubejs/` nested paths. Single source of truth is the mod jar. First-join delivery (`codex_delivery.js`) and the backup crafting recipe are unchanged.
+| Source | `use_resource_pack` | Loaded? |
+|---|---|---|
+| `mods/iridescent_codex_data.jar` (no `mods.toml`) | `true` | ❌ Forge ignored the jar — no mod descriptor |
+| `kubejs/data/.../book.json` | `true` | ✅ KubeJS datapack |
+| `config/paxi/datapacks/iridescent_codex.zip` | **missing (default false)** | ✅ Paxi datapack |
+| `kubejs/kubejs/data/.../book.json` | `true` | ❌ KubeJS doesn't scan that nested path |
+
+Patchouli resolved the book from whichever source won the load-order race, and server vs client could land on different winners — which is exactly the signature of "Invalid book ID" at NBT validation on join.
+
+### Fix — proper Forge content mod
+
+Added `META-INF/mods.toml` to the codex jar using the `lowcodefml` modLoader (Forge's data-only mod loader — no Java classes required). Forge now loads the jar at mod-load time and Patchouli registers `icraft:iridescent_codex` before any player NBT is validated on world join.
+
+```toml
+modLoader = "lowcodefml"
+loaderVersion = "[47,)"
+
+[[mods]]
+  modId = "iridescent_codex_data"
+  version = "1.0.0"
+  displayName = "Iridescent Codex"
+```
+
+Build script `datapack_sources/iridescent_codex/build_codex.sh` picks up `META-INF/` automatically via its `jar cf . -C . .` step — no script changes needed.
+
+### Removed duplicate registrations
+
+- `config/paxi/datapacks/iridescent_codex.zip` (all 3 distros)
+- `kubejs/data/icraft/patchouli_books/iridescent_codex/` (all 3 distros)
+- `kubejs/assets/icraft/patchouli_books/iridescent_codex/` (all 3 distros)
+- `kubejs/kubejs/data|assets/icraft/patchouli_books/iridescent_codex/` (orphaned, main only)
+
+Single source of truth is now the mod jar. `codex_delivery.js` still handles first-join delivery and the backup crafting recipe.
+
+### Known-issues tracker
+
+Removed "Tabled pending upstream input" status — issue resolved without Vazkii/Sinytra guidance.
 
 ---
 
-## 2026-04-18 — Revert Majrusz health_bonus, keep damage tuning
+## 2026-04-18 — Revert Majrusz health_bonus, keep damage_bonus tuning
 
-Follow-up tester feedback: the one-shot complaint was about incoming damage, not mob tankiness. Reducing HP made mobs feel squishy without addressing the actual issue.
+Follow-up tester feedback: the one-shot complaint was about incoming damage, not mob tankiness. Reducing HP made mobs feel too squishy without addressing the actual issue.
 
-Reverted `mobs_spawn_stronger.health_bonus` to vanilla defaults:
+Reverted `mobs_spawn_stronger.health_bonus` to vanilla defaults across all three distributions:
 
 | Stage | Previous (2026-04-17) | Reverted to |
 |---|---|---|
@@ -138,41 +339,54 @@ Reverted `mobs_spawn_stronger.health_bonus` to vanilla defaults:
 
 ## 2026-04-17 — Tiered damage tuning + Ars Nouveau glyph loot
 
-### Damage retune — full-iron players one-shotted on Overworld
+### Tester feedback — full-iron players one-shotted on Overworld
 
-Tester feedback triggered an audit. Three compounding systems were pushing T1 damage well past the 1.0x design envelope. Retuned each, preserving the tier architecture:
+Root-cause audit identified three compounding systems inflating T1 damage well past the 1.0x design envelope. Retuned each, keeping the tier architecture intact (Majrusz stage values, ScalingMobs cap, ImprovedMobs scaling factors).
 
-**Majrusz's Difficulty** — `mobs_spawn_stronger` per game stage (Normal = T1–T2, Expert = T3, Master = T4):
+#### Majrusz's Difficulty (`majruszsdifficulty.json`)
+`mobs_spawn_stronger` tiered by game stage (Normal = T1-T2, Expert = T3, Master = T4):
 
 | Field | Normal (was → now) | Expert (was → now) | Master (was → now) |
 |---|---|---|---|
 | `damage_bonus` | 3.5 → **1.5** | 7.0 → **3.0** | 10.0 → **5.0** |
 | `health_bonus` | 0.5 → **0.25** | 0.75 → **0.5** | 1.55 → **1.0** |
 
-Previously, Normal added +3.5 flat damage to every Overworld mob, pushing a baseline zombie from 3 to 6.5 damage and compounding dimension multipliers in higher tiers.
+Previously, Normal added +3.5 flat damage to every Overworld mob, pushing a baseline zombie from 3 to 6.5 damage and compounding with dimension multipliers in higher tiers (e.g. a Nether zombie at `(3 + 7) × 5 = 50` before armor).
 
-**ScalingMobs** — `Damage Scale Rate` 0.03 → **0.015**, `Max Scaled Damage` `+inf` → **0.20** cap.
+#### ScalingMobs (`scaling_mobs/main.toml`)
+- `Damage Scale Rate` 0.03 → **0.015** (per MC day)
+- `Max Scaled Damage` `+inf` → **0.20** (hard cap at +20%)
 
-**Improved Mobs** — `Equipment Addition` 0.15 → **0.05**, `Damage Increase Multiplier` 0.4 → **0.2**.
+Previously uncapped — by day 20 Overworld mobs were at +60% damage on top of Majrusz, negating the 1.0x tier design. The cap plus halved rate keep daily ramp modest.
+
+#### Improved Mobs (`improvedmobs/common.toml`)
+- `Equipment Addition` 0.15 → **0.05** (difficulty-scaled equipment chance)
+- `Damage Increase Multiplier` 0.4 → **0.2** (difficulty-scaled damage factor)
 
 ### Ars Nouveau glyphs added to chest loot
 
-Tester feedback: spell books appeared useless. They're blank caster tools that require glyphs inscribed at a Scribes Table, but no glyphs were available in loot. Added tiered glyph pools with Forms (projectile/touch/self/aoe) front-loaded in T1–T2 so spellbooks are functional from the start:
+Tester feedback: Ars Nouveau spell books appear useless (intentionally blank caster tools that require glyphs inscribed at a Scribes Table). Added tiered glyph pools to `lootjs_overhaul.js` so players build their spell toolkit alongside dimensional progression. Forms (projectile/touch/self/aoe) front-loaded in T1–T2 so spellbooks function from the start.
 
 | Tier | Dimensions | Glyphs | Combined rate |
 |---|---|---|---|
-| T1 | Overworld | 18 | ~12% |
-| T2 | TF, Aether, Blue Skies | 25 | ~14% |
-| T3 | Nether, Undergarden | 22 | ~15% |
-| T4 | End, Deeper Darker, Abyss | 12 | ~18% |
+| T1 | Overworld | 18 (Forms + basic effects/augments) | ~12% |
+| T2 | TF, Aether, Blue Skies | 25 (more forms, mobility, utility augments) | ~14% |
+| T3 | Nether, Undergarden | 22 (advanced effects, linger form) | ~15% |
+| T4 | End, Deeper Darker, Abyss | 12 (summons, rune, endgame augments) | ~18% |
+
+Rolled independently per item (same pattern as the tiered artifact pools).
+
+### Verification note — "blank books" (Ars Nouveau fix in place)
+
+Vanilla enchanted book fix (2026-04-11 `.enchantWithLevels`) is still in place at all 8 call sites; the "blank books" tester complaint refers to Ars Nouveau spell books, now addressed by the glyph loot injection above.
 
 ---
 
 ## 2026-04-14/15 — Stable alpha: loot finalization, worldgen tuning, distro tooling
 
 ### Ars Nouveau Bytecode Patch
-- Ars Nouveau's `dungeon_loot` GLM injection disabled via bytecode patch
-- Complementary Ars GLM override with 0% chances deployed via Paxi + KubeJS
+- Ars Nouveau's `dungeon_loot` GLM injection disabled via bytecode patch (compiled JAR modification)
+- Complementary Ars GLM override: `dungeon_loot.json` with 0% chances deployed via both Paxi datapack and KubeJS to ensure no Ars loot leaks through
 
 ### Tiered Artifact Rates Finalized
 - Village chests: 8% combined artifact rate
@@ -182,32 +396,39 @@ Tester feedback: spell books appeared useless. They're blank caster tools that r
 - T4 (End, Deeper Darker, Abyss): 16%
 
 ### LootJS Persistent Filter Discovery
-- `removeLoot(@namespace)` catches items re-added by earlier modifiers in the same pass
-- Global strip for `@artifacts`, `@celestial_artifacts`, `@relics` removed -- persistent filter was stripping tiered re-injections
-- These mods now rely on GLM whitelist + Ars bytecode patch
+- `removeLoot(@namespace)` in LootJS catches items re-added by earlier modifiers in the same evaluation pass
+- Global strip for `@artifacts`, `@celestial_artifacts`, `@relics` removed — persistent filter was stripping the tiered re-injections immediately after adding them
+- These mods now rely on GLM whitelist + Ars bytecode patch instead of LootJS strip
 
 ### Village Pool Fix
-- Village loot strip now only removes T1 items NOT in the curated village artifact pool
+- Village loot strip now only removes T1 items that are NOT in the curated village artifact pool
+- Prevents the strip phase from undoing the village-specific artifact injection
 
 ### Kitty Slippers Removed
-- Removed from all loot pools (conflicts with origin flight design)
+- Kitty Slippers removed from all loot pools — conflicts with origin flight design (creeper aggro cancellation interacts poorly with flying origins)
 
 ### Lootr Configuration
-- `aggressive_mode` set back to `true`
+- `aggressive_mode` set back to `true` in Lootr config (was temporarily disabled during debugging)
 
 ### Snow Biome Reduction
-- Tectonic `temperature_offset` 0.15, BOP snow biomes disabled
+- Tectonic `temperature_offset` set to 0.15 (shifts biome temperature warmer, reducing snow biome frequency)
+- BOP snow biomes disabled in config
 
 ### Water Worldgen Increase
-- Tectonic overrides: ridge 0.08, ocean -0.35, erosion 0.10
+- Tectonic overrides: `ridge` 0.08, `ocean` -0.35, `erosion` 0.10
+- Results in more rivers, larger oceans, and more varied terrain erosion
 
 ### Bug Fixes
-- Tower curio `[0.12]` remnant fix, Battle Tower `withNBT` -> `Item.of()` fix, source_gem `limitCount` fix
+- Tower curio loot: fixed `[0.12]` remnant probability notation (was being parsed as item count, not percentage)
+- Battle Tower loot: `withNBT()` replaced with `Item.of()` constructor (withNBT silently failed on some item types)
+- Source_gem (`ars_nouveau:source_gem`): `limitCount` fix to prevent excessive stack generation
 
 ### Distribution Tooling
-- `verify_distros.ps1/.bat` added with `-Fix` auto-copy mode
-- 21 missing distro files discovered and synced
-- Patchouli + Ars Nouveau now ship as custom bytecode-patched JARs
+- `verify_distros.ps1` and `verify_distros.bat` added with `-Fix` auto-copy mode for automated distribution sync verification
+- 21 missing distro files discovered and synced across all three distributions
+
+### Custom Patched JARs
+- Patchouli and Ars Nouveau now ship as custom bytecode-patched JARs (added to custom JAR allowlist in server scripts)
 
 ---
 
@@ -216,109 +437,221 @@ Tester feedback: spell books appeared useless. They're blank caster tools that r
 ### Tiered Artifact Loot System
 - Implemented global strip + per-dimension re-injection architecture for artifact/curio items
 - Section 1B of `lootjs_overhaul.js` strips ALL items from `@artifacts`, `@celestial_artifacts`, `@relics`, `@ars_nouveau`, `@irons_spellbooks` from ALL chest loot globally
-- Section 1C re-injects curated artifact pools at tier-appropriate rates per dimension: T1 (Overworld, ~5%), T2 (TF/Aether/Blue Skies, ~8%), T3 (Nether/Undergarden, ~10%), T4 (End/Deeper Darker/Abyss, ~12%)
+- Section 1C re-injects curated artifact pools at tier-appropriate rates per dimension: T1 (Overworld, ~5% combined, utility/movement items), T2 (TF/Aether/Blue Skies, ~8% combined, combat/defensive), T3 (Nether/Undergarden, ~10% combined, powerful offense), T4 (End/Deeper Darker/Abyss, ~12% combined, endgame power)
 - Ars Nouveau spell books re-added after global strip: Novice (OW 5%), Apprentice (T2 5%), Archmage (T3 3%, T4 5%)
-- `global_loot_modifiers.json` uses `"replace": true` to whitelist only specific GLM entries; all unlisted mod GLMs are inert
+- `global_loot_modifiers.json` uses `"replace": true` to whitelist only specific GLM entries; all unlisted mod GLMs (including `rpgseteffects:loot_injection/*`) are inert
 
 ### Token Removal from Chests
-- Full tier tokens (T1-T4) removed from chest loot; only boss fragments remain
+- Full tier tokens (T1-T4) removed from chest loot; only boss fragments remain as the chest-based progression path
 - Boss kills remain the primary source of full tokens; 10-boss-kill and 1000-fragment tier unlock paths preserved
 
 ### Village Chest Sanitization
-- Village chests receive a curated 25-artifact pool at ~4% combined rate, replacing stacked GLMs that produced ~25-30% rates
-- Diamond/iron gear and enchanted books stripped from village chests
+- Village chests receive a curated 25-artifact pool at ~4% combined rate (Section 6), replacing stacked GLMs that produced ~25-30% artifact rates
+- Diamond gear, enchanted books, and enchanted golden apples stripped from village chests
+- Iron gear stripped from village chests to prevent early-game equipment flooding
 
 ### Battle Tower Consumable Pool
 - Battle tower chests receive a consumable pool with potions, arrows, food, and utility items scaled to the tower's tier
+- Replaces default vanilla loot that was either too generous (diamonds) or useless (string, bones)
 
 ### Class Artifacts Integration
 - Epic RPG: Class Artifacts (`rpgseteffects:`) integrated as drops-only system
 - Native loot GLMs blocked via `replace: true` whitelist; LootJS re-adds at controlled rates with tier gating
+- Fragment Core: 4% from any hostile mob; Relics: 0.4%-1.0% per chest by tier; Pouches: T2+ boss drops; Awakenings: T4 boss direct drops at 0.7% each
 
 ### Infrastructure and Bug Fixes
-- Patchouli bytecode patch (`athrow` -> `pop`), snow fix (`generate_snow_ice=false`)
-- ArchevokerEntity added to `BROKEN_ENTITIES`, Equipment Compare fully removed
-- Dungeon Crawl spacing increase + Chunky auto-pregen on first world load
-- Phase 0 diff-based sync with SHA check; server bat/sh self-update mechanism
+- Patchouli bytecode patch: `athrow` -> `pop` instruction swap to fix crash in Patchouli book rendering
+- Snow fix: `generate_snow_ice=false` in server.properties to prevent snow layer generation issues
+- ArchevokerEntity added to `BROKEN_ENTITIES` list in `mob_scaling_unified.js`
+- `.minecraft` directory rename resolution for PrismLauncher compatibility
+- Equipment Compare fully removed (JAR, pw.toml, config) from all three distributions — broke shift-expand tooltips for Relics, Mekanism, Tag Viewer, Jade
+- Dungeon Crawl spacing increase via config + Chunky auto-pregen on first world load (radius 1500)
+- Phase 0 diff-based sync with SHA check to skip redundant downloads
+- Server self-update mechanism (bat/sh can now update themselves via Phase 0.5)
 
 ---
 
 ## 2026-04-12 — iridescentserver bat/sh now self-updates
 
 ### Self-Update Mechanism
-- Phase 0 now SHA1-compares the incoming bat/sh against the current version. If different, stages as `.new`, then Phase 0.5 replaces and relaunches
-- Windows: PowerShell `Move-Item -Force` + `Start-Process` relaunch. Linux: `mv -f` + `exec`
-- One-time manual copy required to bootstrap
+- Previously `iridescentserver.bat` and `iridescentserver.sh` were self-excluded from the Phase 0 overlay — meaning the self-updater couldn't update itself. Any fix to Phase 0 required the server operator to manually replace the bat file before the fix took effect
+- New behavior: Phase 0 SHA1-compares the incoming bat/sh against the current version. If they differ, stages the new file as `iridescentserver.bat.new` / `.sh.new` alongside the current one
+- Immediately after Phase 0, a Phase 0.5 block checks for the `.new` file:
+  - **Windows (`.bat`):** invokes PowerShell to `Move-Item -Force` the `.new` over the current bat (works on Win10+ because cmd.exe holds the bat with `FILE_SHARE_DELETE`), then `Start-Process` launches a new cmd.exe with the updated bat, then `exit /b 0` terminates the original cmd
+  - **Linux (`.sh`):** plain `mv -f`, `chmod +x`, then `exec` replaces the current process with the updated script, inheriting args
+- **One-time manual step required** to transition to this system: the operator must manually copy the new `iridescentserver.bat/.sh` to their server **once**. After that, all future updates happen automatically
 
-### Paxi Datapack Verification Pass
-- Explicit verification after Phase 0 overlay: enumerates every `.zip` in `config/paxi/datapacks/`, force-copies any missing or size-mismatched files
-- Cleaned 11 stale entries from `datapack_load_order.json`
+### Why It's Safe to Overwrite a Running Bat
+- On Windows 10+, cmd.exe opens batch files with share modes that include `FILE_SHARE_DELETE`, so another process can delete or rename the file while cmd holds it open. The existing handle continues to reference the old file content, allowing cmd to finish reading its current line, then exit cleanly. The relaunched cmd.exe opens the new file from scratch
+- On Linux, `exec` replaces the process image entirely — the kernel loads the new script fresh, no handle issues
+
+---
+
+## 2026-04-12 — Server Phase 0 paxi datapack verification pass
+
+### Root Cause
+- `icraft_loot_overrides.zip` (549K, Apr 10) and `icraft_progdiff_overrides.zip` (14K, Apr 8) were failing to deploy to the tester's dedicated server during `iridescentserver.bat` Phase 0 overlay, even though the files existed in the repo and `sync_client.ps1` was deploying them correctly to the client
+- `/datapack list` on the running server confirmed neither zip was loaded by Paxi — all older paxi zips (Mar 19) were active
+- Most likely cause: PowerShell 5.1's `Copy-Item -Recurse -Force` hitting some mid-tree condition (large file, write lock, timing) and silently aborting the remainder of that recursion. The two newest files happened to be the last ones reached in the directory walk
+
+### Fix
+- Added an explicit verification pass after the main overlay in `iridescentserver.bat` Phase 0 (and `iridescentserver.sh` for parity)
+- New logic: enumerate every `.zip` in `$src/config/paxi/datapacks/`, check if the destination file exists AND has matching byte count; if not, force-copy individually
+- Also force-copies `datapack_load_order.json` in the same block so stale load orders can't persist
+- Belt-and-suspenders — if the main Copy-Item / cp -rf pass works correctly, the verification pass is a no-op. If the main pass drops files, the verification pass catches them
+
+### Stale Load Order Cleanup
+- `datapack_load_order.json` had 8 duplicate entries (no-extension variants) that Paxi always reported as missing, plus 3 entries for removed mods (iridescent_origins — now a JAR, champions_datapack — Champions removed, and their `.zip` variants). Removed all 11 stale entries, added 4 missing ones (tetra_materials, tetra_overrides, aethersteel_overrides, progdiff_overrides)
 
 ---
 
 ## 2026-04-11 — PrismLauncher pre-launch client sync
 
-Added `sync_client.ps1` + `sync_client.bat` for PrismLauncher pre-launch hook. Two modes documented in [[Client Sync Protocol]]:
+### SHA-Check Sync Script for Testers
+- Added `sync_client.ps1` + `sync_client.bat` wrapper in both `minecraft/` (dev instance) and `minecraft/distribution/client/` (tester install source)
+- Script logic: detect instance via `$env:INST_MC_DIR` (PrismLauncher provides it) → hit GitHub API for latest main commit SHA → compare to `.icraft_last_sha` → if match, exit fast; if differ, download zip, overlay non-runtime dirs (config/kubejs/global_packs/datapack_sources/defaultconfigs/patchouli_books/resourcepacks/shaderpacks), mirror mods/.index, invoke download_mods.ps1 for new JARs
+- Preserved: world/, logs/, crash-reports/, backups/, libraries/, mods/*.jar, options.txt
+- Failure handling: 10s API timeout + 60s zip timeout, graceful fallback on any error ("Continuing with existing files..." + exit 0). Network hiccups never block a play session
+- `install.ps1` updated to copy both sync_client files into the instance's `.minecraft` during initial install
 
-- **Mode A (git clone instance):** `git -C "%INST_DIR%" pull --ff-only` as pre-launch — instant, git-native
-- **Mode B (installed instance):** `powershell -ExecutionPolicy Bypass -File "%INST_MC_DIR%\sync_client.ps1"` — SHA-check path for testers
-
-Script logic: query GitHub API for main commit SHA (10s timeout) → compare to `.icraft_last_sha` → if match, exit fast; if differ, download zip (60s timeout), overlay non-runtime directories, mirror `mods/.index`, invoke `download_mods.ps1` for any new JARs.
-
-Preserved: `world/`, `logs/`, `crash-reports/`, `backups/`, `libraries/`, `mods/*.jar`, `options.txt`, `servers.dat`.
-
-Failure handling: graceful fallback on any network error — prints a warning and exits 0 so Minecraft still launches. Network hiccups never block a play session.
-
-`install.ps1` updated to copy both files into `$INST_MC_DIR` during initial tester install.
+### Two Sync Modes (Protocol 8)
+- **Mode A (dev):** `git -C "%INST_DIR%" pull --ff-only` as pre-launch — works because Silvaria's instance is a GitHub Desktop clone of the repo. Instant, git-native
+- **Mode B (testers):** `powershell -ExecutionPolicy Bypass -File "%INST_MC_DIR%\sync_client.ps1"` — SHA-check path for installed-not-cloned instances
+- New `wiki/protocols/8-client-sync.md` documents both modes, install location, failure behavior, and exclusion list
 
 ---
 
-## 2026-04-11 — Epic RPG: Class Artifacts integration
+## 2026-04-11 — Awakening tuning: halved rate, T2 locked out
+
+### Pouch Reverted to Normals-Only
+- `kubejs/data/rpgseteffects/loot_tables/items/artifact_piece_pouch.json` now contains only the 14 normal artifacts (weight 10 each). Awakenings removed entirely from the pouch pool
+- **Why:** pouches are item-keyed loot tables, so the same pouch item behaves identically regardless of drop source. To guarantee T2 bosses can't produce awakenings even indirectly, awakenings had to move off the pouch
+
+### Awakenings = T4 Direct Drops, Halved Rate
+- Each of 14 awakenings rolled independently at **0.7%** per T4 boss kill (5 bosses: Ender Dragon, Ender Guardian, Harbinger, Shattered, Watcher)
+- Combined any-awakening chance per T4 boss ≈ **9.3%** (down from ~30.5% when pouches held them)
+- T4 bosses still drop 2 pouches for normal artifact variety
+
+### T2 Awakening Lockout
+- T2 boss kills now yield 0% awakening drops (only normal artifacts via single pouch). Matches user tuning request
+
+---
+
+## 2026-04-11 — Class Artifacts loot table audit + pouch awakening merge
+
+### Boss Entity ID Corrections
+- **Fixed `alexscaves:entities/revenant`** → `alexscaves:entities/atlatitan`. The `revenant` ID doesn't exist in Alex's Caves; I invented it. Audited against the mod jar's loot_tables/entities/ directory and swapped to `atlatitan` (a real Primordial Caves mini-boss)
+- **Fixed `deeperdarker:entities/warden_shrine`** → `deeperdarker:entities/shattered`. `warden_shrine` is a **structure**, not an entity. Cross-referenced with the canonical boss list in `loot_discovery.js.disabled` (`stalker`, `shattered`, `shriek_worm`, `sculk_centipede`, `sculk_leech`) — `shattered` is Deeper Darker's named boss
+- **Verified `alexscaves:entities/watcher`** is valid (I initially flagged it, but it's a real Abyssal Chasm entity)
+
+### Awakenings Merged into Pouch Loot Table
+- Overrode `rpgseteffects:items/artifact_piece_pouch` via KubeJS virtual datapack at `kubejs/data/rpgseteffects/loot_tables/items/artifact_piece_pouch.json`
+- Pool: 14 normal artifacts at weight 10 + 14 awakening variants at weight 2
+- Opening a pouch now has ~17% chance of an awakening (28 total weight, 28 awakening weight out of 168)
+- **Design rationale (from user suggestion):** "awakened versions could be good additions to boss loot pouches" — unified acquisition path. Every boss pouch has a chance at awakening, no separate direct-drop path needed
+- **Removed direct awakening drops from T4 bosses** (were 14 individual 1.4% chances per boss). Replaced with: T4 bosses now drop **2 pouches** instead of 1, giving ~34% chance of at least one awakening per T4 boss kill, vs ~17% at T2
+- AStages T4 gate on awakenings still prevents pre-endgame equipping — a T1 player lucking into an awakening from a T2 pouch just holds it as a trophy until they unlock T4
+
+---
+
+## 2026-04-11 — Epic RPG: Class Artifacts integration (drops-only, tier-gated)
 
 ### New Mods
-- **Epic RPG: Class Artifacts** (`rpgseteffects:`, forge 2.0.5) — 14 class-themed curios + 14 awakening variants + 25 standalone Relics
-- **XP: Attribute Core** (`attributecore:`) — dep, adds life_steal / crit / dodge / extra_jumps / aoe_healing / etc.
+- **Epic RPG: Class Artifacts** (`rpgseteffects:`, forge 2.0.5) — 14 class-themed curios each with an Awakening variant, plus 25 standalone Relics. Items added to all three distributions
+- **XP: Attribute Core** (`attributecore:`, 2.0.3) — required dependency. Adds ~20 RPG attributes (life_steal, crit_chance, crit_damage, dodge_chance, aoe_healing, golden_guard, extra_jumps, stealth, poison_damage, pet stats, etc.)
+- **Note:** Attribute Core's attributes exist alongside Puffish Attributes (which we use for magic_damage sync). Long-term plan is the Iridescent Attributes consolidation library — see Roadmap / Iron's Spells entry area
 
 ### Drops-Only Design
-- All 14 awakening recipes + magic_leather + artifact_piece_pouch + relics_to_fragment_smelting recipes removed via KubeJS
-- Mod's parallel elite-mob system disabled (`rpgseteffects-common.toml`: `ELITE_CHANCE_TIER_1/2/3 = 0`). Progressive Difficulty remains sole elite source
-- Native aggressive loot GLMs (100% pouch in treasure chests, ~72% relic in overworld chests) blocked by our `replace: true` in global_loot_modifiers.json
-- LootJS re-adds drops with controlled rates and tier gating
+- **Recipe strip:** `kubejs/server_scripts/compat/class_artifacts_recipes.js` removes all 14 awakening upgrade recipes + magic_leather + artifact_piece_pouch + relics_to_fragment_smelting. No crafting paths remain
+- **LootJS injection in `lootjs_overhaul.js` SECTION 8.5:**
+  - Fragment Core: 4% drop from any `@monster`
+  - 7 T1 Relics: ~0.4% per chest in Overworld / Twilight Forest
+  - 8 T2 Relics: ~0.6% per chest in Blue Skies / Aether
+  - 7 T3 Relics: ~0.8% per chest in Nether / Undergarden
+  - 4 T4 Relics: ~1.0% per chest in End / Deeper Darker / Abyss
+  - Artifact Piece Pouch: guaranteed drop from 7 T2+ boss tables (Naga, Lich, Hydra, Ignis, Slider, Summoner, Revenant). The pouch's internal table picks one of the 14 normal artifacts on open
+  - Awakening artifacts: 1.4% drop from 5 T4 boss tables (Ender Dragon, Ender Guardian, Harbinger, Warden Shrine, Watcher) — each awakening has independent roll
+- **Native GLMs blocked:** `rpgseteffects:loot_injection/{overworld,nether,end,treasure}_artifacts` are never whitelisted in our `global_loot_modifiers.json` `replace: true` list, so the mod's aggressive auto-injection (100% pouch in treasure chests, ~72% relic in overworld chests) is inert
 
-### Loot Rate Tuning
-- Fragment Core: 4% from any hostile mob
-- T1-T4 relics spread across dimension chests (0.4% → 1.0% per chest)
-- T2+ bosses drop 1 Artifact Piece Pouch (normals-only: 14 artifacts × weight 10)
-- T4 bosses drop 2 pouches + 14 awakenings × 0.7% independent rolls = ~9.3% combined awakening chance per T4 boss
-- T2 bosses: 0% awakening chance
+### Config Pre-Seed
+- `rpgseteffects-common.toml`: disables the mod's parallel elite-mob system (`ELITE_CHANCE_TIER_1/2/3 = 0`, `ELITE_SHOW_BOSS_BAR = false`). IridescentCraft uses Majrusz's Progressive Difficulty for elite enemies; running both would create redundant skull-marked mobs with competing boss bars
 
-### Tier Gating
-- Normal artifacts + pouch → T2 (via AStages `modpack/item_t2`)
-- Awakening artifacts → T4 (via AStages `modpack/item_t4`)
+### AStages Tier Gating
+- All 14 normal artifacts + `artifact_piece_pouch` → T2 (`modpack/item_t2`). T1 players can pick up but not equip
+- All 14 awakening artifacts → T4 (`modpack/item_t4`). Prevents early-game lottery wins from T4 boss drops
 
-### Boss Entity ID Audit
-- Corrected two invalid IDs discovered during audit:
-  - `alexscaves:entities/revenant` (invented) → `alexscaves:entities/atlatitan` (real)
-  - `deeperdarker:entities/warden_shrine` (structure, not entity) → `deeperdarker:entities/shattered`
+### Keybind Fix
+- Journeymap `map_toggle_alt` unbound from `J` (now `key.keyboard.unknown`) so Class Artifacts' inventory menu (default J) doesn't conflict. Journeymap's primary toggle is still `M`
 
-### Keybind
-- Journeymap `map_toggle_alt` unbound from J (was conflicting). Journeymap's primary M toggle unchanged; J now free for Class Artifacts menu
+### Long-Term Roadmap Addition
+- Added "Iridescent Attributes Library (post-1.0)" to `wiki/roadmap/planned.md` — goal is to unify Puffish + Attribute Core + Apotheosis attribute concepts under one namespace with a shim that lets mods like Class Artifacts still resolve the attributes they expect
 
-### Long-Term Roadmap
-- Added "Iridescent Attributes Library (post-1.0)" — unify Puffish + Attribute Core + Apotheosis attribute concepts under one namespace
+---
+
+## 2026-04-11 — Village artifact rate rework
+
+### Flat 4% Village Artifacts
+- Removed 11 `artifacts:inject/chests/village/*` GLM entries + `celestial_artifacts:chests/village_plains_house` from `kubejs/data/forge/loot_modifiers/global_loot_modifiers.json`
+- **Why:** stacked GLMs were producing ~25-30% artifact rates with 1-2 artifacts per chest, far above the target of 4% flat
+- Added curated pool of 25 artifacts in `lootjs_overhaul.js` (section 6), each rolled at 0.16% per village chest for ~4% combined rate
+- **Excluded artifacts:** `artifacts:plastic_drinking_hat`, `artifacts:novelty_drinking_hat` (user dislike); a "horse one" is also to be excluded pending user identification
+- Applies to all 15 village chest types (smith, house, temple, tannery, fisher, shepherd, butcher, cartographer, mason, etc.)
+- Side benefit: reduces load spike on chest open by cutting the per-chest GLM chain from ~14 modifiers down to our single LootJS modifier
+
+---
+
+## 2026-04-11 — Equipment Compare full removal + Chunky auto-pregen
+
+### Equipment Compare Purged
+- Removed lingering `.pw.toml` metadata and `equipmentcompare-common.toml` from all three distributions (main instance, server_distribution, distribution/client). A previous commit dropped the JAR but left metadata, which would have caused `update_mods.ps1` to re-download on next server launch
+- **Reason:** Equipment Compare's shift-hold tooltip handler intercepted the tooltip render pipeline and broke shift-expand for Relics research tooltips, Mekanism details, Tag Viewer, and Jade details. All four were frozen on "Hold Shift..." prompts with no response
+
+### Chunky Auto-Pregen on First World Load
+- Added `kubejs/server_scripts/pregen/auto_chunky.js` — ServerEvents.loaded hook that runs `/chunky start` around spawn (radius 1500, dimension minecraft:overworld) exactly once per world, tracked via `server.persistentData.icraft_chunky_pregen_started`
+- Set `config/chunky/config.json continueOnRestart: true` in all three distributions so interrupted pre-gens resume automatically
+- chunky-player-pause keeps the task off the main thread while players are online
+- Protocol 7 updated to document the automatic trigger
+- **Why:** prevents recurrence of the 115s main-thread stall from 2026-04-10 by generating all structure-dense chunks (including Dungeon Crawl multi-node dungeons) in the background before testers walk into them
+
+---
+
+## 2026-04-11 — CurseForge download URL fallback order
+
+### forgecdn.net Preferred Over curseforge.com/api/v1
+- `update_mods.ps1`, `server_install.ps1`, `update_mods.sh` now try `edge.forgecdn.net/files/<part1>/<part2>/<filename>` **first**, with `curseforge.com/api/v1/mods/<projectId>/files/<fileId>/download` as fallback
+- Previously api/v1 was used whenever projectId was present, with forgecdn only as a last resort when projectId was missing — backwards from what works
+- **Why:** api/v1 frequently returns 403 for automated scripts without an API key. forgecdn is the actual CDN and has no auth requirement
+- Triggered by Iron's Patreon Library (`irons_patreon_lib-1.20.1-1.0.1.jar`, file-id 7830104) failing to download
+- Both scripts now walk a candidate URL list per mod and move on to the fallback if the first URL returns a non-jar response
+- Added `Mozilla/5.0 IridescentCraft-Updater` User-Agent to download requests
+- Client-side scripts (`distribution/client/download_mods.ps1`, `install.ps1`) already used forgecdn first — only server-side scripts had the wrong order
+
+---
+
+## 2026-04-11 — Server self-update SHA check
+
+### SHA-Based Self-Update
+- `iridescentserver.bat` / `iridescentserver.sh` Phase 0 now hits the GitHub API (`/repos/.../commits/main`) to get the latest commit SHA before doing anything
+- Compares against `.icraft_last_sha` stored in the server directory. If they match, skips the zip download entirely and prints "Up to date (commit abc1234)"
+- If different (or no stored SHA), downloads + extracts + overlays as before, then records the new SHA
+- **Why:** every launch was re-downloading the full repo zip even when nothing had changed, adding 30s–2min of startup overhead. SHA check is a ~200ms API call
+- `sync_from_repo.bat` / `sync_from_repo.sh` now exclude `.icraft_last_sha` and `.icraft_server` from the mirror so local state isn't wiped
+- Note: `update_mods.ps1` was already diff-based; the slow step was Phase 0 itself, not mod downloads
 
 ---
 
 ## 2026-04-11 — Enchanted book loot fix + LootJS parse error + DC debug spam
 
 ### LootJS Overhaul Was Failing to Parse
-- `kubejs/server_scripts/loot/lootjs_overhaul.js:1292` had an unescaped apostrophe inside a single-quoted string, producing `rhino.EvaluatorException: missing ) after argument list`
-- Effect: the **entire** loot overhaul file failed to load on the server
-- Fixed by switching to a double-quoted string
+- `kubejs/server_scripts/loot/lootjs_overhaul.js:1292` had an unescaped apostrophe inside a single-quoted string (`'Iron's Spellbooks ...'`), which terminated the string early and produced `rhino.EvaluatorException: missing ) after argument list`
+- Effect: the **entire** loot overhaul file failed to load on the server. No structure-chest cleanup, no enchanted-book re-adds, no token injection, no clutter cleanup, no village restrictions ever ran
+- Fixed by switching that line to a double-quoted string
+- Discovered while diagnosing the blank enchanted book report — the books were a downstream symptom of the parse failure, not just the `applyLootFunction` issue (that fix is still correct and now actually runs)
 
 ### Dungeon Crawl Debug Logging Disabled
-- `config/dungeon_crawl.toml`: `extended_debug` flipped from `true` → `false` in all distributions
-- Cuts log noise and overhead during dungeon worldgen, discovered while investigating a 115s main-thread stall
+- `config/dungeon_crawl.toml`: `extended_debug` flipped from `true` → `false` in all three distributions
+- Reason: DC debug spam (`Building dungeoncrawl:default/multipart/node_connector...`) flooded the server log during structure generation. Removing it cuts log noise and reduces overhead during dungeon worldgen
+- Discovered while investigating a 115-second main-thread stall on 2026-04-10 caused by DC generating a multi-node dungeon while a tester was nearby
 
 ### Blank Enchanted Books
 - `kubejs/server_scripts/loot/lootjs_overhaul.js` T1–T4 enchanted-book re-adds now use `.enchantWithLevels(min, max, treasure)` instead of `.applyLootFunction({function:'minecraft:enchant_with_levels', ...})`

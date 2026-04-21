@@ -19,12 +19,9 @@ Forge requires network channel lists to match between client and server. Mods th
 - **Description:** Some Apotheosis tower chests show gold only. Paxi override may have load order issue causing incomplete loot table replacement.
 
 ### Lootr Chest Conversion
-- **Status:** Active
-- **Description:** Some chests near spawn generate as vanilla (not Lootr per-player chests). Possibly timing-related during initial worldgen chunk generation.
+- **Status:** Retuning 2026-04-19 — flipped `aggressive_mode` from `true` to `false` (all 3 distros). Lootr's own comment warns aggressive mode "may prevent certain chests from properly converted even though eligible"; tester report of "every village chest is vanilla" suggests it was blocking village worldgen conversions. Non-aggressive mode checks all block entities naively — slight TPS cost but reliable conversion.
+- **Previous description:** Some chests near spawn generate as vanilla (not Lootr per-player chests). Possibly timing-related during initial worldgen chunk generation.
 
-### Create + Starlight Crash
-- **Status:** Active (first reported 2026-04-03)
-- **Description:** Sporadic `IllegalStateException` in `BlockStarLightEngine.initNibble` when Create contraption renders in chunk with incomplete light data. Known Create + Starlight incompatibility. Low priority.
 
 ### Three-Prompt Character Creation
 - **Status:** Working as intended (confirmed 2026-03-14)
@@ -53,15 +50,15 @@ Forge requires network channel lists to match between client and server. Mods th
 
 ### IF Latex Rework Script Error
 - **Status:** Known, low priority (pre-existing)
-- **Description:** Non-fatal error in `if_latex_rework` script during recipe event. Does not affect gameplay.
+- **Description:** `if_latex_rework` script occasionally logs a non-fatal error during recipe event. Does not affect gameplay. Will be cleaned up in a future pass.
 
 ### Planetary Loot withNBT Error
 - **Status:** Known, low priority (pre-existing)
-- **Description:** `planetary_loot` script has a `withNBT` call that silently fails. Deferred until Ad Astra integration is complete.
+- **Description:** `planetary_loot` script has a `withNBT` call that silently fails on certain item types. Ad Astra integration is still in-progress so this is deferred until the planetary loot system is fully implemented.
 
 ### Alpha Testing Status
 - **Status:** Active (as of 2026-04-18)
-- **Description:** Stable alpha build deployed. Loot rates finalized, worldgen tuned, distribution tooling in place, codex shipped as proper Forge content mod. 2 known low-priority pre-existing errors. All major systems functional.
+- **Description:** Stable alpha build deployed to test server. Loot rates finalized, worldgen tuned, distribution tooling in place. Codex shipped as proper Forge content mod. 2 known low-priority pre-existing errors (if_latex_rework, planetary_loot withNBT). All major systems functional.
 
 ### Custom Item Artwork Needed (72 items)
 - **Status:** TODO — tinted placeholder textures in place, need proper pixel art
@@ -99,56 +96,75 @@ Forge requires network channel lists to match between client and server. Mods th
 
 ## Resolved
 
-### Sync Pipeline Silent Drift (2026-04-19)
-- **Reported:** Server's `.icraft_last_sha` matched latest commit but 3 config files were still at vanilla defaults.
-- **Root cause:** Diff-based sync wrote the SHA marker even on failed file downloads, so failed files never retried. Also the GitHub compare API caps `.files[]` at 300 and the old threshold was `> 300` (silently treating truncated responses as complete).
-- **Resolved:** Only write SHA on clean sync. Treat `>= 300` as truncated. Switched full-zip overlay to `robocopy /E` for reliable overwrites. Added `-Force` flag to both sync bats.
+### Village Chest Loot: Double-Beds and Non-Curated Artifacts (2026-04-21)
+- **Reported:** Tester feedback from a 14-chest /loot give sweep: "I saw 2 beds in one chest once, and there's an artifact in every chest. The artifacts don't seem to be restricted to our curated list either." Three distinct bugs stacked.
+- **Root cause A — double-bed:** `white_bed` appeared in two overlapping weighted pools for the 5 `villageHouseChests` tables (plains/desert/savanna/snowy/taiga): once in their dedicated house QoL flavor pool at weight 30, and again in the general `villageQoLPool` at weight 35. Houses rolled on both pools in the same pass.
+- **Root cause B — 100% artifact rate:** An earlier diagnostic commit had rebuilt `villageArtifactWeighted` as 12 artifacts only, no air slot. Any weighted pool without an air entry guarantees a hit every roll.
+- **Root cause C — non-curated leak:** Section 1C broadcasts the full 15-item `artifactT1Pool` to every Overworld chest via `addLootTypeModifier(LootType.CHEST).anyDimension('minecraft:overworld').addLoot(...)`. The village sanitization tried to strip those with per-item string `removeLoot('id')`, but the type-level injection isn't reliably stripped by table-level string removals in a sibling modifier pipeline.
+- **Resolved:**
+  - Removed bed entry from `villageQoLPool` (houses still get one from their flavor pool).
+  - Restored `Item.of('minecraft:air').withChance(440)` at the front of `villageArtifactWeighted` (12 artifacts at weight 5 = total 60, vs 440 air = ~12% artifact rate).
+  - Added a predicate-based `removeLoot(function(stack) {...})` that whitelists `villageArtifactPool` and strips anything else from `artifacts:` / `relics:` / `celestial_artifacts:` namespaces. Predicate evaluates at roll time against the actual pool, so it catches type-level broadcast leaks regardless of registration order. Full rationale in `wiki/dev/lessons-learned.md` (2026-04-21).
 
-### Codex Category "Loading Error" — flag vs advancement (2026-04-19)
-- **Root cause:** Tier-gated categories and entries used Patchouli's `"flag":` field, but `flag` requires registration via `/patchouli flag` which never happened for `icraft:stage_tier_N`. Entries referencing those categories appeared orphaned.
-- **Resolved:** Replaced `"flag":` with `"advancement":` across 6 categories + 36 entries. AStages already grants the matching real Minecraft advancements.
+### Create + Starlight Crash — removed (2026-04-19)
+- **Reported:** Sporadic `IllegalStateException` in `BlockStarLightEngine.initNibble` when Create contraptions rendered in chunks with incomplete light data. Known Create + Starlight incompatibility, first seen 2026-04-03.
+- **Previous state:** Starlight's `.pw.toml` deletions had been staged in the working tree but never committed, so a `-Force` full-zip resync re-pulled the file and the installer re-downloaded the jar.
+- **Resolved:** Committed the `.pw.toml` deletions in `server_distribution/mods/.index/` and `distribution/client/mods/.index/`. Added `"starlight"` to the `$forceSkip` array in `server_install.ps1` (installer won't fetch the jar) and `delete_mod "*starlight*"` to `strip_client_mods.bat`/`.sh` (any leakage gets stripped post-install). Belt-and-suspenders.
+
+### Sync Pipeline Silent Drift (2026-04-19)
+- **Reported:** Tester's server had `.icraft_last_sha` matching latest commit but 3 config files were still at vanilla defaults (Majrusz damage_bonus 3.5/7/10, ScalingMobs uncapped, ImprovedMobs 0.15 / 0.4).
+- **Root cause:** `phase0_sync.ps1` (server) and `sync_client.ps1` (client) had two bugs in their diff-based sync path: (a) SHA marker was written even if individual file downloads failed, so failed files never retried; (b) GitHub compare API caps `.files` at 300 and the threshold was `> 300`, meaning diffs of exactly 300 were treated as complete but were actually silently truncated.
+- **Resolved:** Only write SHA on clean sync (`$errors -eq 0`). Treat `>= 300` files as API-truncated and fall back to full-zip. Full-zip path now uses `robocopy /E` instead of `Copy-Item -Recurse -Force` for reliable directory overwrites. Added `-Force` flag to both bats so drift can be cleared without manually deleting the marker. Also shipped `diagnose.ps1` + `diagnose.bat` in `server_distribution/` to capture server state into a single diagnostic file for remote review.
+
+### Codex Category "Loading Error" — flag vs advancement gating (2026-04-19)
+- **Reported:** Codex opened but one category showed "Loading error! (Hover for info)"; hover revealed "Entry does not have a valid category."
+- **Root cause:** 6 categories + 36 entries used Patchouli's `"flag": "icraft:stage_tier_N"` field. Patchouli's `flag` checks config flags registered via `/patchouli flag` or `patchouli_flags` config — `icraft:stage_tier_N` was never registered there, so flag check returned false, categories stayed hidden, and entries referencing them were reported as orphaned.
+- **Resolved:** Replaced `"flag":` with `"advancement":` across all 6 categories + 36 entries. Patchouli's `advancement` field reads Minecraft advancements — AStages grants `icraft:stage_tier_2/3/4` as real advancements via `kubejs/data/icraft/advancements/stage_tier_*.json`. Same intent, wired through the actually-implemented mechanism.
 
 ### Codex Landing-Page Text/Progress-Bar Overlap (2026-04-19)
-- **Resolved:** Set `show_progress: false` in `book.json` — the codex is a reference guide, not a progression tracker.
+- **Reported:** Book opens correctly but `landing_text` "Chapters expand as you grow in power" was overlapping the `show_progress: true` progress bar.
+- **Resolved:** Set `"show_progress": false` in `book.json`. The codex is a reference guide, not a progression tracker.
 
-### Codex "Invalid book" — modId mismatch (2026-04-19)
-- **Root cause:** Patchouli scans `data/{modId}/patchouli_books/` — our jar's modId was `iridescent_codex_data` but the book.json lives at `data/icraft/...`. Patchouli was scanning the wrong directory.
-- **Resolved:** Changed the mod's modId from `iridescent_codex_data` to `icraft` so the scan path matches. Jar filename unchanged.
+### Codex "Invalid book" — modId mismatch with book.json path (2026-04-19)
+- **Reported:** Persistent "Invalid book: icraft:iridescent_codex" tooltip on the codex item, through multiple attempted fixes (lowcodefml → javafml → KubeJS fallback).
+- **Root cause:** Patchouli's `BookRegistry.init()` scans `data/{modId}/patchouli_books/` where `{modId}` is the scanning mod's own modId (confirmed via bytecode inspection of `lambda$init$2`). Our jar's modId was `iridescent_codex_data` but the book.json lives at `data/icraft/patchouli_books/iridescent_codex/book.json` — Patchouli was scanning the wrong directory and silently not registering the book.
+- **Resolved:** Changed the mod's modId from `iridescent_codex_data` to `icraft` in both `META-INF/mods.toml` and the `@Mod` annotation. Jar filename unchanged (custom-JAR allowlists unaffected). Path now aligns with Patchouli's scan. Rebuilt via `build_codex.sh`; synced to all 3 distros.
 
 ### Blank Enchanted Books — wrong loot entry item type (2026-04-19)
-- **Root cause:** Vanilla `EnchantmentHelper.enchantItem()` only writes `StoredEnchantments` NBT (which enchanted books display from) when the INPUT stack is `minecraft:book`. Starting with `minecraft:enchanted_book` drops to the else branch and writes to the wrong NBT tag, leaving the book visually blank.
-- **Resolved:** Changed all 8 `LootEntry.of('minecraft:enchanted_book')` to `LootEntry.of('minecraft:book')` in `lootjs_overhaul.js`.
+- **Reported:** Enchanted books in chest loot spawn with no visible enchantments, despite the 2026-04-11 `.enchantWithLevels` fix and the 2026-04-18 persistent-filter-strip removal.
+- **Root cause:** Vanilla `EnchantmentHelper.enchantItem()` checks `stack.is(Items.BOOK)` (plain book). On a plain book it creates a new enchanted_book ItemStack and writes to `StoredEnchantments` NBT via `EnchantedBookItem.addEnchantment()`. If the input stack is already `enchanted_book`, that check is false and the function falls into the `else` branch that calls `stack.enchant()`, which writes to `Enchantments` NBT — but enchanted books display from `StoredEnchantments`, so the book appears blank.
+- **Resolved:** Changed all 8 `LootEntry.of('minecraft:enchanted_book')` uses in `lootjs_overhaul.js` to `LootEntry.of('minecraft:book')`. The `.enchantWithLevels(...)` function now converts the plain book to an enchanted book itself and writes to the correct NBT tag, matching vanilla loot tables.
 
 ### NecromancerEntity Crash — Incomplete Guard (2026-04-19)
-- **Reported:** Log review showed `NecromancerEntity.getItemBySlot ... is abstract` still firing per-spawn; the 2026-04-06 fix was incomplete.
-- **Root cause:** `BROKEN_ENTITIES` guard only existed in `mob_scaling_unified.js`. `mob_equipment.js` hit the same entity via `entity.mainHandItem` / `entity.getItemBySlot` with no guard. Rhino's JS `catch` doesn't catch Java `Error` subclasses, so `AbstractMethodError` propagates through the try/catch unimpeded.
-- **Resolved:** Added `MOB_EQUIP_BROKEN_ENTITIES` set + early-exit guard at the top of `mob_equipment.js`'s spawned handler.
+- **Reported:** Log review showed `NecromancerEntity.getItemBySlot ... is abstract` crash still firing on every Necromancer spawn; the 2026-04-06 fix was incomplete.
+- **Root cause:** `BROKEN_ENTITIES` guard only lived in `mob_scaling_unified.js`. `mob_equipment.js` accesses item slots too (via `entity.mainHandItem` + `entity.getItemBySlot('chest')` in `hasExistingGear()`) with no guard. Try/catch in that function doesn't help — Rhino's JS `catch` doesn't intercept Java `Error` subclasses like `AbstractMethodError`; they propagate unwrapped to KubeJS's event-handler wrapper.
+- **Resolved:** Added `MOB_EQUIP_BROKEN_ENTITIES` set + early-exit guard at the top of `mob_equipment.js`'s spawned handler. Documented cross-file sync requirement in both files.
 
 ### Blank Enchanted Books in Loot (2026-04-18)
-- **Reported:** Tester feedback — enchanted books in chests still empty despite the 2026-04-11 `.enchantWithLevels` fix.
-- **Root cause:** A global `removeLoot('minecraft:enchanted_book')` created a persistent filter (documented 2026-04-15) that caught our tier re-adds, stripping either the entries or their enchant function.
-- **Resolved:** Deleted the global strip. Vanilla loot tables generate enchanted books naturally; our tier re-adds layer tier-scaled enchants on top.
+- **Reported:** Tester feedback — enchanted books in chests still appearing empty (no stored enchantments) despite the 2026-04-11 `.enchantWithLevels` fix.
+- **Root cause:** A global `removeLoot('minecraft:enchanted_book')` at lines 118-130 of `lootjs_overhaul.js` created a persistent filter (documented 2026-04-15) that caught our tier re-adds in the same evaluation pass, stripping either the entries or their `.enchantWithLevels(...)` function and leaving blank books.
+- **Resolved:** Deleted the global strip. Vanilla loot tables now generate their own naturally-enchanted books; our tier re-adds layer tier-scaled enchants on top at per-dimension rates. Synced to all 3 distros.
 
 ### Iridescent Codex "Invalid book ID" on World Join (2026-04-18 → 2026-04-19)
 - **Reported:** Tester — "Invalid book ID" on world join, both singleplayer and dedicated server.
-- **Diagnostic (tester screenshot, 2026-04-19):** The `lowcodefml` codex mod loaded (State: done) but Patchouli still reported "Invalid book". Pins the issue on Patchouli's `BookRegistry.init()` not iterating `lowcodefml` mods' `data/` the way it does `javafml` mods.
-- **Resolved (2026-04-19):** Rebuilt the codex jar as a proper `javafml` mod with a minimal compiled `@Mod` class (mirrors the working `iridescent_origins-1.0.0.jar` pattern). KubeJS fallback kept as a safety net.
-- **Reported:** Tester feedback — "Invalid book ID" on world join, both singleplayer and dedicated server.
-- **Root cause:** Four `book.json` copies across the pack with inconsistent `use_resource_pack` config. Patchouli registered whichever won the load-order race; client vs server could land on different winners.
-- **Morning fix:** Added `META-INF/mods.toml` (`lowcodefml` loader) to the codex jar so Forge loads it at mod-load time. Deleted Paxi zip + KubeJS copies.
-- **Follow-up (tester screenshot):** Error still present. Either lowcodefml doesn't expose the jar's data/ to Patchouli, or client sync missed the jar update.
-- **Resolved (evening):** Restored KubeJS `data/` + `assets/` registration alongside the mod jar. Both ship identical `book.json` — whichever path Patchouli honors, the book registers consistently. Paxi zip (the original conflict source) stays deleted.
+- **Diagnostic (tester screenshot of in-game Mods list, 2026-04-19):** The `lowcodefml` codex mod **was loading** (State: done), but Patchouli still reported "Invalid book". Rules out Forge-side loading; pins the issue on Patchouli's `BookRegistry.init()` not iterating `lowcodefml` mods' `data/` the way it does `javafml` mods.
+- **Resolved (2026-04-19):** Rebuilt the codex jar as a proper `javafml` mod with a compiled `@Mod` class (`com.iridescentcraft.codex.IridescentCodex`), mirroring the working `iridescent_origins-1.0.0.jar` pattern. Build pipeline: `src/` contains the @Mod entrypoint, `stub/` contains a Forge annotation stub so `javac` can compile without the Forge jar on classpath (only the real class ends up in the output). `mods.toml` switched to `modLoader="javafml"` with forge/minecraft/patchouli dependencies. KubeJS fallback kept in place as a harmless safety net.
+- **Reported:** Tester feedback — "Invalid book ID" error on world join, both singleplayer and dedicated server.
+- **Root cause:** Four copies of `book.json` existed across the modpack with inconsistent `use_resource_pack` config. KubeJS datapack had `true`, Paxi zip had it missing (defaults to `false`), mod jar had no `mods.toml` so Forge ignored it entirely. Patchouli registered whichever source won the load-order race, and client vs server could land on different winners.
+- **First attempt (morning):** Added `META-INF/mods.toml` to the codex jar (`lowcodefml` loader) to register via Forge's mod loading. Deleted Paxi zip + KubeJS copies to eliminate duplicates.
+- **Tester follow-up:** Screenshot showed "Invalid book" still present — either lowcodefml doesn't expose the jar's `data/` to Patchouli's scanner, or client `sync_client.ps1` size-diff missed the jar update.
+- **Resolved (evening):** Belt-and-suspenders — restored the KubeJS `data/` + `assets/` registration alongside the mod jar. Both ship **identical** `book.json` (byte-for-byte matched), so whichever path Patchouli honors, the book registers consistently. Paxi zip (the original conflict source) stays deleted.
 
 ### Full-Iron One-Shots on Overworld (2026-04-17 / revised 2026-04-18)
 - **Reported:** Tester feedback — players in full iron getting one-shotted on Overworld.
-- **Root cause:** Three compounding systems pushed T1 damage past the 1.0x design envelope. Majrusz's `mobs_spawn_stronger` added +3.5 flat damage at Normal stage (turning a 3-damage zombie into 6.5). ScalingMobs had uncapped daily damage scaling. Improved Mobs layered difficulty-scaled equipment enchants on top.
-- **Resolved:** Tiered damage values. Majrusz `damage_bonus` 3.5/7.0/10.0 → 1.5/3.0/5.0 across Normal/Expert/Master. ScalingMobs `Damage Scale Rate` halved to 0.015 and capped at +20%. Improved Mobs `Equipment Addition` 0.15 → 0.05 and `Damage Increase Multiplier` 0.4 → 0.2.
-- **Revision (2026-04-18):** Initial pass also reduced Majrusz `health_bonus`. Reverted to defaults after tester feedback confirmed incoming damage was the issue, not mob tankiness.
+- **Root cause:** Three compounding systems pushed T1 damage past the 1.0x design envelope: Majrusz's `mobs_spawn_stronger` added +3.5 flat damage at Normal stage (turning a 3-damage zombie into 6.5), ScalingMobs had uncapped daily damage scaling (+3%/day), and Improved Mobs' difficulty-scaled equipment enchants layered on top.
+- **Resolved:** Tiered damage values. Majrusz `damage_bonus` 3.5/7.0/10.0 → 1.5/3.0/5.0 (Normal/Expert/Master). ScalingMobs `Damage Scale Rate` 0.03 → 0.015, `Max Scaled Damage` capped at 0.20. Improved Mobs `Equipment Addition` 0.15 → 0.05, `Damage Increase Multiplier` 0.4 → 0.2. Synced to all three distributions.
+- **Revision (2026-04-18):** Initial pass also reduced Majrusz `health_bonus` (0.5/0.75/1.55 → 0.25/0.5/1.0). Reverted to defaults after tester feedback confirmed incoming damage was the issue — mob tankiness wasn't the problem and reducing HP made mobs feel squishy.
 
 ### Ars Nouveau Glyphs Missing from Loot (2026-04-17)
 - **Reported:** Tester feedback — Ars Nouveau spell books "blank" / useless.
-- **Root cause:** Spell books are caster tools requiring glyphs inscribed at a Scribes Table. No glyphs existed in chest loot, so books were effectively inert without deep research progression.
-- **Resolved:** Tiered glyph pools added to chest loot — T1 18 glyphs at ~12%, T2 25 at ~14%, T3 22 at ~15%, T4 12 at ~18%. Forms (projectile/touch/self/aoe) front-loaded so spellbooks function from T1.
+- **Root cause:** Spell books are caster tools that require glyphs inscribed at a Scribes Table, but no glyphs existed in any chest loot. Players couldn't obtain glyphs without deep research progression.
+- **Resolved:** Added tiered glyph pools to `lootjs_overhaul.js` — T1 18 glyphs (Forms + basic effects/augments) at ~12%, T2 25 at ~14%, T3 22 at ~15%, T4 12 at ~18%. Forms (projectile/touch/self/aoe) front-loaded so spellbooks function from T1.
 
 ### KubeJS TypeError Spam (2026-04-08)
 - **Resolved:** Fixed `source.type.includes` called on non-string values, `getItemSlot` not available in KubeJS 6 API. Ignis Core TypeError also resolved. All three errors eliminated from server logs.
@@ -293,14 +309,35 @@ Forge requires network channel lists to match between client and server. Mods th
 ### Apotheosis Affix Tuning (2026-03-17)
 - **Resolved:** Dimension key prefixes fixed, Overworld Affix Item generation reduced from 50% to 25%.
 
-### Epic Dungeons Overhaul + Magic Class Starter (2026-04-19)
-- **Resolved:** Epic Dungeons mod (slug `epic-dungeons-a-roguelike-minecraft`) ships its data under internal namespace `overhauledstructures`. A prior audit had removed LootJS coverage thinking that namespace was dead. Overworld dungeons were dropping netherite (~4.5%) and diamond armor (~1.5%). New overhaul block in `lootjs_overhaul.js`: strips diamond/netherite gear from all 12 chest tables, adds T1 magic kit (source gems, common ink, copper spell book @ 6%, enchanted books levels 5-15), per-family thematic additions (basic dungeon: torches/iron/bread/map; prison: chains/soul_lantern/bones; spiders: string/cobweb/spider_eye), and bonus magic drops on the final-room / master chests. Also added `magic_class_starter.js`: one-time starter kit for Archmage (copper + novice spell books, 5 source gems, 2 ink), Battlemage (copper spell book, 3 source gems, 1 ink), Void Summoner (copper spell book, 1 ink, 1 ender pearl) — gated on first class detection so you can actually play the class from the start.
-
-### Village Loot Audit (2026-04-20)
-- **Resolved:** Full audit of village chest loot after tester reports of missing glyphs, missing beds, and persistent rotten flesh. Three bugs: (1) `@modid` namespace-tag removeLoot calls in village sanitization were propagating the LootJS persistent filter across the whole namespace, silently eating every re-add of Ars Nouveau, Iron's Spellbooks, and MoreArtifacts items (glyphs, copper/novice spell books, common ink, source gems, artifacts) that Section 6B was trying to land. Replaced with specific-item strips only. (2) `white_bed` was only injected on the 5 house tables; butcher/tannery/fisher/weaponsmith chests had no bed code. Now on all 15 vanilla village tables + modded village patterns. (3) Rotten flesh strip only covered vanilla tables; modded village patterns (CTOV, VnP) now also get the strip.
-
 ### Tectonic Terrain Tuning (2026-03-17)
 - **Resolved:** vertical_scale 1.155→0.8 (-31%), ridge_scale reduced.
+
+### Village loot: catch-all tag strips killing glyphs + books, white_bed only on houses, rotten flesh on modded villages (2026-04-20)
+- **Resolved:** Full audit of village chest pipeline after tester reported three persistent complaints: rotten flesh still appearing, Ars Nouveau glyph tiering not landing, no beds. Three distinct bugs:
+  1. `@ars_nouveau`, `@irons_spellbooks`, `@moreartifacts` tag-based `removeLoot` calls in the village sanitization block (`lootjs_overhaul.js:1450`) were silently eating every same-namespace item re-added later in the same pass. Per the LootJS persistent-filter rule, `removeLoot('@modid')` establishes a filter on that namespace for the rest of the evaluation → T1 glyphs from SECTION 2's global Overworld adds AND the `common_ink`/`copper_spell_book`/`novice_spell_book`/`source_gem` re-adds in SECTION 6B were all being stripped before they could land. Replaced the three catch-all strips with specific-item strips only for items we explicitly don't want in villages (apprentice + archmage spell books, tier tokens).
+  2. `white_bed` was only being added inside `villageHouseChests.forEach` (5 tables: plains/desert/savanna/snowy/taiga). Tester was opening butcher/tannery/fisher/weaponsmith chests where no bed code ran. Added 20%-chance white_bed adds to both `villageChests.forEach` (15 tables) and `moddedVillagePatterns.forEach` (CTOV/VnP regex patterns).
+  3. Rotten flesh strip only covered the 15 vanilla villageChests tables, not modded village variants. Added `.removeLoot('minecraft:rotten_flesh')` to every modded village pattern.
+
+### Lootr aggressive_mode: flipped back to true (2026-04-20)
+- **Resolved:** Tester: "first village chests aren't converting at all — shared inventory, regular vanilla chest." Server log showed `LootrAPI: There are over 5000 entries in the pending conversion list.` Under `aggressive_mode = false`, Lootr's ticker queue couldn't keep up with IridescentCraft's ~30 structure mods spawning chests — village chests opened before the ticker processed them. Flipped back to `aggressive_mode = true` across all 3 distros. Tradeoff documented in `wiki/dev/lessons-learned.md`: this is the third flip of the same bit, neither mode is "correct" under our load profile — aggressive may miss a small % of chests, non-aggressive misses most under current backlog. If aggressive starts missing specific chest types, fix additively via `additional_chests` entries in `lootr-common.toml`, not by flipping the flag.
+
+### Starter kit tied to Codex delivery (2026-04-20)
+- **Resolved:** Tester reported Archmage starter kit still not firing despite magic_class_starter.js login hook. Codex delivery via `PlayerEvents.loggedIn` is now confirmed working reliably, so the starter kit logic was piggybacked on it: on login, the codex is delivered immediately, and a 60-tick (3s) countdown arms via `persistentData.icraft_starter_check_ticks`. When it hits zero, class detection + grant runs from the `tick_codexStarterCheck` handler in `codex_delivery.js`. `!codex` also re-arms this countdown so the tester can manually trigger a re-check. Standalone `magic_class_starter.js` stays in place for its 5-second polling fallback and `!magicstart` manual command. Shared persistent flag `icraft_magic_starter_<class>` between both files prevents double-grant.
+
+### Village Clutter (Ferns, Feathers) + Blank Enchanted Book Strip (2026-04-19)
+- **Resolved:** Two more issues from tester feedback. (1) Ferns, large ferns, grass, tall_grass, feathers, emeralds, and tree saplings kept appearing in village chests. Root cause: `kubejs/data/minecraft/loot_tables/chests/village/village_{desert,plains,savanna,snowy,taiga}_house.json` — KubeJS overrides of the vanilla village house tables that included all that clutter in their native pools (biome-flavor items that felt like junk). Stripped 17 clutter entries across the 5 tables (`fern`, `large_fern`, `grass`, `tall_grass`, `feather`, `emerald`, `oak_sapling`, `acacia_sapling`, `spruce_sapling`, `dandelion`, `poppy`, `dead_bush`, `green_dye`). Kept iron_nugget, raw_copper, string, torch, leather, food, book, `irons_spellbooks:scroll`, and biome-appropriate non-junk (spruce_log, snow_block, cactus, pumpkin_seeds). (2) Tester reported `minecraft:enchanted_book{}` (empty StoredEnchantments) still showing up despite the 2026-04-18 `book.enchantWithLevels` fix — likely a modded loot table injecting raw enchanted_book without the enchant function. Added a predicate-based `removeLoot` at the top of SECTION 1 that targets only blank enchanted books (empty `StoredEnchantments` NBT), letting vanilla and our tier re-adds pass through untouched.
+
+### Village Weapon Strip Bug + QoL Additions (2026-04-19)
+- **Resolved:** Tester feedback: "I never see any beds, still see a lot of random junk, never see iron bars, rarely see weapons." Root cause of the weapon rarity was a persistent-filter violation at `lootjs_overhaul.js` line ~901 — the `vanillaVillageSmithChests.forEach` block stripped `minecraft:iron_sword`, `iron_pickaxe`, `iron_helmet/chestplate/leggings/boots` before the later `addWeightedLoot` block at line ~1316 added them back with weighted chances (iron_sword 20, iron_pickaxe 20, iron_axe 15, leather set 10–15 each). Per the 2026-04-15 LootJS persistent-filter discovery, `removeLoot(specific_id)` catches same-item re-adds in the same evaluation pass, so the weighted pool was being fully consumed by the earlier strip. Removed the iron gear strip. Vanilla tables + curated weighted layer now stack additively. Also added to each village house chest: `white_bed` @ 20%, `iron_bars` × 2-6 @ 15%, `lantern` × 1-2 @ 12%, `bell` @ 4%, `oak_boat` @ 6%, `hay_block` × 1-3 @ 10%. Clutter strip added (`feather`, raw `porkchop`/`chicken`, `rabbit_foot`, `rabbit_hide`) — these don't conflict with later re-adds.
+
+### Blank "Enchanted Books" Showing as Codex (2026-04-19 — INFO NEEDED)
+- **Investigation:** Tester reports "blank enchanted books are still being injected, but apparently as the codex item." Scanned the active loot scripts — no code path injects `patchouli:guide_book` into chest loot (only `codex_delivery.js` gives it to players on login or via book+lapis recipe). Leading hypothesis: `config/paxi/resourcepack_load_order.json` references `iridescent_codex_resources.zip` which is not in the repo but may exist on the user's Windows client. If that resource pack overrides `minecraft:enchanted_book` model or textures, it would make real enchanted books *appear* as the codex model — giving the visual "codex-looking book" effect while the item is genuinely a blank enchanted book. **Need from tester:** exact item ID when hovering the book in inventory (F3+H for advanced tooltips shows the real namespace:item).
+
+### Epic Dungeons Namespace Miss + Magic Class Starter (2026-04-19)
+- **Resolved:** Two fixes shipped together after verified structure-mod audit. (1) Epic Dungeons mod slug is `epic-dungeons-a-roguelike-minecraft` but its *internal data namespace* is `overhauledstructures` — a prior audit had mistakenly marked this "dead" and removed its LootJS block. Overworld-spawning dungeons (`#minecraft:is_overworld`, spacing 32/24) were dropping netherite (~4.5%) and diamond armor (~1.5%) out of three dungeon families (`ovdb_*`, `ovdp_*`, `ovds_*`) × 4 tiers (`chest_1/2/3/m`). Added a full overhaul block in `lootjs_overhaul.js` SECTION 4B: strips diamond/netherite gear across all 12 tables, adds a universal T1 magic/progression kit (tier1_token, source_gem, common_ink, enchanted books, copper_spell_book @ 6%), and applies per-family thematic additions (ovdb=torches/bread/iron/map, ovdp=chains/soul_lantern/bones/rotten_flesh, ovds=string/cobweb/spider_eye), with `chest_3` + `chest_m` getting a bonus magic-item drop layer. (2) Tester feedback: "variable whether you can even play the [magic] class early" — Archmage/Battlemage/Void Summoner need a catalyst to cast spells but none were guaranteed. New `kubejs/server_scripts/origins/magic_class_starter.js` gives a one-time kit on first class detection (persistent flag `icraft_magic_starter_given`): Archmage = copper_spell_book + novice_spell_book + 5 source_gem + 2 common_ink; Battlemage = copper_spell_book + 3 source_gem + 1 common_ink; Void Summoner = copper_spell_book + 1 common_ink + 1 ender_pearl. Also verified via jar inspection: all 5 newly-audited mods (brutalbosses, cataclysm_ut, stalwart-dungeons, ad-astra-more, epic-dungeons) use vanilla chests → no Lootr `additional_chests` edits needed.
+
+### Codex Still Empty After modId Fix (2026-04-19)
+- **Resolved:** Book was registering correctly after the `modId="icraft"` fix, but the client still showed empty contents with error `Entry in file icraft:patchouli_books/iridescent_codex/en_us/entries/bosses/t1_bosses.json does not have a valid category` and warnings `Queried for unknown config flag: icraft:stage_tier_3/4`. Root cause: Minecraft's resource pack priority (mod_resources → vanilla → KubeJS Resource Pack [assets]) means `kubejs/assets/` **overrides** the jar's `assets/`. The stale `kubejs/assets/icraft/patchouli_books/iridescent_codex/` folder (left over from the pre-jar KubeJS-fallback era) had all categories using the OLD `"flag":` gating, which Patchouli 1.20.1-85 doesn't recognize — category parse failed → every entry's category lookup failed → book rendered empty. Deleted `kubejs/assets/icraft/patchouli_books/iridescent_codex/` and `kubejs/data/icraft/patchouli_books/iridescent_codex/` in all 3 distros (jar ships both `assets/` and `data/` so no content is lost). Also removed `server_distribution/global_packs/required_data/iridescent_codex.zip` (legacy Paxi 3.x path also carrying the old `"flag":` content).
 
 ### Rivers Never Generating (2026-04-19)
 - **Resolved:** Two issues combined. (1) Prior "more water" commit 3b14ec9d had direction inverted: `ridge_scale 0.08` and `erosion_scale 0.10` are both *below* Tectonic defaults and produce flatter, less-carved terrain with fewer river channels. Restored above defaults: `ridge_scale 0.3`, `erosion_scale 0.4`. (2) `bop_biome_weights.zip` → `bop_custom_region.json` (a `terra:overworld` region) listed 20 landmass biomes but neither `minecraft:river` nor `minecraft:frozen_river`, so BoP's region was outcompeting vanilla for the river parameter slots. Added `minecraft:river` (weight 20) + `minecraft:frozen_river` (weight 6). Source-tracked the zip at `datapack_sources/bop_biome_weights/` (previously it was a pre-built zip with no source). New chunks only.
@@ -357,37 +394,37 @@ Forge requires network channel lists to match between client and server. Mods th
 - **Resolved:** AStages mod-wide gates for Thermal, Ars Nouveau, and other mods with food/crop items blocked players from eating/harvesting those items at any tier. Removed mod-wide gates for affected mods.
 
 ### LootJS Overhaul Parse Failure (2026-04-11)
-- **Resolved:** Unescaped apostrophe in single-quoted string broke entire loot overhaul file. Switched to double quotes.
+- **Resolved:** Unescaped apostrophe in single-quoted string (`'Iron's Spellbooks ...'`) broke entire loot overhaul file. Switched to double quotes.
 
 ### Blank Enchanted Books (2026-04-11)
-- **Resolved:** LootJS 2.x silently discarded loot functions passed as plain JSON. Switched to `.enchantWithLevels()`.
+- **Resolved:** LootJS 2.x silently discarded loot functions passed as plain JSON. Switched T1-T4 enchanted book re-adds to `.enchantWithLevels(min, max, treasure)`.
 
 ### Equipment Compare Tooltip Breakage (2026-04-11)
-- **Resolved:** Broke shift-expand tooltips for Relics, Mekanism, Tag Viewer, and Jade. Fully removed.
+- **Resolved:** Equipment Compare's shift-hold tooltip handler broke shift-expand for Relics, Mekanism, Tag Viewer, and Jade. Fully removed from all three distributions.
 
 ### ArchevokerEntity Crash (2026-04-12)
 - **Resolved:** Added to `BROKEN_ENTITIES` early-exit list in `mob_scaling_unified.js`.
 
 ### Tiered Artifact Loot System (2026-04-12)
-- **Resolved:** Implemented global strip + per-dimension re-injection architecture. Artifacts now appear at tier-appropriate rates.
+- **Resolved:** Implemented global strip (Section 1B) + per-dimension re-injection (Section 1C) architecture. Artifacts now appear at tier-appropriate rates instead of random mod injection.
 
 ### Village Loot Flooding (2026-04-12)
-- **Resolved:** Stacked GLMs producing ~25-30% artifact rates replaced with curated ~4% pool.
+- **Resolved:** Stacked GLMs were producing ~25-30% artifact rates in village chests. Replaced with curated 25-artifact pool at ~4% combined rate. Diamond/iron gear stripped.
 
 ### Class Artifacts Integration (2026-04-11)
-- **Resolved:** Epic RPG: Class Artifacts integrated as drops-only with tier-gated LootJS injection. Native elite mob system disabled.
+- **Resolved:** Epic RPG: Class Artifacts integrated as drops-only system. Native loot GLMs blocked, LootJS re-adds at controlled tier-gated rates. Native elite mob system disabled.
 
 ### Server Self-Update (2026-04-12)
-- **Resolved:** `iridescentserver.bat/.sh` can now update themselves via Phase 0.5 staging mechanism.
+- **Resolved:** `iridescentserver.bat/.sh` can now update themselves via Phase 0.5 staging mechanism. One-time manual copy required to bootstrap.
 
-### Server Main-Thread Stall (2026-04-12)
-- **Resolved:** Chunky auto-pregen on first world load. Dungeon Crawl `extended_debug` disabled.
+### Server Main-Thread Stall During Dungeon Crawl Worldgen (2026-04-12)
+- **Resolved:** Chunky auto-pregen now runs on first world load (radius 1500). Dungeon Crawl `extended_debug` disabled, chunky-player-pause keeps pregen off main thread while players are online.
 
 ### Loot Rate Finalization (2026-04-15)
-- **Resolved:** Artifact rates finalized: Village 8%, T1 10%, T2 12%, T3 14%, T4 16%. LootJS persistent filter issue resolved. Ars Nouveau bytecode-patched. Kitty Slippers removed.
+- **Resolved:** Artifact rates finalized: Village 8%, T1 10%, T2 12%, T3 14%, T4 16%. LootJS persistent filter issue resolved (global strip removed for artifact/celestial/relics namespaces). Ars Nouveau bytecode-patched. Kitty Slippers removed. Village pool fix applied.
 
 ### Worldgen Tuning (2026-04-15)
-- **Resolved:** Snow biome reduction + more water worldgen.
+- **Resolved:** Snow biome reduction (temperature_offset 0.15, BOP snow biomes disabled). More water worldgen (ridge 0.08, ocean -0.35, erosion 0.10).
 
 ### Distribution Sync Tooling (2026-04-15)
-- **Resolved:** `verify_distros.ps1/.bat` added. 21 missing distro files synced.
+- **Resolved:** `verify_distros.ps1/.bat` added with `-Fix` auto-copy mode. 21 missing distro files discovered and synced.

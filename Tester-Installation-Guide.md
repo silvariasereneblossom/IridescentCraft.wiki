@@ -155,8 +155,10 @@ screen -S icraft -dm bash -c 'cd /path/to/IridescentCraft-Dedicated-Server && ./
 In the Minecraft client (with the modpack installed):
 
 1. **Multiplayer → Add Server**
-2. **Server Address**: `<server-ip>:25565` (or whatever port the server admin gave you)
+2. **Server Address**: `sereneblossom.gay` (default port 25565 — leave it off the address)
 3. **Done → Join Server**
+
+If `sereneblossom.gay` doesn't resolve for you (DNS propagation, custom resolver, etc.), ping me for the raw IP. The DNS record should work in 99% of cases.
 
 Both client and server must be on the **same `main` branch commit** for protocol compatibility — the auto-sync flow handles this if you launch both within ~30 seconds of the latest push.
 

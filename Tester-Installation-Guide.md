@@ -8,18 +8,14 @@ The full pack is **Forge 1.20.1-47.4.6, ~450 mods, ~3 GB on disk**. First-time m
 
 ## Quick links — distribution scripts
 
-Direct downloads from `main`. Right-click → Save link as. The client bat/sh are **one-shot bootstraps** — download just that single file, double-click, and it pulls everything else from GitHub. The server scripts expect the full `server_distribution` tree alongside them, so use the zip route for those.
+Direct downloads from `main`. Right-click → Save link as. **All four scripts are true one-shot bootstraps** — download just the single file, run it, and it pulls everything else from GitHub (Forge installer, mods, configs, datapacks). No zip extraction or `git clone` needed.
 
-| Platform | Client (bootstrap, single file) | Server (full tree, zip) |
+| Platform | Client (PrismLauncher .mrpack builder) | Server (full self-bootstrap) |
 |---|---|---|
-| Windows | [iridescentcraft.bat](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/distribution/client/iridescentcraft.bat) | [server_distribution download](https://github.com/silvariasereneblossom/IridescentCraft/archive/refs/heads/main.zip) (extract `.minecraft/server_distribution/`) |
-| Linux | [iridescentcraft.sh](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/distribution/client/iridescentcraft.sh) | same zip → `.minecraft/server_distribution/` |
+| Windows | [iridescentcraft.bat](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/distribution/client/iridescentcraft.bat) | [iridescentserver.bat](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/server_distribution/iridescentserver.bat) |
+| Linux | [iridescentcraft.sh](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/distribution/client/iridescentcraft.sh) | [iridescentserver.sh](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/server_distribution/iridescentserver.sh) |
 
-The server-side scripts (the launchers themselves) are at:
-- [iridescentserver.bat](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/server_distribution/iridescentserver.bat)
-- [iridescentserver.sh](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/server_distribution/iridescentserver.sh)
-
-These are useful if you've already cloned the repo and just need to refresh a corrupted launcher. They self-sync from GitHub on each run via SHA tracking — see the **Updating** section below.
+The server scripts auto-create a clean `IridescentCraft Dedicated Server\` (Windows) / `IridescentCraft-Dedicated-Server/` (Linux) subfolder next to wherever you saved them, copy themselves there, and bootstrap from inside. So you can save the bat to Desktop/Downloads and double-click — the install lands in a tidy subfolder, not your Downloads root.
 
 ---
 
@@ -102,22 +98,21 @@ The `iridescentcraft.sh` script checks for `mods/.index/` in its current directo
 
 ## Server install — Windows
 
-For testers running their own dedicated server (e.g. for a private group, or to test fixes locally before reporting).
+True one-click bootstrap. Download a single file, double-click, done — the bat builds its own server folder, fetches the rest from GitHub, installs Forge, downloads all mods, and launches.
 
 1. **Install JDK 17** ([adoptium.net](https://adoptium.net)). Add to PATH if it isn't already.
-2. **Get the server tree** — pick one:
-   - **GitHub Desktop / `git clone`** of [silvariasereneblossom/IridescentCraft](https://github.com/silvariasereneblossom/IridescentCraft) (recommended — auto-syncs on every server launch via the script's built-in `git pull`-style SHA check).
-   - **Zip download**: [main.zip](https://github.com/silvariasereneblossom/IridescentCraft/archive/refs/heads/main.zip) → extract → use `.minecraft/server_distribution/`.
-3. **Navigate** to `.minecraft\server_distribution\` in the clone/extract.
-4. **Double-click [`iridescentserver.bat`](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/server_distribution/iridescentserver.bat)**.
+2. **Download just the bat** (right-click → Save link as): [iridescentserver.bat](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/server_distribution/iridescentserver.bat). Save it anywhere — Desktop, Downloads, a fresh `D:\Servers\` folder, doesn't matter.
+3. **Double-click** the bat.
 
-What happens:
+What happens automatically:
 
-- First run: the script creates a subfolder `IridescentCraft Dedicated Server\`, copies itself there, and re-launches from there (so you don't end up with server files spilled into Documents/Desktop).
-- It self-syncs from GitHub on every launch via SHA tracking — only re-downloads when `main` has new commits.
-- It downloads the Forge 1.20.1-47.4.6 installer the first time, runs it, then downloads all server-side mods from the `mods/.index/` metadata.
-- Server-incompatible mods (rendering, GUI, KubeJS Offline, etc.) are auto-skipped.
-- First boot takes 5–15 minutes for ~420 mods to load. Wait for `Done (XXX.XXXs)! For help, type "help"`.
+1. **Subfolder bootstrap** — first run creates `IridescentCraft Dedicated Server\` next to the bat, copies itself there, and relaunches from there. This prevents server files from spilling into Downloads/Desktop. The marker file `.icraft_server` flags the install location so subsequent launches don't re-bootstrap.
+2. **Repo sync** — `phase0_sync.ps1` is downloaded from GitHub if missing, then runs. On first launch with no `.icraft_last_sha` marker, it falls back to a full `main.zip` download (~150 MB) and overlays all `server_distribution/` files into the install dir. Subsequent launches diff-sync via the GitHub compare API (typically 5–10 seconds for a few changed files).
+3. **Forge installer** — downloads `forge-1.20.1-47.4.6-installer.jar` and runs `--installServer`.
+4. **Mod download** — `server_install.ps1` parses `mods/.index/*.pw.toml` and downloads ~370 server-side mods from Modrinth + CurseForge CDN. Client-only mods (rendering, GUI, KubeJS Offline, Equipment Compare, etc.) are auto-skipped via the per-mod `side` field.
+5. **EULA + launch** — auto-accepts the Minecraft EULA and starts the server with Aikar's flags (`-Xmx10G -Xms8G` G1GC tuning).
+
+First boot takes 5–15 minutes for ~420 mods to initialize. Wait for `Done (XXX.XXXs)! For help, type "help"` in the console.
 
 To force a clean re-sync when the server state has drifted from the repo (rare): run `iridescentserver.bat -Force`. This deletes the `.icraft_last_sha` marker and re-downloads everything.
 
@@ -127,15 +122,15 @@ To force a clean re-sync when the server state has drifted from the repo (rare):
 
 ## Server install — Linux
 
+True one-click bootstrap, same model as Windows. Curl one file, run it, done.
+
 ```bash
-# 1. JDK 17 (apt/dnf/pacman/etc.) + git
+# 1. JDK 17 (apt/dnf/pacman/etc.)
 #    Verify: java -version  (must show 17)
 
-# 2. Clone + cd
-git clone https://github.com/silvariasereneblossom/IridescentCraft.git
-cd IridescentCraft/.minecraft/server_distribution
-
-# 3. Make executable + launch
+# 2. Curl + run. The script auto-creates IridescentCraft-Dedicated-Server/
+#    subfolder, copies itself there, and bootstraps from there.
+curl -O https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/server_distribution/iridescentserver.sh
 chmod +x iridescentserver.sh
 ./iridescentserver.sh
 
@@ -143,14 +138,12 @@ chmod +x iridescentserver.sh
 ./iridescentserver.sh --force
 ```
 
-Direct link to the launcher script: [iridescentserver.sh](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/server_distribution/iridescentserver.sh) — useful if you need to refresh just the launcher in an existing install.
-
-The script behavior matches the Windows `.bat` — same self-sync, same auto-skip of client-only mods, same 5–15 minute first boot.
+What happens automatically (same as Windows): subfolder bootstrap → full repo zip download into the new dir → Forge install → mod download → EULA + launch. First boot 5–15 minutes.
 
 For a long-running server, wrap the launch in `screen` or `tmux` (or run as a `systemd` service):
 
 ```bash
-screen -S icraft -dm bash -c 'cd /path/to/server_distribution && ./iridescentserver.sh'
+screen -S icraft -dm bash -c 'cd /path/to/IridescentCraft-Dedicated-Server && ./iridescentserver.sh'
 # attach with:  screen -r icraft
 # detach with:  Ctrl-A then D
 ```

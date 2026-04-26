@@ -2,6 +2,9 @@
 
 - [[Home]]
 
+**Getting Started**
+- [[Tester Installation Guide]]
+
 **Design**
 - [[Master Design Document]]
 - [[Design Changelog]]

@@ -26,7 +26,7 @@ Forge requires network channel lists to match between client and server. Mods th
 
 ### Blank entity death messages (2026-04-26)
 - **Status:** Resolved
-- **Description:** Tester died with death message `silvieserene was shot by ` (literal blank trailing slot). For this to happen, the killer's `getDisplayName()` must return an empty Component — something deliberately set `customName = Component.empty()` on the mob. Likely a Townstead farmer-mob or similar mob-naming mod.
+- **Description:** Tester died with death message `<player> was shot by ` (literal blank trailing slot). For this to happen, the killer's `getDisplayName()` must return an empty Component — something deliberately set `customName = Component.empty()` on the mob. Likely a Townstead farmer-mob or similar mob-naming mod.
 - **Fix:** `fix_empty_display_name.js` clears empty customName at spawn time so the entity falls back to its type translation. `diag_empty_display_name.js` continues logging which mob types are producing the empties — diagnostic still armed for upstream identification.
 
 ### TATOS overworld spawns + legacy lang format (2026-04-26)

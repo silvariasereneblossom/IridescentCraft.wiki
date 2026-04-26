@@ -70,7 +70,7 @@ EnemyExpansion uses `Entity.setDeltaMovement(Vec3)` DIRECTLY in its mob procedur
 ### Misc fixes
 
 - **`/icraft despawn <radius>` command (cb8d89a4, 45112263, fbcd15e2, dce72e5d)** — Op-only KubeJS command for clearing nearby hostiles. Triple-fallback hostile detection (instanceof `Monster.class` + MobCategory `equals(MONSTER)` + name string compare) since Rhino enum identity is unreliable across JavaClass wrapper round-trips. Skips bosses (`#forge:bosses`), tamed entities (`OwnableEntity`), and players. `entity.discard()` not kill — clean reset, drops not preserved.
-- **Empty customName fix (1a8a1f0f)** — `fix_empty_display_name.js` clears empty Component names at spawn so death messages show entity type name instead of `silvieserene was shot by ` (literal blank). `diag_empty_display_name.js` continues logging which mod is producing them (Townstead-flavored pigs caught at 45,64,-62 in tester logs).
+- **Empty customName fix (1a8a1f0f)** — `fix_empty_display_name.js` clears empty Component names at spawn so death messages show entity type name instead of `<player> was shot by ` (literal blank). `diag_empty_display_name.js` continues logging which mod is producing them (Townstead-flavored pigs caught at 45,64,-62 in tester logs).
 - **Vec3 field NPE hotfix (6c27d44d)** — `diag_player_velocity.js` Phase 1 used Vec3 field access (`d.y`) which Rhino's FieldAndMethods.getDefaultValue NPEs on inside Field.get(null) when coercing to primitive. Bridge-level NPE bypassed JS try/catch, crashed the player tick, Neruina kicked tester. Fixed by switching to method form `d.y()` (record-style accessor in 1.20.1).
 - **Rhino scoping memory** (`feedback_rhino_scoping.md`) — Two traps documented: function declarations inside try blocks aren't reliably hoisted (use `var X = function() {}`); Vec3 field access NPEs (use method form).
 - **Forge biome_modifier memory** (`feedback_forge_biome_modifier.md`) — `biomes` field is tag OR array-of-ids, never array containing tags; split into one file per tag.
@@ -789,7 +789,7 @@ Vanilla enchanted book fix (2026-04-11 `.enchantWithLevels`) is still in place a
 - `install.ps1` updated to copy both sync_client files into the instance's `.minecraft` during initial install
 
 ### Two Sync Modes (Protocol 8)
-- **Mode A (dev):** `git -C "%INST_DIR%" pull --ff-only` as pre-launch — works because Silvaria's instance is a GitHub Desktop clone of the repo. Instant, git-native
+- **Mode A (dev):** `git -C "%INST_DIR%" pull --ff-only` as pre-launch — works because the developer's instance is a GitHub Desktop clone of the repo. Instant, git-native
 - **Mode B (testers):** `powershell -ExecutionPolicy Bypass -File "%INST_MC_DIR%\sync_client.ps1"` — SHA-check path for installed-not-cloned instances
 - New `wiki/protocols/8-client-sync.md` documents both modes, install location, failure behavior, and exclusion list
 

@@ -108,14 +108,3 @@ The canonical design reference for all modpack systems.
 | Datapack source reorganization | Implemented | `global_packs/required_data` moved to `datapack_sources` to prevent double-loading |
 
 ---
-
-## Quick Reference
-
-| Resource | Location |
-|----------|----------|
-| Game Instance | `C:\Users\Silvaria Zemaitis\AppData\Roaming\PrismLauncher\instances\IridescentCraft\minecraft\` |
-| Linux Dev | `/root/IridescentCraft/minecraft/` |
-| GitHub Repo | synced via GitHub Desktop |
-| Design Docs (original) | `designdocs/master_design_document IridescentCraft.docx` |
-| KubeJS Logs | `logs/kubejs/server.log` |
-| Game Logs | `logs/latest.log` |

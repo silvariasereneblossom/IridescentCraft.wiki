@@ -13,6 +13,7 @@
 - [[Tetra Materials]]
 - [[KubeJS Overview]]
 - [[Mod Overview]]
+- [[Custom Mods]]
 
 **Tracking**
 - [[Known Issues]]

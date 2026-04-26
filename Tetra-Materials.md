@@ -33,8 +33,29 @@ All 27 custom materials sorted by tier, with vanilla benchmarks for context. Exp
 | T3 | Refined Obsidian | Mekanism | 1000 | 7.0 | 2.8 | 4.0 | 9 | netherite | 76 | #5c3b8e | `mekanism:ingot_refined_obsidian` |
 | -- | *Netherite (vanilla ref)* | *Vanilla* | *2031* | *6.0* | *3.0* | *--* | *9.0* | *netherite* | *128* | -- | *netherite_ingot* |
 | T4 | Aethersteel | Aethersteel | 2500 | 8.5 | 3.2 | 4.5 | 11 | netherite | 100 | #7ad6e8 | `aethersteel:aethersteel_ingot` |
+| T2 | Sapphire (gem) | Terramity | 1000 | 6.5 | 3.5 | 3.0 | 7.5 | diamond | 90 | #4070ff | `terramity:sapphire` |
+| T2 | Topaz (gem) | Terramity | 950 | 6.5 | 3.5 | 3.2 | 7.5 | diamond | 90 | #ffd700 | `terramity:topaz` |
+| T2 | Ruby (gem) | Terramity | 1000 | 7.0 | 3.0 | 3.5 | 7.5 | diamond | 90 | #e0202f | `terramity:ruby` |
+| T4 | Onyx (gem) | Terramity | 1500 | 7.5 | 3.5 | 4.0 | 9 | netherite | 110 | #1a1a1a | `terramity:onyx` |
+| T2 | Dimlite | Terramity | 1400 | 6.5 | 3.0 | 5.5 | 8 | diamond | 130 | #ffec99 | `terramity:dimlite_ingot` |
+| T3 | Iridium | Terramity | 2200 | 8.0 | 4.0 | 4.0 | 10 | netherite | 100 | #aabbbb | `terramity:iridium` |
 
 > **Column notes:** Primary = main attack damage. Secondary = sweeping/off-hand damage. Tertiary = armor/blocking value. Tool Level = what blocks the tool can mine (iron < diamond < netherite). Magic Capacity = how many enchantment improvements the material can hold in Tetra's system.
+
+### Terramity material perks (added 2026-04-26)
+
+Sapphire / Topaz / Ruby / Onyx have **identical raw stats** per the Terramity armor/tool stat audit, so differentiation is via signature perks applied by `kubejs/server_scripts/tetra_terramity_perks.js` (NBT-scan: keys ending in `_material` on the held stack):
+
+| Material | Perk |
+|---|---|
+| Sapphire | Fire Resistance passive while held |
+| Topaz | Sets target on fire 2s on hit |
+| Ruby | +50% damage when source is fire-typed |
+| Onyx | +15% damage from owned/tamed minions of holder (synergy with summoner classes) |
+| Dimlite | Night Vision passive while held (effective self-light source) |
+| Iridium | +50% melee knockback on hit (true unit-vector physics) |
+
+The 6 ore-mined Terramity materials have Tetra entries; the other 11 Terramity materials (cosmilite, conductite, hellspec, virentium, reverium, nyxium, exodium etc.) are alloys or boss-drops, not ore-craftable, and are out of scope for direct Tetra integration. Their bespoke armor sets (Reverium-Paladin, Void-Mage, Nyxium-Knight, etc.) remain standalone armor.
 
 ---
 

@@ -6,6 +6,23 @@ The full pack is **Forge 1.20.1-47.4.6, ~450 mods, ~3 GB on disk**. First-time m
 
 ---
 
+## Quick links — distribution scripts
+
+Direct downloads from `main`. Right-click → Save link as. The client bat/sh are **one-shot bootstraps** — download just that single file, double-click, and it pulls everything else from GitHub. The server scripts expect the full `server_distribution` tree alongside them, so use the zip route for those.
+
+| Platform | Client (bootstrap, single file) | Server (full tree, zip) |
+|---|---|---|
+| Windows | [iridescentcraft.bat](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/distribution/client/iridescentcraft.bat) | [server_distribution download](https://github.com/silvariasereneblossom/IridescentCraft/archive/refs/heads/main.zip) (extract `.minecraft/server_distribution/`) |
+| Linux | [iridescentcraft.sh](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/distribution/client/iridescentcraft.sh) | same zip → `.minecraft/server_distribution/` |
+
+The server-side scripts (the launchers themselves) are at:
+- [iridescentserver.bat](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/server_distribution/iridescentserver.bat)
+- [iridescentserver.sh](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/server_distribution/iridescentserver.sh)
+
+These are useful if you've already cloned the repo and just need to refresh a corrupted launcher. They self-sync from GitHub on each run via SHA tracking — see the **Updating** section below.
+
+---
+
 ## Prerequisites (all platforms)
 
 | Component | Requirement |
@@ -26,11 +43,14 @@ The pack ships with two bytecode-patched jars (Patchouli, Ars Nouveau) that need
 
 1. **Install PrismLauncher** from [prismlauncher.org](https://prismlauncher.org). Make sure your Microsoft account is added to it.
 2. **Install JDK 17** from [adoptium.net](https://adoptium.net) and point PrismLauncher at it (Settings → Java → set Java path to your JDK 17 install).
-3. **Download the repo**:
-   - Easiest: install [GitHub Desktop](https://desktop.github.com), clone `https://github.com/silvariasereneblossom/IridescentCraft` to a path of your choice.
-   - Or: download the zip from the repo's green **Code → Download ZIP** button and extract anywhere.
-4. **Run the installer**: open the cloned folder, navigate to `.minecraft\distribution\client\`, and double-click `iridescentcraft.bat`.
-   - The script downloads the latest `install.ps1` from GitHub, runs it, and produces a PrismLauncher-importable `.mrpack` file at `%TEMP%\IridescentCraft.mrpack` (path will be printed to the console).
+3. **Get the installer** — pick one:
+   - **Bootstrap (fastest)**: download just [iridescentcraft.bat](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/distribution/client/iridescentcraft.bat) (right-click → Save link as) to any folder. The bat will fetch everything else it needs from GitHub on first run.
+   - **Full clone**: install [GitHub Desktop](https://desktop.github.com), clone `https://github.com/silvariasereneblossom/IridescentCraft` to a path of your choice. Use this if you want local copies of all the wiki/source content too.
+   - **Zip download**: green **Code → Download ZIP** button on the repo, extract anywhere.
+4. **Run the installer**: double-click `iridescentcraft.bat`.
+   - If you used the bootstrap path, that's the file you downloaded.
+   - If you cloned/zipped, navigate to `.minecraft\distribution\client\iridescentcraft.bat`.
+   - The script downloads the latest `install.ps1` from GitHub, runs it, and produces a PrismLauncher-importable `.mrpack` file at `%TEMP%\IridescentCraft.mrpack` (path printed to console).
 5. **Import into PrismLauncher**: Add Instance → Import from local file → select the `.mrpack`.
 6. **Add `-noverify` to JVM args**: right-click the new instance → Edit Instance → Settings → Java → JVM arguments → add `-noverify` to the existing list. **This is mandatory** — the pack will crash without it because two mods are bytecode-patched in dead-code-path-rejected ways the verifier rejects.
 7. **First launch**: PrismLauncher will download Forge + ~450 mods. Expect 10–20 minutes on first run. Subsequent launches are seconds.
@@ -52,17 +72,21 @@ PrismLauncher is the only supported path on Linux for this pack.
 
 ```bash
 # 1. Install JDK 17 + PrismLauncher via your package manager
-#    (varies by distro; Adoptium/Temurin from adoptium.net works on every distro)
+#    (Adoptium/Temurin from adoptium.net works on every distro)
 
-# 2. Clone the repo
-git clone https://github.com/silvariasereneblossom/IridescentCraft.git
-cd IridescentCraft/.minecraft/distribution/client
-
-# 3. Make the installer executable and run it
+# 2A. BOOTSTRAP path — single-file install. The .sh auto-downloads the
+#     repo zip on first run if it can't find mods/.index/ locally.
+curl -O https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/distribution/client/iridescentcraft.sh
 chmod +x iridescentcraft.sh
 ./iridescentcraft.sh
 
-# 4. The script builds /tmp/IridescentCraft.mrpack
+# 2B. FULL CLONE path — better if you want the whole repo locally.
+git clone https://github.com/silvariasereneblossom/IridescentCraft.git
+cd IridescentCraft/.minecraft/distribution/client
+chmod +x iridescentcraft.sh
+./iridescentcraft.sh
+
+# 3. The script builds /tmp/IridescentCraft.mrpack
 #    Import it in PrismLauncher: Add Instance → Import from local file
 ```
 
@@ -81,9 +105,11 @@ The `iridescentcraft.sh` script checks for `mods/.index/` in its current directo
 For testers running their own dedicated server (e.g. for a private group, or to test fixes locally before reporting).
 
 1. **Install JDK 17** ([adoptium.net](https://adoptium.net)). Add to PATH if it isn't already.
-2. **Clone the repo** with GitHub Desktop or `git clone`.
-3. **Navigate** to `.minecraft\server_distribution\` in the clone.
-4. **Double-click `iridescentserver.bat`**.
+2. **Get the server tree** — pick one:
+   - **GitHub Desktop / `git clone`** of [silvariasereneblossom/IridescentCraft](https://github.com/silvariasereneblossom/IridescentCraft) (recommended — auto-syncs on every server launch via the script's built-in `git pull`-style SHA check).
+   - **Zip download**: [main.zip](https://github.com/silvariasereneblossom/IridescentCraft/archive/refs/heads/main.zip) → extract → use `.minecraft/server_distribution/`.
+3. **Navigate** to `.minecraft\server_distribution\` in the clone/extract.
+4. **Double-click [`iridescentserver.bat`](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/server_distribution/iridescentserver.bat)**.
 
 What happens:
 
@@ -116,6 +142,8 @@ chmod +x iridescentserver.sh
 # Force re-sync when needed:
 ./iridescentserver.sh --force
 ```
+
+Direct link to the launcher script: [iridescentserver.sh](https://raw.githubusercontent.com/silvariasereneblossom/IridescentCraft/main/.minecraft/server_distribution/iridescentserver.sh) — useful if you need to refresh just the launcher in an existing install.
 
 The script behavior matches the Windows `.bat` — same self-sync, same auto-skip of client-only mods, same 5–15 minute first boot.
 

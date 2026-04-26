@@ -4,6 +4,29 @@ All changes to the master design document are logged here with date, description
 
 ---
 
+## 2026-04-26 (cont.) — Phase 6C-6F-1 Tetra workbench + book roster + buffs
+
+Same dev day, continued from earlier sessions below.
+
+- **Modular Spells Phase 6C** — 32 JSONs under `data/tetra/` give the modular books actual workbench functionality. Slot model: 4 majors per book, no `core` slot — items are tier-locked at registration. Lining model uses Tetra-canonical `displayType: improvement` schematics: covers each have a main-install schematic + a separate lining-install schematic that routes by item-list to one of three improvement keys (`fabric`/`fibre`/`skin`) with thematic stat bonuses (mana_regen / cast_time_reduction / max_mana). Replacements wire vanilla ISS/Ars books → modular variants on first inventory tick.
+
+- **6B hotfix** — Server start crashed on `ResourceLocationException: Non [a-z0-9/._-] character in path of location: tetra:repair/iridescent_modular_spells:iss_book`. Tetra's `SchematicRegistry.registerSchematic` builds `new ResourceLocation("tetra", "repair/" + identifier)`, so the identifier becomes part of the RL *path* — `:` is illegal there. Renamed `TETRA_IDENTIFIER` to underscore-only (`iridescent_iss_book`, `iridescent_ars_book`).
+
+- **Phase 6F-1** — Roster expansion + intrinsic buffs + ISS boss-drop wiring:
+  - **7 new modular ISS book variants**: dragonskin, druidic, blaze, evoker, necronomicon, villager, rotten. Each tier-locked, registered with appropriate max-spell-slots + rarity, models pointing at ISS textures, replacement files for vanilla→modular auto-conversion. Total roster: 12 ISS + 3 Ars = 15 modular variants.
+  - **Per-book `BookKind` intrinsic stat overlay**. ModularSpellBookItem refactored to take a `BookKind` enum constructor param. `getAttributeModifiers(SlotContext, UUID, ItemStack)` chains three layers: super (ISS vanilla intrinsics), `BookKind.intrinsicModifiers` (Phase 6F overlay, e.g. dragonskin: +25% Ender + +50 max_mana on top of ISS vanilla +10%), `getAttributeModifiersCached` (Tetra slot/lining attrs). Mage power curve is **uncapped by design** — mages weak early, highest peaks at T3-T4.
+  - **ISS boss-drop wiring** — KubeJS `iss_boss_drops.js` + `iss_boss_first_kill.js`:
+    - **First-kill guarantees** (per-player, persistentData-tracked): dead_king → necronomicon (T4), archevoker → evoker_spell_book (T3), fire_boss → blaze_spell_book (T3), aether:valkyrie_queen → magehunter (T3).
+    - **Sustained drops**: dead_king → blood_staff 50%, citadel_keeper → keeper_flamberge 40%, ISS cryomancer → ice_staff 15% + ice_rune 25%, ISS pyromancer → pyromancer armor pieces ~10% each + fire_rune 20%, aether:cockatrice → lightning_rod 25%, twilight:snow_queen → ice_staff 50%, twilight:alpha_yeti → ice_staff 25%, aether:valkyrie_queen → magehunter 30%, vanilla phantom (thunderstorm only) → lightning_rod 5%.
+
+  Tetra replacement files mean random vanilla ISS book drops auto-convert on inventory tick — no need to rewrite every loot table.
+
+- **Phase 6F-2 + 6F-3 deferred** — held-item-buff KubeJS hook for vanilla ISS staves + magehunter pillager strip; armor/curio/rune/upgrade-orb gates + held-item buff coverage for those item categories.
+
+- **Phase 7 design captured** — 6 elemental subclasses (Pyromancer/Cryomancer/Necromancer/Priest/Druid/Stormcaller), each +50% to one school, -10% melee malus (vs Archmage's -25%), no starter armor, add-alongside not replace. Implementation deferred.
+
+---
+
 ## 2026-04-26 (cont.) — Phase 6A+6B Tetra integration + Mutant Monsters block-break
 
 Continuation of the same dev day, after the main session below.

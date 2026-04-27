@@ -7,6 +7,7 @@
 
 **Design**
 - [[Master Design Document]]
+- [[Master Design Appendix]]
 - [[Design Changelog]]
 
 **Reference**

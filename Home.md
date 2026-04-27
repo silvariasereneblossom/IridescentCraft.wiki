@@ -9,7 +9,8 @@ Living documentation for IridescentCraft, a progression-focused expert-lite Mine
 ### Design
 The canonical design reference for all modpack systems.
 
-- [[Master Design Document]] — Complete system specifications (Parts I-XII)
+- [[Master Design Document]] — Design intent across 16 systems (philosophy, tier model, magic, tech, equipment, endgame loops)
+- [[Master Design Appendix]] — Numerical reference: tier tables, recipe state, boss → loot mapping, mod roster, custom items registry
 - [[Design Changelog]] — Tracked changes to design across sessions
 
 ### Progression

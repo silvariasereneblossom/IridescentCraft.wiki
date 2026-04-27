@@ -4,6 +4,18 @@ All changes to the master design document are logged here with date, description
 
 ---
 
+## 2026-04-27 (cont.) — Phase 6F-3 follow-up: FA + Stalwart + Mahou synergy
+
+Three audit-driven follow-ups after the main 6F-3 push:
+
+- **Forbidden Arcanus mob drops unblocked** — FA ships 6 entity-drop GLMs (zombie_arm from zombies, dragon_scale x2-3 from Ender Dragon, plus bat/drowned/enderman/squid additions) that were silently blocked by our `replace: true` allowlist. Players were getting zero FA mob drops. Allowlisted all 6.
+- **`stalwart_dungeons_drops.js`** (7 modifiers) — Stalwart's 7 nether mini-boss entities get T3 ISS magic synergy on top of vanilla loot.
+- **`mahou_synergy_drops.js`** (14 modifiers) — Mahou Tsukai reagents (attuned_emerald, attuned_diamond, fae_essence, kodoku) injected as low-rate drops on thematically-aligned bosses across other mods so Mahou-class testers have organic acquisition paths.
+
+**Coverage tally**: 67 → ~88 entities now covered. This concludes Phase 6F mob-drop expansion.
+
+---
+
 ## 2026-04-27 — Phase 6F-2/3 modded mob coverage expansion + Alex's Mobs full pass
 
 50 new entity-loot modifiers across 5 new KubeJS files. Pre-existing coverage was 17 entities; new total is ~67. Internal boss-kill counter at `gates/milestone_detection.js` already auto-grants AStages tiers — these new drops are synergy/balance, not progression tokens.

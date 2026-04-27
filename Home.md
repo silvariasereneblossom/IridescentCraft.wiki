@@ -106,5 +106,6 @@ The canonical design reference for all modpack systems.
 | Client installer rework | Implemented | Switched to repo zip download for reliable binary handling |
 | Resource pack distribution | Implemented | Resource packs now distributed via Paxi |
 | Datapack source reorganization | Implemented | `global_packs/required_data` moved to `datapack_sources` to prevent double-loading |
+| Per-mod balance audit | In progress | Fine-toothed-comb review of every modded item (30,173 items, 168 mods). Internal verdicts tracked by mod. Tester reports on EPIC items welcomed. |
 
 ---

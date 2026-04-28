@@ -37,7 +37,7 @@ Patchouli Codex book. Shipped as a **javafml content mod** with a minimal compil
 
 ### iridescent_modular_spells-0.2.0.jar
 
-**Added 2026-04-26.** Modular spell book mod spanning ISS + Ars Nouveau ecosystems with full Tetra workbench integration. License-clean reimplementation of CurseForge's Tetra Spell Books (TSB) — TSB is All Rights Reserved, so the modpack ships its own code/data while mirroring TSB's API-driven structure (Tetra slot model, ISS/Ars stat keys).
+**Added 2026-04-26.** Modular spell book mod spanning ISS + Ars Nouveau ecosystems with full Tetra workbench integration. License-clean reimplementation of CurseForge's TSB (TSB is All Rights Reserved; we mirror its API-driven structure but write our own code/data).
 
 **Books (15 modular variants):**
 | Variant | Tier | Inherits from | Slot count | Source |
@@ -68,13 +68,15 @@ Mage power curve is **uncapped by design** — mages weak early, highest peaks a
 **Tetra slot model (4 majors per book, no `core` slot — items are tier-locked):**
 - ISS: `iss_book/{front_cover, back_cover, spine, pages}`
 - Ars: `ars_book/{front_cover, back_cover, spine, dye}`
-- Front + back covers each have a separate **lining install** (Tetra-canonical `displayType: improvement`) — fabric/fibre/skin lining categories with thematic stat bonuses (mana_regen / cast_time_reduction / max_mana respectively).
+- Front + back covers each have a separate **lining install** (Tetra-canonical `displayType: improvement`) — fabric/fibre/skin lining categories with thematic stat bonuses.
 
-**Tetra replacement system:** vanilla `irons_spellbooks:<X>_spell_book` and `ars_nouveau:<X>_spell_book` items auto-convert to our modular variants on first inventory tick, with default modules pre-installed.
+**Tetra replacement system:** vanilla `irons_spellbooks:<X>_spell_book` and `ars_nouveau:<X>_spell_book` items auto-convert to our modular variants on first inventory tick, with default modules pre-installed. No need to rewrite vanilla loot tables.
 
 **ISS boss-drop wiring (Phase 6F-1):**
-- **First-kill guarantees** (per-player): `dead_king` → necronomicon, `archevoker` → evoker_spell_book, `fire_boss` → blaze_spell_book, `aether:valkyrie_queen` → magehunter
-- **Sustained drops**: `dead_king` → blood_staff 50%, `citadel_keeper` → keeper_flamberge 40%, ISS `cryomancer` → ice_staff 15%, ISS `pyromancer` → pyromancer armor pieces ~10% each, `aether:cockatrice` → lightning_rod 25%, `twilight:snow_queen` → ice_staff 50%, `twilight:alpha_yeti` → ice_staff 25%, `aether:valkyrie_queen` → magehunter 30%, vanilla `phantom` (during thunderstorm) → lightning_rod 5%
+- **First-kill guarantees** (per-player, `EntityEvents.death` + persistentData): `dead_king` → necronomicon, `archevoker` → evoker_spell_book, `fire_boss` → blaze_spell_book, `aether:valkyrie_queen` → magehunter
+- **Sustained drops** (LootJS): `dead_king` → blood_staff 50%, `citadel_keeper` → keeper_flamberge 40%, ISS `cryomancer` mob → ice_staff 15%, ISS `pyromancer` mob → pyromancer armor pieces ~10% each, `aether:cockatrice` → lightning_rod 25%, `twilight:snow_queen` → ice_staff 50%, `twilight:alpha_yeti` → ice_staff 25%, `aether:valkyrie_queen` → magehunter 30%, vanilla `phantom` (during thunderstorm) → lightning_rod 5%
+
+**Legacy `imodspells_slots` NBT system** (Phase 1-5) still active for stat-bonus computation through Phase 6C. Phase 6D will run the migration to Tetra Modules NBT and retire `AttributeApplier` + `AnvilModuleInstaller`.
 
 **Cover materials (ISS metal):** leather (T1) → copper (T1) → iron (T2) → gold (T2) → diamond (T3) → netherite (T4)
 **Cover materials (Ars cloth):** white_wool (T1) → manaweave_cloth (T2 Botania) → sorcerer_robes (T3 Ars) → spell_cloth (T4 Botania endgame)
@@ -133,6 +135,6 @@ If the jar is content-mostly (assets/data/lang) without compiled changes, jar su
 
 ## Related
 
-- [Master Design Document](Master-Design-Document)
-- _(Internal mechanics deep-dive: not mirrored to public wiki)_
-- [Mod-Overview](Mod-Overview)
+- [Iridescent Modular Spells design doc](../design/iridescent-modular-spells.md)
+- [Game mechanics deep-dive](../mechanics/game-mechanics.md) — internal-only
+- [Mod overview](overview.md)

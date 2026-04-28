@@ -4,40 +4,46 @@ All changes to the master design document are logged here with date, description
 
 ---
 
+## 2026-04-28 — Mutant Monsters block-break: removed dead `mutant_monsters_no_grief.js` (EntityMobGriefingEvent approach didn't catch `Level.destroyBlock()`); kept the surgical `mutant_monsters_no_griefing.js` (`BlockEvents.broken` namespace cancel). Also removed `diagnose_mob_drops.js` — spider diamond+ender_eye no longer reproducing under the defensive `removeLoot` ENTITY strip in `loot_overhaul.js`; will rediagnose if recurrence.
+
+---
+
 ## 2026-04-27 (cont.) — Phase 6F-3 follow-up: FA + Stalwart + Mahou synergy
 
 Three audit-driven follow-ups after the main 6F-3 push:
 
-- **Forbidden Arcanus mob drops unblocked** — FA ships 6 entity-drop GLMs (zombie_arm from zombies, dragon_scale x2-3 from Ender Dragon, plus bat/drowned/enderman/squid additions) that were silently blocked by our `replace: true` allowlist. Players were getting zero FA mob drops. Allowlisted all 6.
-- **`stalwart_dungeons_drops.js`** (7 modifiers) — Stalwart's 7 nether mini-boss entities get T3 ISS magic synergy on top of vanilla loot.
-- **`mahou_synergy_drops.js`** (14 modifiers) — Mahou Tsukai reagents (attuned_emerald, attuned_diamond, fae_essence, kodoku) injected as low-rate drops on thematically-aligned bosses across other mods so Mahou-class testers have organic acquisition paths.
+- **Forbidden Arcanus mob drops unblocked** (`global_loot_modifiers.json`) — FA ships 6 entity-drop GLMs (zombie_arm from zombies, dragon_scale x2-3 from Ender Dragon, plus bat/drowned/enderman/squid additions) that were silently blocked by our `replace: true` allowlist. Players were getting zero FA mob drops. Allowlisted all 6 — restores intended FA progression.
 
-**Coverage tally**: 67 → ~88 entities now covered. This concludes Phase 6F mob-drop expansion.
+- **`stalwart_dungeons_drops.js`** (7 modifiers) — Stalwart's 7 nether mini-boss entities (awful_ghast, nether_keeper, incomplete_wither, giddy_blaze, reinforced_blaze, shelterer, shelterer_without_armor) get T3 ISS magic synergy on top of vanilla loot. Tougher mini-bosses get rare_ink + fire/blood/cooldown runes; weaker ones get uncommon_ink + fire_rune. incomplete_wither has 10% diamond_spell_book chance.
+
+- **`mahou_synergy_drops.js`** (14 modifiers) — Mahou Tsukai is a T4 player-spell mod with no mob drops natively; reagents (attuned_emerald, attuned_diamond, fae_essence, kodoku) are crafted via vanilla means. To give Mahou-class testers organic acquisition paths, Mahou reagents are now injected as low-rate drops on thematically-aligned bosses across other mods: T2 reagents (attuned_emerald + fae_essence) on TF Lich/Hydra + Aether Sun Spirit + BS Summoner + vanilla Evoker; T3 reagents (attuned_diamond + kodoku) on Cataclysm Ignis/Harbinger/Maledictus/Ancient Remnant + ISS Dead King; T4 reagents (attuned_diamond at higher count) on Cataclysm Ender Guardian, vanilla Warden, Ender Dragon.
+
+**Coverage tally**: 67 → ~88 entities now covered. This concludes the Phase 6F mob-drop expansion. Structure loot audit (separate question) verified existing coverage was already extensive — no new files shipped on that side beyond the FA GLM allowlist update.
 
 ---
 
 ## 2026-04-27 — Phase 6F-2/3 modded mob coverage expansion + Alex's Mobs full pass
 
-50 new entity-loot modifiers across 5 new KubeJS files. Pre-existing coverage was 17 entities; new total is ~67. Internal boss-kill counter at `gates/milestone_detection.js` already auto-grants AStages tiers — these new drops are synergy/balance, not progression tokens.
+50 new entity-loot modifiers across 5 new KubeJS files in `kubejs/server_scripts/loot/`. Pre-existing coverage was 17 entities; new total is ~67 entities with explicit LootJS rules. Internal boss-kill counter at `gates/milestone_detection.js` already auto-grants AStages tiers — these new drops are synergy/balance, not progression tokens (token concept rejected as design conflict; we already track kills internally).
 
-- **`alexsmobs_drops.js`** (21 modifiers) — full Alex's Mobs pass:
-  - **Mimicream nerf**: stripped from `alexsmobs:mimicube` natural drops, re-injected at **1%** (vanilla rate was ~50% via `count{min:-1,max:1}` math). Mimicream enables item duplication; the vanilla rate broke economy at any tier.
-  - T4 mobs (void_worm, mimicube, enderiophage, laviathan): legendary/epic ink + ender/fire runes + matching upgrade orbs at low chance
-  - T3 nether/underground (bone_serpent, straddler, soul_vulture, crimson_mosquito, warped_mosco, murmur, hammerhead_shark, frostmoth, cosmaw): rare/uncommon ink + element-themed runes
-  - T2 dangerous overworld (crocodile, komodo_dragon, anaconda, caiman, snow_leopard, dropbear, leafcutter_ant_queen, cachalot_whale): common/uncommon ink + minor rune drops at low chance
-  - T1 passive entities untouched — vanilla drops fine
+- **`alexsmobs_drops.js`** (21 modifiers) — full pass on Alex's Mobs:
+  - **Mimicream nerf**: stripped from `alexsmobs:mimicube` natural drops, re-injected at **1%** (vanilla rate was ~50% via `count{min:-1,max:1}` math). Mimicream enables item duplication; vanilla rate broke economy at any tier.
+  - **T4 mobs** (void_worm, mimicube, enderiophage, laviathan): legendary/epic ink + ender/fire runes + matching upgrade orbs at low chance
+  - **T3 nether/underground** (bone_serpent, straddler, soul_vulture, crimson_mosquito, warped_mosco, murmur, hammerhead_shark, frostmoth, cosmaw): rare/uncommon ink + element-themed runes
+  - **T2 dangerous overworld** (crocodile, komodo_dragon, anaconda, caiman, snow_leopard, dropbear, leafcutter_ant_queen, cachalot_whale): common/uncommon ink + minor rune drops at low chance
+  - **T1 passive entities** (birds, raccoons, frogs, etc.) untouched — vanilla drops fine
 
-- **`twilight_boss_drops.js`** (6 modifiers) — TF T2 progression bosses (naga, lich, hydra, ur_ghast, minoshroom, knight_phantom) with magic synergy on top of canonical TF drops. Element-themed: Lich → magic (gold_spell_book 15%), Hydra → fire_upgrade_orb, Ur-Ghast → diamond_spell_book 15%.
+- **`twilight_boss_drops.js`** (6 modifiers) — TF T2 progression bosses (naga, lich, hydra, ur_ghast, minoshroom, knight_phantom) get magic synergy on top of canonical TF drops. Element-themed: Lich → magic (gold_spell_book 15%), Hydra → fire_upgrade_orb, Ur-Ghast → diamond_spell_book 15% + fire/cooldown runes.
 
-- **`cataclysm_boss_drops.js`** (8 modifiers) — netherite_monstrosity, ignis, the_harbinger, ender_guardian (T4), maledictus, ancient_remnant, the_leviathan, coralssus. Ender Guardian gets netherite_spell_book at 10%.
+- **`cataclysm_boss_drops.js`** (8 modifiers) — netherite_monstrosity, ignis, the_harbinger, ender_guardian (T4), maledictus, ancient_remnant, the_leviathan, coralssus. Ignis/Ender Guardian get small-chance T3+ spell book drops (diamond_spell_book 15% / netherite_spell_book 10% respectively).
 
-- **`blue_skies_drops.js`** (4 modifiers) — summoner, alchemist, starlit_crusher, arachnarch with element-themed magic synergy. Summoner drops Ars source_gem stacks; Alchemist drops elixir potions; Starlit Crusher drops lightning_upgrade_orb at 15%.
+- **`blue_skies_drops.js`** (4 modifiers) — summoner, alchemist, starlit_crusher, arachnarch. Summoner (magic theme) drops gold_spell_book 15% + Ars source_gem; Alchemist drops elixir potions; Starlit_Crusher drops lightning_upgrade_orb 15%.
 
-- **`dimensional_boss_drops.js`** (11 modifiers) — Aether mini-bosses (slider, sun_spirit), Deep Aether eots_controller (T4 sky-end), vanilla Warden (T4), Undergarden (forgotten_guardian, forgotten, rotbeast), Mutant Monsters (zombie, skeleton, creeper, enderman). Synergy crossovers tier-appropriate for each.
+- **`dimensional_boss_drops.js`** (11 modifiers) — Aether (slider, sun_spirit), Deep Aether (eots_controller — T4 sky-end), vanilla Warden (T4 sculk), Undergarden (forgotten_guardian, forgotten, rotbeast), Mutant Monsters (zombie/skeleton/creeper/enderman). Synergy crossovers tier-appropriate for each.
 
-**Boss-kill tracking confirmation**: `gates/milestone_detection.js` reads/writes `icraft_t{2,3,4}_boss_kills` persistentData counters on each death event of a tracked boss. Hits the threshold → AStages tier_X granted automatically. No physical progression-token items needed.
+**Boss-kill tracking confirmation**: `gates/milestone_detection.js:122-147` reads/writes `icraft_t{2,3,4}_boss_kills` persistentData on each death event of a tracked boss. Hits the threshold → AStages tier_X granted. No physical progression-token items needed; the concept was rejected as design conflict with this internal flow.
 
-Mage power curve remains uncapped — the new high-tier ink/rune/orb drops feed mage stat stacking deliberately.
+Mage power curve remains uncapped per `feedback_mage_power_curve.md` — the new high-tier ink/rune/orb drops feed mage stat stacking deliberately.
 
 ---
 
@@ -45,22 +51,24 @@ Mage power curve remains uncapped — the new high-tier ink/rune/orb drops feed 
 
 Same dev day, continued from earlier sessions below.
 
-- **Modular Spells Phase 6C** — 32 JSONs under `data/tetra/` give the modular books actual workbench functionality. Slot model: 4 majors per book, no `core` slot — items are tier-locked at registration. Lining model uses Tetra-canonical `displayType: improvement` schematics: covers each have a main-install schematic + a separate lining-install schematic that routes by item-list to one of three improvement keys (`fabric`/`fibre`/`skin`) with thematic stat bonuses (mana_regen / cast_time_reduction / max_mana). Replacements wire vanilla ISS/Ars books → modular variants on first inventory tick.
+- **Modular Spells Phase 6C (`9b8526ae`)** — 32 JSONs under `data/tetra/` give the modular books actual workbench functionality. Slot model: 4 majors (`{front_cover, back_cover, spine, pages}` for ISS; `{front_cover, back_cover, spine, dye}` for Ars), no `core` slot — items are tier-locked at registration. Lining model uses Tetra-canonical `displayType: improvement` schematics: covers each have a main-install schematic (1 mat) + a separate lining-install schematic (1 mat) that routes by item-list to one of three improvement keys (`fabric`/`fibre`/`skin`) with thematic stat bonuses. Replacements wire vanilla ISS/Ars books → modular variants on first inventory tick.
 
-- **6B hotfix** — Server start crashed on `ResourceLocationException: Non [a-z0-9/._-] character in path of location: tetra:repair/iridescent_modular_spells:iss_book`. Tetra's `SchematicRegistry.registerSchematic` builds `new ResourceLocation("tetra", "repair/" + identifier)`, so the identifier becomes part of the RL *path* — `:` is illegal there. Renamed `TETRA_IDENTIFIER` to underscore-only (`iridescent_iss_book`, `iridescent_ars_book`).
+- **6B hotfix (`7083c3a2`)** — Server start crashed on `ResourceLocationException: Non [a-z0-9/._-] character in path of location: tetra:repair/iridescent_modular_spells:iss_book`. Tetra's `SchematicRegistry.registerSchematic` builds `new ResourceLocation("tetra", "repair/" + identifier)`, so the identifier becomes part of the RL *path* — `:` is illegal there. Renamed `TETRA_IDENTIFIER` from `iridescent_modular_spells:iss_book` → `iridescent_iss_book` (and same shape for Ars). Underscore-only, RL-path-legal. Lesson: **Tetra item identifiers must be `[a-z0-9/._-]` only** — saved as forbidden-character note.
 
-- **Phase 6F-1** — Roster expansion + intrinsic buffs + ISS boss-drop wiring:
-  - **7 new modular ISS book variants**: dragonskin, druidic, blaze, evoker, necronomicon, villager, rotten. Each tier-locked, registered with appropriate max-spell-slots + rarity, models pointing at ISS textures, replacement files for vanilla→modular auto-conversion. Total roster: 12 ISS + 3 Ars = 15 modular variants.
-  - **Per-book `BookKind` intrinsic stat overlay**. ModularSpellBookItem refactored to take a `BookKind` enum constructor param. `getAttributeModifiers(SlotContext, UUID, ItemStack)` chains three layers: super (ISS vanilla intrinsics), `BookKind.intrinsicModifiers` (Phase 6F overlay, e.g. dragonskin: +25% Ender + +50 max_mana on top of ISS vanilla +10%), `getAttributeModifiersCached` (Tetra slot/lining attrs). Mage power curve is **uncapped by design** — mages weak early, highest peaks at T3-T4.
-  - **ISS boss-drop wiring** — KubeJS `iss_boss_drops.js` + `iss_boss_first_kill.js`:
-    - **First-kill guarantees** (per-player, persistentData-tracked): dead_king → necronomicon (T4), archevoker → evoker_spell_book (T3), fire_boss → blaze_spell_book (T3), aether:valkyrie_queen → magehunter (T3).
-    - **Sustained drops**: dead_king → blood_staff 50%, citadel_keeper → keeper_flamberge 40%, ISS cryomancer → ice_staff 15% + ice_rune 25%, ISS pyromancer → pyromancer armor pieces ~10% each + fire_rune 20%, aether:cockatrice → lightning_rod 25%, twilight:snow_queen → ice_staff 50%, twilight:alpha_yeti → ice_staff 25%, aether:valkyrie_queen → magehunter 30%, vanilla phantom (thunderstorm only) → lightning_rod 5%.
+- **Phase 6F-1 (`a07429f8`)** — Roster expansion + intrinsic buffs + ISS boss-drop wiring. Three deliverables:
+  - **7 new modular ISS book variants**: `dragonskin`, `druidic`, `blaze`, `evoker`, `necronomicon`, `villager`, `rotten`. Each tier-locked, registered with appropriate max-spell-slots, models pointing at ISS textures, replacement files for vanilla→modular auto-conversion. Total roster now 12 ISS + 3 Ars = 15 modular variants.
+  - **Per-book `BookKind` intrinsic stat overlay**. Refactored `ModularSpellBookItem` to take a `BookKind` enum constructor param. The class's `getAttributeModifiers(SlotContext, UUID, ItemStack)` now chains three layers — super (ISS vanilla intrinsics, preserved), `BookKind.intrinsicModifiers` (Phase 6F overlay), `getAttributeModifiersCached` (Tetra slot/lining attrs from Phase 6C). All three stack additively. Per-(kind, attribute) stable UUIDs prevent re-equip duplicate stacking. Buff numbers: tier-baseline mana floor (+25 T2 / +50 T3 / +100 T4), themed schools at +20-30% (e.g. dragonskin = +25% Ender on top of vanilla +10% = +35% baseline before slot/lining). Mage power curve is **uncapped by design** — mages weak early, highest peaks late (memory: `feedback_mage_power_curve.md`).
+  - **ISS boss-drop hooks** — `kubejs/server_scripts/loot/iss_boss_drops.js` (8 entity loot modifiers via LootJS) + `iss_boss_first_kill.js` (per-player guaranteed first-kill drops via `EntityEvents.death` + `persistentData.icraft_first_kill_<bossname>`).
+    - **First-kill guarantees**: `dead_king` → necronomicon (T4), `archevoker` → evoker_spell_book (T3), `fire_boss` → blaze_spell_book (T3), `valkyrie_queen` → magehunter (T3).
+    - **Sustained drops**: `dead_king` → blood_staff 50%, `citadel_keeper` → keeper_flamberge 40%, `cryomancer` mob → ice_staff 15% + ice_rune 25%, `pyromancer` mob → pyromancer armor pieces ~10% each + fire_rune 20%, `aether:cockatrice` → lightning_rod 25%, `twilight:snow_queen` → ice_staff 50%, `twilight:alpha_yeti` → ice_staff 25%, `aether:valkyrie_queen` → magehunter 30%, vanilla `phantom` (during thunderstorm only) → lightning_rod 5%.
 
   Tetra replacement files mean random vanilla ISS book drops auto-convert on inventory tick — no need to rewrite every loot table.
 
-- **Phase 6F-2 + 6F-3 deferred** — held-item-buff KubeJS hook for vanilla ISS staves + magehunter pillager strip; armor/curio/rune/upgrade-orb gates + held-item buff coverage for those item categories.
+- **Phase 6F-2 + 6F-3 deferred to follow-up sessions**: held-item-buff KubeJS hook for vanilla ISS staves + magehunter pillager strip; armor/curio/rune/upgrade-orb gates + held-item buff coverage for those item categories.
 
-- **Phase 7 design captured** — 6 elemental subclasses (Pyromancer/Cryomancer/Necromancer/Priest/Druid/Stormcaller), each +50% to one school, -10% melee malus (vs Archmage's -25%), no starter armor, add-alongside not replace. Implementation deferred.
+- **Phase 7 design captured** (`wiki/design/iridescent-modular-spells-tetra-migration.md`) — 6 elemental subclasses (Pyromancer/Cryomancer/Necromancer/Priest/Druid/Stormcaller), each +50% to one school, -10% melee malus (vs Archmage's -25%), no starter armor, add-alongside not replace. Implementation deferred.
+
+- **Tetra forbidden-character lesson** captured in the lessons-learned postmortem log (private) — `SchematicRegistry.registerSchematic` constructs a ResourceLocation path from the identifier, so identifiers must obey `[a-z0-9/._-]` (no `:`).
 
 ---
 
@@ -68,8 +76,8 @@ Same dev day, continued from earlier sessions below.
 
 Continuation of the same dev day, after the main session below.
 
-- **Modular Spells Phase 6A+6B** — Foundational rework toward native Tetra workbench integration. Phase 6A enables Tetra (6.12.0) + tetra-mutil (6.3.0) as compileOnly deps, declares Tetra as mandatory in mods.toml. Phase 6B adds `IModularItem` skeleton on `ModularSpellBookItem` (5 ISS metal variants, slot keys `iss_book/{core,front_cover,back_cover,spine,pages}`) and `ModularArsSpellBookItem` (3 Ars tier variants, slot keys `ars_book/{front_cover,back_cover,dye,spine}`). All 12 abstract methods implemented with sensible defaults; `getRequiredModules` empty so books still work without Tetra modules. AttributeApplier remains authoritative for stat bonuses through Phase 6C — Phase 6D will run the imodspells_slots → Tetra Modules NBT migration and retire AttributeApplier + AnvilModuleInstaller. Mod version bump 0.1.0 → 0.2.0.
-- **Mutant Monsters block-break suppression** — KubeJS server script `mutant_monsters_no_griefing.js`: 18-line `BlockEvents.broken` handler that cancels any block-break by an entity in the `mutantmonsters:` namespace. Mutant zombie's pillar-up and mutant creeper's charged explosion both call `Level.destroyBlock()` directly which bypasses the `mobGriefing=false` default we shipped earlier today. Mob damage is preserved; only terrain mutation is suppressed.
+- **Modular Spells Phase 6A+6B (ec4cff4a)** — Foundational rework toward native Tetra workbench integration. Phase 6A enables Tetra (6.12.0) + tetra-mutil (6.3.0) as compileOnly deps, declares Tetra as mandatory in mods.toml. Phase 6B adds `IModularItem` skeleton on `ModularSpellBookItem` (5 ISS metal variants, slot keys `iss_book/{core,front_cover,back_cover,spine,pages}`) and `ModularArsSpellBookItem` (3 Ars tier variants, slot keys `ars_book/{front_cover,back_cover,dye,spine}`). All 12 abstract methods implemented with sensible defaults; `getRequiredModules` empty so books still work without Tetra modules. AttributeApplier remains authoritative for stat bonuses through Phase 6C — Phase 6D will run the imodspells_slots → Tetra Modules NBT migration and retire AttributeApplier + AnvilModuleInstaller. Mod version bump 0.1.0 → 0.2.0. Reason: tester confirmed (this session) that full Tetra integration mirroring TSB on CurseForge was always the design intent, but TSB is All Rights Reserved so we mirror its API-driven structure (slot model, ISS/Ars stat keys) and write our own code/data. Migration design doc at `wiki/design/iridescent-modular-spells-tetra-migration.md`.
+- **Mutant Monsters block-break suppression** — `kubejs/server_scripts/mutant_monsters_no_griefing.js`: 18-line `BlockEvents.broken` handler that cancels any block-break by an entity in the `mutantmonsters:` namespace. Mutant zombie's pillar-up and mutant creeper's charged explosion both call `Level.destroyBlock()` directly which bypasses the `mobGriefing=false` default we shipped earlier today. Mob damage is preserved; only terrain mutation is suppressed.
 
 ---
 
@@ -139,7 +147,7 @@ EnemyExpansion uses `Entity.setDeltaMovement(Vec3)` DIRECTLY in its mob procedur
 ### Misc fixes
 
 - **`/icraft despawn <radius>` command (cb8d89a4, 45112263, fbcd15e2, dce72e5d)** — Op-only KubeJS command for clearing nearby hostiles. Triple-fallback hostile detection (instanceof `Monster.class` + MobCategory `equals(MONSTER)` + name string compare) since Rhino enum identity is unreliable across JavaClass wrapper round-trips. Skips bosses (`#forge:bosses`), tamed entities (`OwnableEntity`), and players. `entity.discard()` not kill — clean reset, drops not preserved.
-- **Empty customName fix (1a8a1f0f)** — `fix_empty_display_name.js` clears empty Component names at spawn so death messages show entity type name instead of `<player> was shot by ` (literal blank). `diag_empty_display_name.js` continues logging which mod is producing them (Townstead-flavored pigs caught at 45,64,-62 in tester logs).
+- **Empty customName fix (1a8a1f0f)** — `fix_empty_display_name.js` clears empty Component names at spawn so death messages show entity type name instead of `silvieserene was shot by ` (literal blank). `diag_empty_display_name.js` continues logging which mod is producing them (Townstead-flavored pigs caught at 45,64,-62 in tester logs).
 - **Vec3 field NPE hotfix (6c27d44d)** — `diag_player_velocity.js` Phase 1 used Vec3 field access (`d.y`) which Rhino's FieldAndMethods.getDefaultValue NPEs on inside Field.get(null) when coercing to primitive. Bridge-level NPE bypassed JS try/catch, crashed the player tick, Neruina kicked tester. Fixed by switching to method form `d.y()` (record-style accessor in 1.20.1).
 - **Rhino scoping memory** (`feedback_rhino_scoping.md`) — Two traps documented: function declarations inside try blocks aren't reliably hoisted (use `var X = function() {}`); Vec3 field access NPEs (use method form).
 - **Forge biome_modifier memory** (`feedback_forge_biome_modifier.md`) — `biomes` field is tag OR array-of-ids, never array containing tags; split into one file per tag.
@@ -152,7 +160,7 @@ Ran a full parity sweep of main, server_distribution, and distribution/client ac
 
 The one real issue: `server_distribution/global_packs/required_data/` held 9 orphan zips that main and client didn't have. 7 were byte-identical duplicates of files already loaded from `config/paxi/datapacks/` — Paxi had been loading each twice per server boot. 2 were pre-mod-migration ghosts (`iridescent_classes.zip`, `iridescent_races.zip`) registering `icraft:class` / `icraft:race` origin layers alongside the mod's authoritative `origins:class` / `origins:race`. The orphan race.json still referenced `origins-plus-plus:*` IDs despite the mod having reimplemented those four races under `icraft:*`. Same class of issue as the `icraft_biomes.zip` orphan that caused the April FeatureSorter biome-cycle crash; caught here before it manifested.
 
-All 9 deleted. Also swept three dead `iridescent_classes.jar` allowlist entries from `.minecraft/.gitignore` (the jar never existed; also a migration remnant). Verified `iridescentserver.sh`, `sync_from_repo.*`, `phase0_sync.ps1`, and `server_install.*` have no logic to restore the deleted files — permanent.
+All 9 deleted. Also swept three dead `iridescent_classes.jar` allowlist entries from `.minecraft/.gitignore` (the jar never existed; also a migration remnant). Commit `02564333`. Verified `iridescentserver.sh`, `sync_from_repo.*`, `phase0_sync.ps1`, and `server_install.*` have no logic to restore the deleted files — permanent.
 
 ---
 
@@ -171,6 +179,18 @@ Six improvements to make T1 magic genuinely accessible from the first day rather
 **Early Magic Codex tutorial**: added `datapack_sources/iridescent_codex/data/icraft/patchouli_books/iridescent_codex/en_us/entries/mods_t1/early_magic.json` (sortnum=2, right after botania). Covers: scrolls (loot + kit), copper spell books, novice_spell_book workbench recipe, Scribes Table glyph inscribing, form+effect rule, and Source vs Mana. Rebuilt iridescent_codex_data.jar and deployed to all 3 distros.
 
 **ars_nouveau:novice_spell_book** was checked against its own shipped recipe and confirmed craftable at T1: vanilla workbench, shapeless, `minecraft:book + iron_shovel + iron_pickaxe + iron_axe + iron_sword`. No KubeJS recipe override needed.
+
+---
+
+## 2026-04-23 — Custom cherry biomes finally spawn: orphan-datapack cleanup + namespace rename
+
+Two custom overworld biomes went live today: `iridescent_biomes:cherry_river_valley` and `iridescent_biomes:cherry_mountains`, registered via `iridescent-biomes-mod`'s TerraBlender region with explicit `Climate.ParameterPoint` values.
+
+The shipping state is: mod jar at `.minecraft/mods/iridescent_biomes-1.0.0.jar` (all three distros), biome JSONs inside the jar at `data/iridescent_biomes/worldgen/biome/`, biomes in `#minecraft:is_overworld` and `#minecraft:is_mountain`, features verbatim-vanilla-cherry_grove, TerraBlender region weight 8 at disjoint climate coords from vanilla cherry_grove so we don't compete for its spawn points.
+
+Background: the pack had been crashing at world load for ~20 iterations with `Feature order cycle found, involved sources: [minecraft:lush_caves, icraft:cherry_mountains, biomesoplenty:moor]`. The root cause was not any of the suspects chased during those iterations (feature ordering, tag membership, TerraBlender registration method, mod load order, Tectonic, LionfishAPI). It was a stale Paxi datapack at `config/paxi/datapacks/icraft_biomes.zip` that had been auto-loaded since before the Java mod existed and kept registering orphan biomes in a conflicting namespace. Once the Java mod either moved namespace or disabled itself, the datapack biomes remained — tagged `#is_overworld`, receiving injected features, but placed nowhere. Blueprint's FeatureSorter saw them and cycled. Commit `8c85d818` deleted the datapack + renamed the mod's own biomes to the matching `iridescent_biomes:` namespace. Full retro in the lessons-learned postmortem log (private).
+
+Player-facing: Nature's Compass can now locate both biomes. `cherry_river_valley` spawns in warm temperate humid near-inland rolling terrain. `cherry_mountains` spawns on cool modestly-humid inland mountain tops. Both use vanilla cherry_grove's features (flower_cherry, trees_cherry, cherry-themed step 9) so they'll look like cherry forests, just at different climate zones from vanilla cherry_grove.
 
 ---
 
@@ -204,9 +224,9 @@ Fresh tester log revealed three stacked issues:
 ### Next test
 
 - Tester needs to actually complete the Origins selection UI on login (Origin → Race → Class). `!origindump` will now return without throwing and show the actual compound.
-- If Origins compound is populated but kit still doesn't fire, the probe is still wrong — full postmortem in `wiki/dev/lessons-learned.md`.
+- If Origins compound is populated but kit still doesn't fire, the probe is still wrong — full postmortem in the lessons-learned postmortem log (private).
 
-Full postmortem at `wiki/dev/lessons-learned.md` (2026-04-21 top entry).
+Full postmortem at the lessons-learned postmortem log (private) (2026-04-21 top entry).
 
 ---
 
@@ -269,7 +289,7 @@ New shape:
 - `kubejs/server_scripts/origins/artificial_construct_progression.js` — construct hooks
 - `kubejs/server_scripts/skills/skill_effects.js` — class/race skill effects
 
-All 3 distros synced. Lessons-learned entry at `wiki/dev/lessons-learned.md` (2026-04-21 top entry) documents the jar-audit approach.
+All 3 distros synced. Lessons-learned entry at the lessons-learned postmortem log (private) (2026-04-21 top entry) documents the jar-audit approach.
 
 ### Starter kit impact
 
@@ -306,7 +326,7 @@ Mountains will still exist where ridges are high, but their heights are lower an
 Tester asked for cherry biomes and custom derivatives to appear more often. Adjusted the `bop_custom_region.json` TerraBlender region:
 - Added `minecraft:cherry_grove` (weight 12) — vanilla cherry biome wasn't in the region at all
 - Added `biomesoplenty:cherry_blossom_grove` (weight 20) — BoP's dedicated cherry biome
-- `icraft:cherry_river_meadow`: 20 → 35
+- `icraft:cherry_river_valley`: 20 → 35
 - `icraft:cherry_mountains`: 15 → 25
 - `biomesoplenty:orchard`: 8 → 15 (already cherry-adjacent)
 - `biomesoplenty:snowblossom_grove`: 4 → 8 (pink-flowered, thematically paired)
@@ -357,12 +377,12 @@ Swept both `datapack_sources/iridescent_codex/assets/` and `.../data/` for `$(/b
 
 3. **Non-curated artifact strip switched to predicate.** Per-item string `removeLoot` on village tables wasn't catching artifacts injected by the Section 1C type-level `addLootTypeModifier(LootType.CHEST).anyDimension('minecraft:overworld')` T1 broadcast. Switched to a predicate-based `removeLoot(function(stack) { ... })` that whitelists `villageArtifactPool` and strips anything else from `artifacts:` / `relics:` / `celestial_artifacts:` namespaces. Predicate runs at roll time, so it's robust to registration-order quirks between type-level and table-level modifiers.
 
-Rationale for (3) lives in `wiki/dev/lessons-learned.md` (2026-04-21 entry).
+Rationale for (3) lives in the lessons-learned postmortem log (private) (2026-04-21 entry).
 
 ### Files changed
 
 - `kubejs/server_scripts/loot/lootjs_overhaul.js` — dedupe + air slot + predicate strip
-- `wiki/dev/lessons-learned.md` — postmortem entry
+- the lessons-learned postmortem log (private) — postmortem entry
 - `wiki/known-issues/tracker.md` — entry moved to resolved
 
 ---
@@ -375,7 +395,7 @@ Tester feedback: rivers have never appeared on any tested world, even across mul
 
 1. **Tectonic knobs moved in the wrong direction.** Commit 3b14ec9d set `ridge_scale 0.12→0.08` and `erosion_scale 0.14→0.10` under the commit message "More water". In Tectonic, *lower* ridge_scale means less-prominent ridges, and *lower* erosion_scale means less-eroded terrain — both reduce the frequency and depth of river channels. The intent was right; the direction was inverted.
 
-2. **BoP Paxi datapack had no river biomes.** `config/paxi/datapacks/bop_biome_weights.zip` ships `data/custom/worldgen/region/bop_custom_region.json`, a `type: terra:overworld` TerraBlender region listing 20 landmass biomes (BoP biomes plus `icraft:cherry_river_meadow`, `icraft:cherry_mountains`). Neither `minecraft:river` nor `minecraft:frozen_river` were in the biome pool, so whenever TerraBlender selected this region for a river parameter point, it substituted a landmass biome. With a region weight sum of ~128 and no river entries, rivers lost most biome-selection contests.
+2. **BoP Paxi datapack had no river biomes.** `config/paxi/datapacks/bop_biome_weights.zip` ships `data/custom/worldgen/region/bop_custom_region.json`, a `type: terra:overworld` TerraBlender region listing 20 landmass biomes (BoP biomes plus `icraft:cherry_river_valley`, `icraft:cherry_mountains`). Neither `minecraft:river` nor `minecraft:frozen_river` were in the biome pool, so whenever TerraBlender selected this region for a river parameter point, it substituted a landmass biome. With a region weight sum of ~128 and no river entries, rivers lost most biome-selection contests.
 
 The zip was also a pre-built artifact with no `datapack_sources/` folder — it had been silently committed as-is without a source-tracked build, which is why the missing rivers were easy to miss during earlier loot/biome audits.
 
@@ -858,7 +878,7 @@ Vanilla enchanted book fix (2026-04-11 `.enchantWithLevels`) is still in place a
 - `install.ps1` updated to copy both sync_client files into the instance's `.minecraft` during initial install
 
 ### Two Sync Modes (Protocol 8)
-- **Mode A (dev):** `git -C "%INST_DIR%" pull --ff-only` as pre-launch — works because the developer's instance is a GitHub Desktop clone of the repo. Instant, git-native
+- **Mode A (dev):** `git -C "%INST_DIR%" pull --ff-only` as pre-launch — works because Silvaria's instance is a GitHub Desktop clone of the repo. Instant, git-native
 - **Mode B (testers):** `powershell -ExecutionPolicy Bypass -File "%INST_MC_DIR%\sync_client.ps1"` — SHA-check path for installed-not-cloned instances
 - New `wiki/protocols/8-client-sync.md` documents both modes, install location, failure behavior, and exclusion list
 

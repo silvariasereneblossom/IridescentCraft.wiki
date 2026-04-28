@@ -71,13 +71,13 @@ Custom HP multipliers applied via `mob_scaling_unified.js` based on mob category
 
 Three-stage world difficulty scaling tied to progression milestones. Replaces Champions as the primary mob challenge system.
 
-| Stage | Tier Range | Trigger | Damage Bonus | HP Bonus |
-|-------|-----------|---------|--------------|----------|
+| Stage | Tier Range | Trigger | `damage_bonus` | `health_bonus` |
+|-------|-----------|---------|----------------|----------------|
 | Normal | T1-T2 | Default | +1.5 flat | +50% |
 | Expert | T3 | Nether entry | +3.0 flat | +75% |
 | Master | T4 | Dragon kill | +5.0 flat | +155% |
 
-Flat damage bonus stacks on top of per-dimension damage multipliers. Damage values retuned 2026-04-17 to fix one-shot feedback on full-iron T1 players; HP values left at defaults (tester feedback 2026-04-18 confirmed incoming damage was the issue, not mob tankiness).
+Flat damage bonus from `mobs_spawn_stronger` stacks on top of the per-dimension damage multiplier in `mob_scaling_unified.js`. Damage values tuned 2026-04-17 after tester feedback on one-shot deaths. Health bonus left at defaults (tester feedback confirmed 2026-04-18 that tankiness wasn't the issue — incoming damage was).
 
 ### Treasure Bags
 Majrusz's Progressive Difficulty includes a treasure bag system. Bags have been rewritten for all 7 bosses/events with tier-appropriate loot. Bag contents scale with the current difficulty stage.
@@ -102,49 +102,58 @@ Majrusz's Progressive Difficulty includes a treasure bag system. Bags have been 
 
 Chest loot is fully controlled via a multi-layer approach in `lootjs_overhaul.js`:
 
-### Layer 1: GLM Whitelist
-`global_loot_modifiers.json` with `"replace": true` ensures only whitelisted GLM entries fire. All unlisted mod GLMs are inert. Whitelisted: `artifacts` (26 entries), `celestial_artifacts` (24), `relics` (1), `irons_spellbooks` (13), `alexsmobs` (4), `tetra` (1).
+### Layer 1: GLM Whitelist (global_loot_modifiers.json)
+`"replace": true` ensures only whitelisted GLM entries fire. All unlisted mod GLMs (including `rpgseteffects:loot_injection/*`) are inert. Whitelisted mods:
+- `artifacts:` — 18 chest injections + 5 archaeology + 2 entity drops + 1 utility (pickaxe heater smelting)
+- `celestial_artifacts:` — 8 chest injections + 11 entity drops + 5 fishing boxes
+- `relics:` — single `relic_loot` GLM
+- `irons_spellbooks:` — 5 entity drops + 8 chest loot modifiers
+- `alexsmobs:` — 4 entries (ancient_dart, banana_drop, blossom_drop, pigshoes)
+- `tetra:` — 1 entry (bartering_additions)
 
-**Note:** Global LootJS strip for `@artifacts`, `@celestial_artifacts`, `@relics` was removed due to the persistent filter issue -- `removeLoot(@namespace)` catches items re-added by earlier modifiers in the same pass, stripping tiered re-injections. These mods now rely on the GLM whitelist.
+**Note:** Global LootJS strip for `@artifacts`, `@celestial_artifacts`, `@relics` was **removed** due to the persistent filter issue -- `removeLoot(@namespace)` catches items re-added by earlier modifiers in the same LootJS evaluation pass, which was stripping the tiered re-injections immediately after adding them. These mods now rely on the GLM whitelist for controlled injection rates.
 
 ### Layer 2: Bytecode Patches
-- **Ars Nouveau** -- bytecode-patched to disable `dungeon_loot` GLM injection. Complementary `dungeon_loot.json` override with 0% chances via Paxi + KubeJS
-- **Patchouli** -- bytecode-patched for book rendering stability
+- **Ars Nouveau** — bytecode-patched to disable `dungeon_loot` GLM injection at the class level. Complementary `dungeon_loot.json` override with 0% chances deployed via Paxi + KubeJS as belt-and-suspenders
+- **Patchouli** — bytecode-patched (`athrow` -> `pop`) for book rendering stability
 
-### Layer 3: LootJS Strip
-Remaining mods stripped from ALL chest loot via LootJS: `@ars_nouveau`, `@irons_spellbooks`.
+### Layer 3: LootJS Strip (Section 1B)
+Remaining mods stripped from ALL chest loot via LootJS:
+- `@ars_nouveau` — Ars Nouveau spell books (after bytecode patch prevents GLM injection)
+- `@irons_spellbooks` — Iron's Spellbooks scrolls/books
 
-### Layer 4: Tiered Re-Injection
-Curated item pools re-injected at tier-appropriate rates per dimension:
+### Layer 4: Tiered Re-Injection (Section 1C+)
+After stripping, curated item pools are re-injected at tier-appropriate rates per dimension:
 
-| Tier | Dimensions | Combined Artifact Rate |
-|------|-----------|----------------------|
-| Village | Village chests | 8% |
-| T1 | Overworld | 10% (utility/movement) |
-| T2 | Twilight Forest, Aether, Blue Skies | 12% (combat/defensive) |
-| T3 | Nether, Undergarden | 14% (powerful offense) |
-| T4 | End, Deeper Darker, Abyss | 16% (endgame power) |
+| Tier | Dimensions | Combined Artifact Rate | Items |
+|------|-----------|----------------------|-------|
+| Village | Village chests | 8% | Curated village artifact pool |
+| T1 | Overworld | 10% | Utility/movement artifacts (snorkel, running shoes, etc.) |
+| T2 | Twilight Forest, Aether, Blue Skies | 12% | Combat/defensive artifacts (power glove, crystal heart, etc.) |
+| T3 | Nether, Undergarden | 14% | Powerful offense artifacts + celestial items |
+| T4 | End, Deeper Darker, Abyss | 16% | Endgame artifacts + relics items |
 
-### Ars Nouveau Glyph Pools (added 2026-04-17)
-Ars Nouveau spell books are blank caster tools — they require glyphs inscribed at a Scribes Table to do anything. Glyphs are now seeded into chests so the spell toolkit grows alongside progression. Forms (projectile/touch/self/aoe) front-loaded in T1–T2 so spellbooks function from the start.
+### Ars Nouveau Glyph Pools
+Ars Nouveau spell books are blank caster tools that require glyphs inscribed at a Scribes Table. Glyphs are seeded into chests per tier (Forms front-loaded in T1–T2):
 
-| Tier | Glyphs | Combined Rate |
-|------|--------|---------------|
-| T1 | 18 (Forms + basic effects/augments) | ~12% |
-| T2 | 25 (aoe/underfoot + mobility/utility) | ~14% |
-| T3 | 22 (linger + advanced effects) | ~15% |
-| T4 | 12 (summons, rune, wither, endgame augments) | ~18% |
+| Tier | Dimensions | Glyphs | Combined Rate |
+|------|-----------|--------|---------------|
+| T1 | Overworld | 18 (Forms: projectile/touch/self + basic effects/augments) | ~12% |
+| T2 | TF, Aether, Blue Skies | 25 (aoe/underfoot + mobility/utility effects) | ~14% |
+| T3 | Nether, Undergarden | 22 (linger + advanced effects: lightning, wall, fangs, blink, etc.) | ~15% |
+| T4 | End, Deeper Darker, Abyss | 12 (summons, rune, wither, dispel, randomize) | ~18% |
 
 ### Custom Patched JARs
-Patchouli and Ars Nouveau ship as custom bytecode-patched JARs (added to custom JAR allowlist).
+The following mods ship as custom bytecode-patched JARs (added to custom JAR allowlist in server scripts):
+- **Patchouli** — `athrow` -> `pop` crash fix
+- **Ars Nouveau** — dungeon_loot GLM injection disabled
 
 ### Other Loot Controls
-- Enchanted books: removed globally, re-added with tier-scaled enchant levels
+- Enchanted books: removed globally, re-added with `.enchantWithLevels()` at dimension-scaled rates
 - Diamond/netherite gear: stripped from T1/T2 chests
-- Village chests: curated artifact pool at 8% combined rate
-- Kitty Slippers: removed from all pools (conflicts with origin flight design)
-- Clutter items (horse armor, spider eyes, etc.): removed from structure chests
-- Food mod items: stripped from chest loot
+- Village chests: sanitized with curated 25-artifact pool at ~4% combined rate
+- Clutter items (horse armor, spider eyes, rotten flesh, etc.): removed from structure chests
+- Food mods: stripped from chest loot to prevent bypassing the food/hunger system
 
 ## Apotheosis Affixes
 
@@ -181,24 +190,26 @@ Categories: Generic Power, Weapon (Offensive/Utility), Armor (Defensive/Mobility
 | Item type | Source | Rate |
 |-----------|--------|------|
 | Fragment Core | Any hostile mob | 4% drop |
-| T1 Relics | Overworld / Twilight Forest chests | ~0.4% per chest |
-| T2 Relics | Blue Skies / Aether chests | ~0.6% per chest |
-| T3 Relics | Nether / Undergarden chests | ~0.8% per chest |
-| T4 Relics | End / Deeper Darker / Abyss chests | ~1.0% per chest |
-| Artifact Piece Pouch | T2+ boss kills | 1× from T2, 2× from T4 |
-| Normal artifacts | Pouch open | 14-way equal-weighted pool |
-| Awakening artifacts | T4 boss direct drops only | 0.7% per × 14 = ~9.3% per T4 boss |
+| T1 Relics (movement, utility) | Overworld / Twilight Forest chests | ~0.4% per chest |
+| T2 Relics (combat, immunity) | Blue Skies / Aether chests | ~0.6% per chest |
+| T3 Relics (fire, decay) | Nether / Undergarden chests | ~0.8% per chest |
+| T4 Relics (endgame passives) | End / Deeper Darker / Abyss chests | ~1.0% per chest |
+| Artifact Piece Pouch | T2+ boss kills | 1× from T2 bosses, 2× from T4 bosses |
+| Normal artifacts | Pouch open | 14-way weighted pool, one per pouch |
+| Awakening artifacts | T4 boss direct drops only | 0.7% per awakening × 14 = ~9.3% combined per T4 boss |
 
-**T2 bosses:** Naga, Lich, Hydra (Twilight Forest), Ignis (Cataclysm), Slider (Aether), Summoner (Blue Skies), Atlatitan (Alex's Caves).
+### T2 Boss Sources
+Naga, Lich, Hydra (Twilight Forest), Ignis (Cataclysm), Slider (Aether), Summoner (Blue Skies), Atlatitan (Alex's Caves).
 
-**T4 bosses:** Ender Dragon, Ender Guardian, Harbinger (Cataclysm), Shattered (Deeper Darker), Watcher (Alex's Caves).
+### T4 Boss Sources
+Ender Dragon, Ender Guardian, Harbinger (Cataclysm), Shattered (Deeper Darker), Watcher (Alex's Caves).
 
-### AStages Gating
-- Normal artifacts + pouch → T2 (held but not equippable until T2 unlock)
-- Awakening artifacts → T4 (held as trophies until T4 unlock)
+### AStages Tier Gating
+- Normal artifacts + artifact_piece_pouch → T2 (picked up but not equipped until T2 unlock)
+- Awakening artifacts → T4 (held as trophies until T4)
 
 ### Configuration
-Class Artifacts' native elite mob system (tier 1/2/3 Elite/Master/Legendary spawns) is **disabled** via `rpgseteffects-common.toml` — IridescentCraft uses Majrusz's Progressive Difficulty for elite enemies. Running both at once would create redundant skull-marked mobs with competing boss bars.
+Class Artifacts' native elite mob system (tier 1/2/3 Elite/Master/Legendary spawns) is **disabled** via `rpgseteffects-common.toml` — IridescentCraft uses Majrusz's Progressive Difficulty for elite enemies. Both systems at once would create redundant skull-marked mobs with competing boss bars.
 
 ## Food & Hunger
 
@@ -260,14 +271,19 @@ Dragon Exploration Gate: players must explore End islands and complete objective
 
 Rebalanced for fairer early game. 3 in-game day grace period before mobs gain equipment/abilities. Equipment and damage caps halved from defaults. Mob breaking tools downgraded from diamond to iron tier.
 
-Scaling factors (2026-04-17): `Equipment Addition` 0.05 (was 0.15), `Damage Increase Multiplier` 0.2 (was 0.4). Damage cap still 1.5x at max difficulty.
+Damage/equipment scaling factors (2026-04-17):
+- `Equipment Addition` = 0.05 (was 0.15) — slower difficulty-scaled equipment chance
+- `Damage Increase Multiplier` = 0.2 (was 0.4) — slower difficulty-scaled damage ramp (cap still 1.5x at max difficulty)
 
-## ScalingMobs (Time-Based Scaling)
+## ScalingMobs (time-based scaling)
 
-Daily stat scaling for hostile mobs, layered on top of dimension multipliers.
+Daily stat scaling for hostile mobs, layered on top of `mob_scaling_unified.js` per-dimension multipliers.
 
-- Damage Scale Rate: +1.5%/day, capped at +20% total (was uncapped, retuned 2026-04-17)
-- Health Scale Rate: +3%/day, uncapped
+- `Damage Scale Rate` = 0.015 per MC day (+1.5%/day)
+- `Max Scaled Damage` = 0.20 cap (never exceeds +20% from time scaling)
+- `Health Scale Rate` = 0.03 per MC day (uncapped)
+
+Cap introduced 2026-04-17 — previously uncapped, runaway by day 20.
 
 ## Tectonic Terrain
 

@@ -9,34 +9,39 @@ Living documentation for IridescentCraft, a progression-focused expert-lite Mine
 ### Design
 The canonical design reference for all modpack systems.
 
-- [[Master Design Document]] — Design intent across 16 systems (philosophy, tier model, magic, tech, equipment, endgame loops)
-- [[Master Design Appendix]] — Numerical reference: tier tables, recipe state, boss → loot mapping, mod roster, custom items registry
-- [[Design Changelog]] — Tracked changes to design across sessions
+- [Master Design Document](design/master.md) — Complete system specifications (Parts I-XXIX)
+- [Design Changelog](design/changelog.md) — Tracked changes to design across sessions
 
 ### Progression
-- [[Progression Overview]] — Tier system, dimension gates, unlock paths
+- [Progression Overview](progression/overview.md) — Tier system, dimension gates, unlock paths
 
 ### Classes & Races
-- [[Classes and Races]] — 10 classes, 11 races, 13 origins, glass cannon mechanics
+- [Classes & Races Overview](classes/overview.md) — 10 classes, 11 races, 13 origins, glass cannon mechanics
 
 ### Systems
-- [[Systems Overview]] — Death penalty, scaling, enchantments, affixes, skills, loot, food
+- [Systems Overview](systems/overview.md) — Death penalty, scaling, enchantments, affixes, skills, loot, food
 
 ### KubeJS & Technical
-- [[KubeJS Overview]] — Script reference, event compatibility, datapack loading
+- [KubeJS Overview](kubejs/overview.md) — Script reference, event compatibility, datapack loading
 
 ### Mods
-- [[Mod Overview]] — Key mods by tier, config changes
+- [Mod Overview](mods/overview.md) — Key mods by tier, config changes
 
 ### Known Issues
-- [[Known Issues]] — Active bugs, testing needed, resolved
+- [Issue Tracker](known-issues/tracker.md) — Active bugs, testing needed, resolved
 
-### Tetra
-- [[Tetra Materials]] — 27 modded metal materials, T1-T4
+### Dev (internal-only)
+- [Lessons Learned](dev/lessons-learned.md) — Postmortems for stalled/failed implementations. **Not mirrored to public wiki.**
+- [Deployment and Utility Guide](dev/deployment-and-utility-guide.md) — How code reaches client/server, phase0_sync flow, custom-jar allowlist, utility scripts. **Not mirrored to public wiki.**
+- [Code Review 2026-04-23](dev/code-review-2026-04-23.md) — Full-codebase audit findings + 11 remaining followups. **Not mirrored to public wiki.**
+- [Game Mechanics](mechanics/game-mechanics.md) — Implementation deep-dive: which scripts fire, in what order, with what math. Companion to the design doc (intent vs reality). **Not mirrored to public wiki.**
+
+### Roadmap
+- [Planned Changes](roadmap/planned.md) — Future features, improvements, and technical debt
 
 ### Meta
-- [[Style Guide]] — Writing conventions for wiki pages
-- [[License]] — Standard's Petty Software License v2.0
+- [Style Guide](meta/style-guide.md) — Writing conventions for wiki pages
+- [License](LICENSE.md) — Standard's Petty Software License v2.0
 
 ---
 
@@ -94,8 +99,8 @@ The canonical design reference for all modpack systems.
 | LootJS clutter/food tuning | Implemented | Horse armor/spider eyes removed, food reduction 70%→90% |
 | Apotheosis affix tuning | Implemented | Dimension key prefixes fixed, Overworld generation 50%→25% |
 | Rechiseled removed | Implemented | SuperMartijn642 Core Lib load order incompatibility |
-| Connected Glass re-added | Implemented | SuperMartijn642 dependency resolved |
-| Trash Cans re-added | Implemented | SuperMartijn642 dependency resolved |
+| Connected Glass removed | Implemented | Depends on SuperMartijn642 libs |
+| Trash Cans removed | Implemented | Depends on SuperMartijn642 libs |
 | Pretty Rain removed | Implemented | Cloth Config incompatibility |
 | Duplicate origin definitions fixed | Implemented | KubeJS/data had duplicate origin JSONs causing malformed class prompt on server |
 | Codex book suppression fix | Implemented | botania:lexicon misclassified as Patchouli book, caused login timeout on server |
@@ -107,6 +112,17 @@ The canonical design reference for all modpack systems.
 | Client installer rework | Implemented | Switched to repo zip download for reliable binary handling |
 | Resource pack distribution | Implemented | Resource packs now distributed via Paxi |
 | Datapack source reorganization | Implemented | `global_packs/required_data` moved to `datapack_sources` to prevent double-loading |
-| Per-mod balance audit | In progress | Fine-toothed-comb review of every modded item (30,173 items, 168 mods). Internal verdicts tracked by mod. Tester reports on EPIC items welcomed. |
+| Epic RPG Class Artifacts integration | Implemented | 14 class-themed artifacts + awakening variants + 25 relics. Drops-only (no crafting). T2/T4 AStages gating. Mod's elite system disabled in favor of Progressive Difficulty |
 
 ---
+
+## Quick Reference
+
+| Resource | Location |
+|----------|----------|
+| Game Instance | `C:\Users\Silvaria Zemaitis\AppData\Roaming\PrismLauncher\instances\IridescentCraft\minecraft\` |
+| Linux Dev | `/root/IridescentCraft/minecraft/` |
+| GitHub Repo | synced via GitHub Desktop |
+| Design Docs (original) | `designdocs/master_design_document IridescentCraft.docx` |
+| KubeJS Logs | `logs/kubejs/server.log` |
+| Game Logs | `logs/latest.log` |

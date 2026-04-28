@@ -14,27 +14,6 @@ Forge requires network channel lists to match between client and server. Mods th
 
 ## Active Issues
 
-### EnemyExpansion direct-velocity bypass (2026-04-26)
-- **Status:** Mitigated — three-layer defense; no further crashes reported
-- **Description:** EnemyExpansion mob procedures (DireLeapProcedure, VampireAttackProcedure, ExplosiveLaunchHappensProcedure) call `Entity.setDeltaMovement(Vec3)` DIRECTLY, bypassing Forge's `LivingKnockBackEvent`. The vampflyer's per-tick `enemyexpansion:explosive_launch` mob effect could accumulate skyward velocity on the player.
-- **Mitigation:** (a) `cap_player_knockback.js` clamps strength + ratio in `LivingKnockBackEvent` (covers vanilla Punch); (b) `diag_player_velocity.js` compares pre/post Y-velocity at `LivingHurtEvent` HIGHEST/LOWEST and resets if delta > 0.8 (catches Vampire procedure direct-set); (c) `enemyexpansion_explosive_launch_blocker.js` 4Hz tick-scans players for the explosive_launch effect and removes it (kills the per-tick procedure source). Also: `enemyexpansion:vampflyer/vampbiter/vampire` added to `#minecraft:undead` tag so the 100-dmg sunlight purge clears them at dawn.
-
-### Spider drop mystery (diamond + ender_eye + iron_pick) (2026-04-26)
-- **Status:** Symptom resolved, root cause not positively identified
-- **Description:** Tester reported vanilla spiders dropping diamond + ender_eye + iron_pick. Static analysis exhausted: Apotheosis (3 priority bands), Multiplayerbosses, Mahoutsukai, ConfigurableExtraMobDrops, ImprovedMobs, Sophisticated Backpacks all ruled out. No mod overrides `data/minecraft/loot_tables/entities/spider.json` and our GLM allowlist uses `"replace": true`.
-- **Mitigation:** `loot_overhaul.js` LootJS strips `minecraft:diamond` + `minecraft:ender_eye` from any ENTITY loot type. Empirically resolves the symptom; tester confirms recent spider kills clean. `dropdiag` would catch the actual injector if it fires again — leave armed for forensics.
-
-### Blank entity death messages (2026-04-26)
-- **Status:** Resolved
-- **Description:** Tester died with death message `<player> was shot by ` (literal blank trailing slot). For this to happen, the killer's `getDisplayName()` must return an empty Component — something deliberately set `customName = Component.empty()` on the mob. Likely a Townstead farmer-mob or similar mob-naming mod.
-- **Fix:** `fix_empty_display_name.js` clears empty customName at spawn time so the entity falls back to its type translation. `diag_empty_display_name.js` continues logging which mob types are producing the empties — diagnostic still armed for upstream identification.
-
-### TATOS overworld spawns + legacy lang format (2026-04-26)
-- **Status:** Resolved
-- **Description:** TATOS abyss skeletons spawning in overworld (one rode a spider and broke a player's door). Plus 20 TATOS entities ship `entity.<id>.name` legacy MCreator-generated translation keys that 1.20.1 doesn't resolve, rendering as blank names.
-- **Fix:** `tatos_dimension_lock.js` confines `theabyss:*` (and `abyss:*`) mobs to the 4 TATOS dims (`the_abyss`, `spectral_world`, `frost_world`, `pocket_dimension`) via `EntityEvents.spawned` discard. Catches Java-code spawns, structure spawners, command spawns, mod cross-injection. 20-entry lang fix in `kubejs/assets/icraft/lang/en_us.json`.
-
-
 ### Apotheosis Tower Loot
 - **Status:** Active
 - **Description:** Some Apotheosis tower chests show gold only. Paxi override may have load order issue causing incomplete loot table replacement.
@@ -76,6 +55,50 @@ Forge requires network channel lists to match between client and server. Mods th
 ### Planetary Loot withNBT Error
 - **Status:** Known, low priority (pre-existing)
 - **Description:** `planetary_loot` script has a `withNBT` call that silently fails on certain item types. Ad Astra integration is still in-progress so this is deferred until the planetary loot system is fully implemented.
+
+### EnemyExpansion direct-velocity bypass (2026-04-26)
+- **Status:** Mitigated — three-layer defense; no further crashes reported
+- **Description:** EnemyExpansion mob procedures (DireLeapProcedure, VampireAttackProcedure, ExplosiveLaunchHappensProcedure) call `Entity.setDeltaMovement(Vec3)` DIRECTLY, bypassing Forge's `LivingKnockBackEvent`. The vampflyer's per-tick `enemyexpansion:explosive_launch` mob effect could accumulate skyward velocity on the player.
+- **Mitigation:** (a) `cap_player_knockback.js` clamps strength + ratio in `LivingKnockBackEvent` (covers vanilla Punch); (b) `diag_player_velocity.js` compares pre/post Y-velocity at `LivingHurtEvent` HIGHEST/LOWEST and resets if delta > 0.8 (catches Vampire procedure direct-set); (c) `enemyexpansion_explosive_launch_blocker.js` 4Hz tick-scans players for the explosive_launch effect and removes it (kills the per-tick procedure source). Also: `enemyexpansion:vampflyer/vampbiter/vampire` added to `#minecraft:undead` tag so the 100-dmg sunlight purge clears them at dawn.
+
+### Spider drop mystery (diamond + ender_eye + iron_pick) (2026-04-26)
+- **Status:** Symptom resolved, root cause not positively identified
+- **Description:** Tester reported vanilla spiders dropping diamond + ender_eye + iron_pick. Static analysis exhausted: Apotheosis (3 priority bands), Multiplayerbosses, Mahoutsukai, ConfigurableExtraMobDrops, ImprovedMobs, Sophisticated Backpacks all ruled out. No mod overrides `data/minecraft/loot_tables/entities/spider.json` and our GLM allowlist uses `"replace": true`.
+- **Mitigation:** `loot_overhaul.js` LootJS strips `minecraft:diamond` + `minecraft:ender_eye` from any ENTITY loot type. Empirically resolves the symptom; tester confirms recent spider kills clean. `dropdiag` would catch the actual injector if it fires again — leave armed for forensics.
+
+### Blank entity death messages (2026-04-26)
+- **Status:** Resolved
+- **Description:** Tester died with death message `silvieserene was shot by ` (literal blank trailing slot). For this to happen, the killer's `getDisplayName()` must return an empty Component — something deliberately set `customName = Component.empty()` on the mob. Likely a Townstead farmer-mob or similar mob-naming mod.
+- **Fix:** `fix_empty_display_name.js` clears empty customName at spawn time so the entity falls back to its type translation. `diag_empty_display_name.js` continues logging which mob types are producing the empties — diagnostic still armed for upstream identification.
+
+### TATOS overworld spawns + legacy lang format (2026-04-26)
+- **Status:** Resolved
+- **Description:** TATOS abyss skeletons spawning in overworld (one rode a spider and broke a player's door). Plus 20 TATOS entities ship `entity.<id>.name` legacy MCreator-generated translation keys that 1.20.1 doesn't resolve, rendering as blank names.
+- **Fix:** `tatos_dimension_lock.js` confines `theabyss:*` (and `abyss:*`) mobs to the 4 TATOS dims (`the_abyss`, `spectral_world`, `frost_world`, `pocket_dimension`) via `EntityEvents.spawned` discard. Catches Java-code spawns, structure spawners, command spawns, mod cross-injection. 20-entry lang fix in `kubejs/assets/icraft/lang/en_us.json`.
+
+### Three-distro parity audit + server_distribution/global_packs cleanup (2026-04-24)
+- **Status:** Resolved — no tester verification needed; preemptive cleanup
+- **Description:** Walked main, server_distribution, and distribution/client for kubejs/, config/, datapack_sources/, global_packs/, mods/, and top-level KubeJS assets. KubeJS server_scripts (71), startup_scripts (5), client_scripts (with `attribute_tooltips.js` correctly server-omitted), data/ (181 files), assets/ (7 files), and all 7 custom mod jars — byte-identical across three distros. config/paxi/datapacks/ (17 zips) — byte-identical. Config drift in top-level config/ was expected shape (client-only `.toml` files absent from server, runtime `.bak` files, mod caches).
+- **Drift found + fixed:** `server_distribution/global_packs/required_data/` held 9 orphan zips that neither main nor client had. 7 were byte-identical duplicates of files already in `config/paxi/datapacks/` — Paxi was loading each twice per server boot (wasted work + latent conflict if copies ever diverged). 2 (`iridescent_classes.zip`, `iridescent_races.zip`) were leftovers from the pre-mod-migration era, silently registering `icraft:class` and `icraft:race` origin layers alongside the mod's authoritative `origins:class` / `origins:race`. Same class of issue as the `icraft_biomes.zip` orphan that caused the FeatureSorter biome-cycle crash in April — caught here before it manifested. race.json in the orphan even referenced stale `origins-plus-plus:*` IDs (the mod has since reimplemented those four races under `icraft:*`). Deleted all 9. Also swept three dead `iridescent_classes.jar` allowlist entries from `.minecraft/.gitignore` (jar never existed; remnant from same migration). Commit `02564333`.
+- **Verification that no script repopulates:** `iridescentserver.sh` only checks `global_packs/` directory existence, not content; `sync_from_repo.sh/bat`, `phase0_sync.ps1`, and `server_install.sh/ps1` have no logic to restore these zips. Deletion is permanent.
+- **Follow-on:** if tester notices *fewer* origin-creation prompts after the fix landed, it would mean the orphan `icraft:race` layer was being prompted as a distinct step alongside `origins:race` — silent bug this cleanup fixes. More likely they notice nothing (layers were ignored by Origins due to namespace mismatch). Either outcome is acceptable; this change only removes redundant/broken state.
+
+### Mob Behavior Audit (2026-04-24)
+- **Status:** Two issues resolved, one cause-unknown with defensive mitigation — needs in-game verification
+- **Issue 1 — mobs breaking blocks:** `config/improvedmobs-common.toml` had `Enable Block Breaking = true`. The mod is global (no per-dimension setting), so even though the design-doc intent was for T3/T4 mobs to break weak blocks, the behavior was active in the Overworld at T1 too, destroying player torches / planks / doors at starter bases. Disabled globally. Secondary: `config/Undead_mobs.toml` `"Allows hunter to destroy fence or doors"` also flipped to false. Cataclysm boss arena-break zones (`ignore_mobgriefing = true`) left alone since those are boss-fight mechanics, not everyday griefing.
+- **Issue 2 — spider dropped diamond + ender_eye:** Could NOT identify the specific injector. Checked: no mod overrides `data/minecraft/loot_tables/entities/spider.json`, no mod's GLM JSON contains literal `"minecraft:diamond"` or `"minecraft:ender_eye"`, no KubeJS script adds either to entity drops, our `replace: true` in `global_loot_modifiers.json` should be blocking Apotheosis's `affix_loot` and `gems` GLMs, and it wasn't an Apotheosis boss (no name, no glow). The injector must be a Java-side mixin from a mod we haven't pinned down. **Defensive fix:** added a second `addLootTypeModifier(LootType.ENTITY)` block in `loot_overhaul.js` that strips `minecraft:diamond`, `minecraft:diamond_block`, `minecraft:emerald_block`, `minecraft:ender_eye`, `minecraft:netherite_ingot/scrap/block`, `minecraft:ancient_debris`, and `minecraft:elytra` from every entity loot pool unconditionally. Intentionally NOT stripped: ender_pearl (enderman), totem_of_undying (evoker), nether_star (wither), emerald (villager throws) — these are legitimate vanilla mob drops we don't want to break.
+- **Verify:** Tester to (a) confirm mobs no longer destroy planks/doors/glass at their Overworld base, (b) kill a large sample of normal spiders and confirm no diamond/ender_eye drops.
+
+### T1 Magic Audit Fixes (2026-04-24)
+- **Status:** Resolved — needs in-game verification
+- **Description:** Six connected issues found during T1 magic audit:
+  1. Ars Nouveau was documented as T2 but shipped a vanilla-workbench novice_spell_book recipe (book + 4 iron tools), so the entry path was actually T1 all along. Design doc updated to reflect that.
+  2. Village house chests had a Pool 3 magic roll stacking with the overworld T1 rule — total ~100%+ magic item coverage per chest. Pool 3 removed.
+  3. Village house JSON overrides had a scroll entry at weight 1 vs empty 39 (~2.5%) but no `irons_spellbooks:randomize_spell` function — scrolls dropped with blank NBT and no spell attached (unusable). Added the randomize_spell function to all 5 village house JSONs.
+  4. Magic-class starter kits (archmage/battlemage/void_summoner) gave a copper_spell_book with no spell inscribed — useless until players learned a spell. Added two pre-NBT'd scrolls per kit using `ISpellContainer.createScrollContainer` bridge.
+  5. No Codex entry for T1 magic. Added `early_magic.json` (sortnum=2) covering scrolls, spell books, Ars entry path, Scribes Table, and casting.
+  6. `ars_nouveau:novice_spell_book` was checked — already craftable on vanilla workbench, no recipe override needed.
+- **Verify:** Tester to: (a) break 10+ village chests and confirm scrolls drop usable with a random spell, (b) roll a magic class and confirm kit includes two scrolls with specific pre-rolled spells, (c) confirm village chests have ~one magic-related item instead of two, (d) confirm Early Magic Tutorial entry appears in Codex T1 category, (e) confirm novice_spell_book crafts at vanilla workbench.
 
 ### Alpha Testing Status
 - **Status:** Active (as of 2026-04-18)
@@ -188,7 +211,7 @@ We could ship per-mod override tag files in `kubejs/data/<namespace>/tags/**/*.j
 - **Resolved:**
   - Removed bed entry from `villageQoLPool` (houses still get one from their flavor pool).
   - Restored `Item.of('minecraft:air').withChance(440)` at the front of `villageArtifactWeighted` (12 artifacts at weight 5 = total 60, vs 440 air = ~12% artifact rate).
-  - Added a predicate-based `removeLoot(function(stack) {...})` that whitelists `villageArtifactPool` and strips anything else from `artifacts:` / `relics:` / `celestial_artifacts:` namespaces. Predicate evaluates at roll time against the actual pool, so it catches type-level broadcast leaks regardless of registration order. Full rationale in `wiki/dev/lessons-learned.md` (2026-04-21).
+  - Added a predicate-based `removeLoot(function(stack) {...})` that whitelists `villageArtifactPool` and strips anything else from `artifacts:` / `relics:` / `celestial_artifacts:` namespaces. Predicate evaluates at roll time against the actual pool, so it catches type-level broadcast leaks regardless of registration order. Full rationale in the lessons-learned postmortem log (private) (2026-04-21).
 
 ### Create + Starlight Crash — removed (2026-04-19)
 - **Reported:** Sporadic `IllegalStateException` in `BlockStarLightEngine.initNibble` when Create contraptions rendered in chunks with incomplete light data. Known Create + Starlight incompatibility, first seen 2026-04-03.
@@ -403,7 +426,7 @@ We could ship per-mod override tag files in `kubejs/data/<namespace>/tags/**/*.j
   3. Rotten flesh strip only covered the 15 vanilla villageChests tables, not modded village variants. Added `.removeLoot('minecraft:rotten_flesh')` to every modded village pattern.
 
 ### Lootr aggressive_mode: flipped back to true (2026-04-20)
-- **Resolved:** Tester: "first village chests aren't converting at all — shared inventory, regular vanilla chest." Server log showed `LootrAPI: There are over 5000 entries in the pending conversion list.` Under `aggressive_mode = false`, Lootr's ticker queue couldn't keep up with IridescentCraft's ~30 structure mods spawning chests — village chests opened before the ticker processed them. Flipped back to `aggressive_mode = true` across all 3 distros. Tradeoff documented in `wiki/dev/lessons-learned.md`: this is the third flip of the same bit, neither mode is "correct" under our load profile — aggressive may miss a small % of chests, non-aggressive misses most under current backlog. If aggressive starts missing specific chest types, fix additively via `additional_chests` entries in `lootr-common.toml`, not by flipping the flag.
+- **Resolved:** Tester: "first village chests aren't converting at all — shared inventory, regular vanilla chest." Server log showed `LootrAPI: There are over 5000 entries in the pending conversion list.` Under `aggressive_mode = false`, Lootr's ticker queue couldn't keep up with IridescentCraft's ~30 structure mods spawning chests — village chests opened before the ticker processed them. Flipped back to `aggressive_mode = true` across all 3 distros. Tradeoff documented in the lessons-learned postmortem log (private): this is the third flip of the same bit, neither mode is "correct" under our load profile — aggressive may miss a small % of chests, non-aggressive misses most under current backlog. If aggressive starts missing specific chest types, fix additively via `additional_chests` entries in `lootr-common.toml`, not by flipping the flag.
 
 ### Starter kit tied to Codex delivery (2026-04-20)
 - **Resolved:** Tester reported Archmage starter kit still not firing despite magic_class_starter.js login hook. Codex delivery via `PlayerEvents.loggedIn` is now confirmed working reliably, so the starter kit logic was piggybacked on it: on login, the codex is delivered immediately, and a 60-tick (3s) countdown arms via `persistentData.icraft_starter_check_ticks`. When it hits zero, class detection + grant runs from the `tick_codexStarterCheck` handler in `codex_delivery.js`. `!codex` also re-arms this countdown so the tester can manually trigger a re-check. Standalone `magic_class_starter.js` stays in place for its 5-second polling fallback and `!magicstart` manual command. Shared persistent flag `icraft_magic_starter_<class>` between both files prevents double-grant.

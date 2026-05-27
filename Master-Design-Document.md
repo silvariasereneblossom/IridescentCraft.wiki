@@ -11,10 +11,10 @@
 |---|---|
 | **Purpose** | Canonical record of what the pack's systems are and *why*. Implementation-agnostic; no recipe lists, no drop rates. |
 | **Audience** | Design contributors, advanced testers, mod authors building integrations. |
-| **Companion docs** | [`Master-Design-Appendix`](Master-Design-Appendix) — all numbers, tables, and registries. [`Design-Changelog`](Design-Changelog) — dated record of design changes. |
+| **Companion docs** | [`master-appendix.md`](master-appendix.md) — all numbers, tables, and registries. [`changelog.md`](changelog.md) — dated record of design changes. |
 | **Editing rule** | When intent changes, update this doc and log the rationale in the changelog. Numerical changes go in the appendix. |
 
-The implementation status of every system lives in the [Home page status table](Home). Per-mod balance audit verdicts and private postmortems live in the contributor-only `IridescentCraft-internal` repo.
+The implementation status of every system lives in the [Home page status table](../home.md). Per-mod balance audit verdicts and private postmortems live in the contributor-only `IridescentCraft-internal` repo.
 
 ---
 
@@ -117,7 +117,7 @@ The pack moves through four tiers. Each tier is a step-change in power, availabl
 | **T3** — Empowered Slayer | Undergarden + Deeper Darker + Nether + Abyss. **The Mekanism tier** — most of the Mekanism progression chain (basic-to-intermediate factories, gas pipelines, fission/fusion prep). Diamond access. F&A Hephaestus Forge. Occultism spirit bindings. | Four mid-tier dimensions, Mekanism factories + Refined Storage networks, Terrasteel / Elementium / Enderium, Cataclysm boss line, Diamond/Netherite material chain unlocks, the affix Mythic ceiling. | *"I'm powerful. I'm scaling. I have a factory or a mage-lab or a death-set."* |
 | **T4** — God-Killer | Deep Aether + the End + Ad Astra planets. **Full package** — Mekanism advanced (MekaSuit, fission, antimatter), Mahou Tsukai, RFTools Dimensions, Ascension cycles, Rifts. | Endgame dimensions (each with its own boss + chase items), MekaSuit Mk2 + Mahou Tsukai + Ascension loops, Gaia / Aethersteel / Primordial Essence, Mythic Forge, Ancient affix ceiling. | *"I'm absurd. The world responds in kind. The Ender Dragon and Ancient Remnant exist to be killed by me."* |
 
-→ Per-tier material lists and mod placements: [Appendix §A](Master-Design-Appendix#a-tier-material-reference) and [§F](Master-Design-Appendix#f-mod-roster-by-tier).
+→ Per-tier material lists and mod placements: [Appendix §A](master-appendix.md#a-tier-material-reference) and [§F](master-appendix.md#f-mod-roster-by-tier).
 
 ### What gating actually does
 
@@ -142,7 +142,7 @@ Player power scales fastest in the early mid-game (T1 → T2 feels enormous beca
 
 > **Design intent.** Players feel powerful at every tier, but never trivialize the next one.
 
-→ Scaling factors and Champion rates: [Appendix §D](Master-Design-Appendix#d-apotheosis-tables--scaling).
+→ Scaling factors and Champion rates: [Appendix §D](master-appendix.md#d-apotheosis-tables--scaling).
 
 ---
 
@@ -164,7 +164,7 @@ At each tier boundary, the player has 4–5 unlock options. Completing any one g
 
 Categories overlap (a Combat path may consume Magic materials; a Hybrid path is by definition a mix), and the player may pursue more than one in parallel — but only one is needed.
 
-→ Exact unlock options per tier: [Appendix §A.3](Master-Design-Appendix#a3-tier-unlock-options).
+→ Exact unlock options per tier: [Appendix §A.3](master-appendix.md#a3-tier-unlock-options).
 
 ### Why branching, not linear
 
@@ -187,13 +187,13 @@ Two mechanisms let a current-tier player access *small amounts* of next-tier mat
 
 Both mechanisms preserve the gate (a player cannot fully outfit themselves in next-tier gear without unlocking) while rewarding investment.
 
-→ Recipe costs and tier-peek drop percentages: [Appendix §B](Master-Design-Appendix#b-tier-skip-recipe-state) and [§C](Master-Design-Appendix#c-boss--loot-mapping).
+→ Recipe costs and tier-peek drop percentages: [Appendix §B](master-appendix.md#b-tier-skip-recipe-state) and [§C](master-appendix.md#c-boss--loot-mapping).
 
 ### Validation
 
 The progression paths described here match what's currently shipped. Tier transitions are enforced via stage flags; dimension portals check against the appropriate flag; ores are visually replaced at lower tiers. Six tier-skip blocks exist (five Mekanism processing recipes plus a Botania Orechid datapack), with an additional Occultism dimensional-miner override closing what was the largest historical exploit vector.
 
-→ Full audit-driven gating ledger: [Appendix §B](Master-Design-Appendix#b-tier-skip-recipe-state) and [§H](Master-Design-Appendix#h-datapack-override-index).
+→ Full audit-driven gating ledger: [Appendix §B](master-appendix.md#b-tier-skip-recipe-state) and [§H](master-appendix.md#h-datapack-override-index).
 
 ---
 
@@ -237,7 +237,7 @@ Beyond stat multipliers, each dimension has *scripted mechanics* that change how
 
 Each mechanic is implemented as a KubeJS server-tick handler with persistent player-data flags.
 
-→ Numerical specifics (oxygen drain rate, fear buildup, corruption per second): [Appendix §D](Master-Design-Appendix#d-apotheosis-tables--scaling).
+→ Numerical specifics (oxygen drain rate, fear buildup, corruption per second): [Appendix §D](master-appendix.md#d-apotheosis-tables--scaling).
 
 ### Access mechanism
 
@@ -263,7 +263,7 @@ Threat scales along five axes, each controlled by a different mod and tunable in
 | Champion frequency | Champions Unofficial | Dimension-keyed Champion spawn rate (15% Overworld → 60% End) |
 | Boss persistence | Progressive Bosses + custom scaling | Each boss kill increases that boss's stats for the next encounter |
 
-→ Per-dimension multiplier tables: [Appendix §D.4](Master-Design-Appendix#d4-dimension-stat-multipliers-full).
+→ Per-dimension multiplier tables: [Appendix §D.4](master-appendix.md#d4-dimension-stat-multipliers-full).
 
 ### What player power actually does
 
@@ -290,7 +290,7 @@ Boss kills are tracked by a per-player T2/T3/T4 boss-kill counter that auto-gran
 
 The pack accepts that some builds will be broken — that's the power-fantasy point. What it does not accept is broken-via-exploit. Every audit-driven gate (the five Mekanism processing-recipe blocks, the Botania Orechid datapack, the Occultism miner override, the Cataclysm boss-themed weapon allocations) closes a path that would let a low-tier player skip into broken-tier gear without earning it.
 
-→ Running ledger: [Appendix §B](Master-Design-Appendix#b-tier-skip-recipe-state).
+→ Running ledger: [Appendix §B](master-appendix.md#b-tier-skip-recipe-state).
 
 ### Dimensional combat mechanics
 
@@ -341,7 +341,7 @@ Full Improved Mobs config in the End: all mobs use found gear and enchanted weap
 | 3 | 3–5 hits | High (4–6 hits) | Intense. Mechanics demand specific strategies. Poison, stealth, fire pressure. |
 | 4 | 4–8 hits (build-dependent) | Lethal (3–4 hits glass cannon) | Endgame. Every fight matters. Environmental + mob synergy. One mistake = death. |
 
-→ Per-class HP/DPS estimates, kill-speed targets, full multiplier table, Champion affix pool, Progressive Bosses scaling, regular mob equipment percentages: [Appendix §D](Master-Design-Appendix#d-apotheosis-tables--scaling).
+→ Per-class HP/DPS estimates, kill-speed targets, full multiplier table, Champion affix pool, Progressive Bosses scaling, regular mob equipment percentages: [Appendix §D](master-appendix.md#d-apotheosis-tables--scaling).
 
 ---
 
@@ -374,7 +374,7 @@ Beyond the nine rebalanced vanilla origins, the pack ships four custom:
 - **Witherborn** — undead aesthetic + Wither immunity
 - **Slimebodied** — slime physics + bouncing combat
 
-Each has its own progression hook and dimension tie-in. Values + capstone payouts live in [Appendix §K.4](Master-Design-Appendix#k4-origin-system).
+Each has its own progression hook and dimension tie-in. Values + capstone payouts live in [Appendix §K.4](master-appendix.md#k4-origin-system).
 
 ### Glass-cannon classes
 
@@ -382,7 +382,7 @@ Several classes are explicitly **glass cannons** — high damage ceiling at the 
 
 > **Design intent — the mage power curve.** Mages are intentionally back-loaded glass cannons: weak early, highest peaks late, uncapped multiplicative stat stacking. This creates the back-loaded power fantasy. The world's T4 threat ceiling is built to match it.
 
-→ Full Origin / Race / Class roster + ability tables: [Appendix §A.6](Master-Design-Appendix#a6-character-layer-reference).
+→ Full Origin / Race / Class roster + ability tables: [Appendix §A.6](master-appendix.md#a6-character-layer-reference).
 
 ### HP and equipment scaling
 
@@ -405,7 +405,7 @@ The Class layer is the only character layer that modifies HP and damage percenta
 
 Vanguard's -15% damage penalty is the corresponding tank tradeoff: maximum survivability, weakest damage output. The Vanguard's role is to absorb hits, not deal them.
 
-→ Per-class weapon affinities and active/passive ability rosters: [Appendix §K](Master-Design-Appendix#k-character-build-reference).
+→ Per-class weapon affinities and active/passive ability rosters: [Appendix §K](master-appendix.md#k-character-build-reference).
 
 ### Race traits — mild tradeoffs
 
@@ -417,7 +417,7 @@ What races *can* modify: movement speed (small, ±5–8%), hunger/saturation, vi
 
 The 11 race roster spans utility flavor (Human, Halfling), mobility specialists (Elf, Kirin, Fallen Angel), durability specialists (Dwarf, Demi-God, Ryu), and theme-driven races (Orc, Faefolk, Revenant). Each race has a "natural class pairing" but every race-class combination is viable.
 
-→ Full race trait tables: [Appendix §K.3](Master-Design-Appendix#k3-race-tradeoffs).
+→ Full race trait tables: [Appendix §K.3](master-appendix.md#k3-race-tradeoffs).
 
 ### Skill trees — six paths, deeper specialization
 
@@ -531,11 +531,11 @@ Each modular book has 4 module slots (front_cover / back_cover / spine / pages f
 
 **12 ISS variants + 3 Ars variants = 15 modular spell books total**, each tier-staged, each available via Tetra workbench crafting.
 
-**Unified mana pool (2026-05-15).** ISS and Ars Nouveau share a single mana pool from the player's perspective. Ars's `IManaCap` is mixin-routed to the ISS `MagicData` pool: `getCurrentMana` / `getMaxMana` read from ISS, `removeMana` deducts from ISS at **half rate** (Ars's "reliable spammable" identity — a 50-cost Ars spell deducts 25 ISS mana), and the Ars HUD bar is hidden (ISS bar is canonical). Magic classes (Archmage / Battlemage / Void Summoner) get a flat **1.5× ISS max_mana** to support sustained casting. ISS school SP (`fire_spell_power`, `ice_spell_power`, etc.) also boost Ars elemental glyph damage via two-handler architecture (LivingHurtEvent for direct Ars damage types, SpellDamageEvent.Pre for glyph-school-tagged damage). ISS's built-in Apotheosis gems are buffed and integrated into the same gem ladder as native Apotheosis gems. See [Appendix §M](Master-Design-Appendix#m-iss--ars-nouveau-cross-mod-integration).
+**Unified mana pool (2026-05-15).** ISS and Ars Nouveau share a single mana pool from the player's perspective. Ars's `IManaCap` is mixin-routed to the ISS `MagicData` pool: `getCurrentMana` / `getMaxMana` read from ISS, `removeMana` deducts from ISS at **half rate** (Ars's "reliable spammable" identity — a 50-cost Ars spell deducts 25 ISS mana), and the Ars HUD bar is hidden (ISS bar is canonical). Magic classes (Archmage / Battlemage / Void Summoner) get a flat **1.5× ISS max_mana** to support sustained casting. ISS school SP (`fire_spell_power`, `ice_spell_power`, etc.) also boost Ars elemental glyph damage via two-handler architecture (LivingHurtEvent for direct Ars damage types, SpellDamageEvent.Pre for glyph-school-tagged damage). ISS's built-in Apotheosis gems are buffed and integrated into the same gem ladder as native Apotheosis gems. See [Appendix §M](master-appendix.md#m-iss--ars-nouveau-cross-mod-integration).
 
 > **Future work.** Phase 7 design adds 6 elemental subclasses (Pyromancer / Cryomancer / Necromancer / Priest / Druid / Stormcaller) layered on top of the Mage classes. Each gives +50% to one school with a -10% melee malus (vs Archmage's -25%). Add-alongside, not replace. Implementation deferred.
 
-→ Detailed stat profiles, slot definitions, lining attribute mappings: [Appendix §E](Master-Design-Appendix#e-custom-items-registry).
+→ Detailed stat profiles, slot definitions, lining attribute mappings: [Appendix §E](master-appendix.md#e-custom-items-registry).
 
 ---
 
@@ -594,7 +594,7 @@ Refined Storage receives a special-case dual-path recipe model:
 
 This is the pack's most-explicit cross-system synergy and the proof point for the dual-path pillar at the storage layer.
 
-→ Full stage list, cross-mod tier-skip block recipe IDs, Ad Astra rocket recipe matrix: [Appendix §B](Master-Design-Appendix#b-tier-skip-recipe-state) and [§G](Master-Design-Appendix#g-stage-restrictions).
+→ Full stage list, cross-mod tier-skip block recipe IDs, Ad Astra rocket recipe matrix: [Appendix §B](master-appendix.md#b-tier-skip-recipe-state) and [§G](master-appendix.md#g-stage-restrictions).
 
 ---
 
@@ -659,9 +659,9 @@ This is what makes the cross-mod material economy feel coherent. A diamond picka
 
 **Copper added as a low tier material (2026-05-14).** Copper variants now sit between leather and iron on every armor + wand + spell book module that accepts metals. Tetra's material.primary auto-scales copper's stats to ~80% of iron's without per-module authoring (copper.primary=4 vs iron.primary=5).
 
-**Honing system (2026-05-14).** Two parallel hone systems share the workbench infrastructure: wand multi-option (4 modules × 3 mutually-exclusive paths × 5 levels), and armor major-slot archetype-gated (4 archetypes × 4 pieces × 5 levels). See [Appendix §L](Master-Design-Appendix#l-iridescent-reforging-honing-system).
+**Honing system (2026-05-14).** Two parallel hone systems share the workbench infrastructure: wand multi-option (4 modules × 3 mutually-exclusive paths × 5 levels), and armor major-slot archetype-gated (4 archetypes × 4 pieces × 5 levels). See [Appendix §L](master-appendix.md#l-iridescent-reforging-honing-system).
 
-→ Full curio chest-pool composition, Simply Swords boss allocation, custom-item registry: [Appendix §C](Master-Design-Appendix#c-boss--loot-mapping) and [§E](Master-Design-Appendix#e-custom-items-registry).
+→ Full curio chest-pool composition, Simply Swords boss allocation, custom-item registry: [Appendix §C](master-appendix.md#c-boss--loot-mapping) and [§E](master-appendix.md#e-custom-items-registry).
 
 ---
 
@@ -810,7 +810,7 @@ The Ascension system is designed to layer multiple difficulty + reward features 
 
 > **Implementation note.** The "Future" features above ship as design specs but not as runtime systems yet. Each has a documented fallback simplification (e.g., Nemesis System → flat +XP bonus on death recovery; Corruption Zones → static pre-placed zones; Rift Echoes → flat % material drop chance from all bosses at A3+) that preserves the core value proposition without the full implementation.
 
-→ Mythic Forge recipe matrix, ascension scaling formulas, Rift floor loot tables: [Appendix §E](Master-Design-Appendix#e-custom-items-registry).
+→ Mythic Forge recipe matrix, ascension scaling formulas, Rift floor loot tables: [Appendix §E](master-appendix.md#e-custom-items-registry).
 
 ---
 
@@ -844,7 +844,7 @@ Ascension consumes Iridescent Rift Shard + Void Fragment + Gaia Ingot + Cataclys
 
 > **Design intent.** Ascension creates an explicit reset cycle for veteran players. Tier flags reset, the ascension flag persists, mob HP and damage scale 1.2× per level. The pack's late-game endgame is *"how high can you ascend before the world breaks you?"*
 
-→ Mythic Forge recipe matrix, ascension scaling formulas, Rift floor loot tables: [Appendix §E](Master-Design-Appendix#e-custom-items-registry).
+→ Mythic Forge recipe matrix, ascension scaling formulas, Rift floor loot tables: [Appendix §E](master-appendix.md#e-custom-items-registry).
 
 ---
 
@@ -877,7 +877,7 @@ Repurposed from Ensorcellation as the pack's **most valuable enchant**:
 
 Treasure enchant; high Arcana required. Soulbound III completely negates the death penalty for that item — the endgame insurance policy.
 
-→ Per-dimension durability loss scale and repair-cost cap formula: [Appendix §D.5](Master-Design-Appendix#d5-death-durability-loss-by-dimension).
+→ Per-dimension durability loss scale and repair-cost cap formula: [Appendix §D.5](master-appendix.md#d5-death-durability-loss-by-dimension).
 
 ---
 
@@ -946,7 +946,7 @@ Codex entries are **advancement-gated** — entries about T4 content show only a
 
 The Patchouli jar carries a bytecode patch that disables resource-pack enforcement on the codex book.
 
-→ [Appendix §J](Master-Design-Appendix#j-bytecode-patches) for the patched-jar reference.
+→ [Appendix §J](master-appendix.md#j-bytecode-patches) for the patched-jar reference.
 
 ---
 
@@ -1000,7 +1000,7 @@ ISS spellbooks (`copper_spell_book`, `apprentice_spell_book` etc.) appear at **2
 
 Cataclysm-themed structures are *intentionally not* in the marquee roster — Cataclysm boss drops (`cataclysm_boss_drops.js`) already cover Cataclysm flavor; marquee pools on top would be double-coverage.
 
-→ Marquee roster, theme definitions, and per-structure item lists: [Appendix §N](Master-Design-Appendix#n-marquee-structures).
+→ Marquee roster, theme definitions, and per-structure item lists: [Appendix §N](master-appendix.md#n-marquee-structures).
 
 ### Boss-drop allocation files
 
@@ -1030,7 +1030,7 @@ Boss-specific drops live in ten dedicated files under `kubejs/server_scripts/loo
 - **Custom mythic uniques** (Voidheart Blade, Oblivion Aegis, Riftwalker Boots, Oblivion Crown) — Mythic Forge crafting only.
 - **Awakening artifacts** (rpgseteffects) — direct T4 boss drops only (the loot pouch table strips them at T2).
 
-→ Full 88-entity boss → loot mapping with drop chances: [Appendix §C](Master-Design-Appendix#c-boss--loot-mapping).
+→ Full 88-entity boss → loot mapping with drop chances: [Appendix §C](master-appendix.md#c-boss--loot-mapping).
 
 ---
 
@@ -1095,7 +1095,7 @@ These mods support the pack's expert-lite identity: powerful tooling, low overhe
 
 ## Part XVI — Implementation Status
 
-For the live implementation status of every system in the pack, see the **Implementation Status table on [Home](Home)**. The table lists every major system, sub-system, and mod-integration with an *Implemented / In Progress / Planned* status flag.
+For the live implementation status of every system in the pack, see the **Implementation Status table on [Home](../home.md)**. The table lists every major system, sub-system, and mod-integration with an *Implemented / In Progress / Planned* status flag.
 
 > **Source-of-truth split.**
 > - The status table is authoritative for "what is shipped."
@@ -1108,4 +1108,4 @@ For per-mod balance audit verdicts (which mods are GREENLIT, LIGHT POLISH, MEDIU
 
 ## Appendix
 
-All numerical data, recipe state, drop tables, mod rosters, custom-item registries, KubeJS script index, and bytecode-patch references live in **[`Master-Design-Appendix`](Master-Design-Appendix)**.
+All numerical data, recipe state, drop tables, mod rosters, custom-item registries, KubeJS script index, and bytecode-patch references live in **[`master-appendix.md`](master-appendix.md)**.

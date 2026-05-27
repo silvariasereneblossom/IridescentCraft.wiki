@@ -480,7 +480,7 @@ Repacked `icraft_loot_overrides.zip` and deployed to all 3 distros (main / clien
 
 ## 2026-05-18 — Tier-gated Sigils of Socketing + elemental Apotheosis gems → school SP
 
-Two coupled changes that unlock Apotheosis socketing for caster builds across the tier ladder. Full reference in `Master-Design-Appendix` §M.4.
+Two coupled changes that unlock Apotheosis socketing for caster builds across the tier ladder. Full reference in `master-appendix.md` §M.4.
 
 **Tier-gated Sigils of Socketing.** Four sigils now exist:
 
@@ -600,7 +600,7 @@ doubles. ISS spellbooks capped at 2% per chest across all marquee adds;
 ISS scrolls remain uncapped.
 
 Full doctrine + 14 themed pool item lists + per-marquee theme assignments:
-`Master-Design-Document` Part XIII §Marquee structures + `Master-Design-Appendix` §N.
+`master.md` Part XIII §Marquee structures + `master-appendix.md` §N.
 
 ---
 
@@ -3488,7 +3488,7 @@ Redesigned to be a **T4 thematic affix** rather than a raw kb amplifier:
 
 Single-binary Rust replacement for the `.bat` / `.ps1` / `.sh` stack under `.minecraft/server_distribution/`. CLI for headless service operation (NSSM, systemd) plus an egui GUI with one button per subcommand. v0.1 → v0.5 shipped this week.
 
-See [systems/icraft-launcher.md](Iridescent-Launcher) for full reference. **Marked experimental** -- not the canonical launch path yet; existing `iridescentserver.bat` continues to work and remains supported until the launcher has had a couple of weeks of real-world testing on the dedicated server box.
+See [systems/icraft-launcher.md](systems/icraft-launcher.md) for full reference. **Marked experimental** -- not the canonical launch path yet; existing `iridescentserver.bat` continues to work and remains supported until the launcher has had a couple of weeks of real-world testing on the dedicated server box.
 
 ---
 
@@ -4433,7 +4433,7 @@ Battlemage was previously: Arcane Strikes (+15% melee / +15% magic), Spell Armor
 - Mana Reaver +15 mana/kill keeps the loop alive against trash mobs
 - vs single boss: ~20 free buffed hits, then Cleave drops out and player swings as plain melee
 
-**Archmage cleanup:** old design said both Battlemage and Archmage have "kills restore mana". Per directive, Archmage loses spell-kill mana entirely (was design-only, never implemented in code). Archmage stays pure caster offense without a melee feedback loop. `Master-Design-Appendix` Archmage row updated.
+**Archmage cleanup:** old design said both Battlemage and Archmage have "kills restore mana". Per directive, Archmage loses spell-kill mana entirely (was design-only, never implemented in code). Archmage stays pure caster offense without a melee feedback loop. `master-appendix.md` Archmage row updated.
 
 **Implementation:** new `kubejs/server_scripts/origins/battlemage_arcane_cleave.js` — uses Java reflection on `io.redspace.ironsspellbooks.api.magic.MagicData.getPlayerMagicData()` to read/write mana (same pattern as `mana_pool_bonuses.js`). `EntityEvents.hurt` for the cleave damage bonus + cost; `EntityEvents.death` for the kill restore. Handler is a no-op if ISS isn't loaded (defensive `Java.loadClass` with try/catch).
 

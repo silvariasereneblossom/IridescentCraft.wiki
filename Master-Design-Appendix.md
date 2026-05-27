@@ -1,8 +1,8 @@
 # IridescentCraft Master Design — Appendix
 
-**Numerical reference + tables + lists for the [master design doc](Master-Design-Document).**
+**Numerical reference + tables + lists for the [master design doc](master.md).**
 
-> This appendix holds all the numbers: tier material lists, recipe state, boss-drop tables, Apotheosis rates, custom item registry, mod roster, KubeJS script index, datapack override index. The companion [`Master-Design-Document`](Master-Design-Document) holds design intent and system descriptions; everything quantitative lives here.
+> This appendix holds all the numbers: tier material lists, recipe state, boss-drop tables, Apotheosis rates, custom item registry, mod roster, KubeJS script index, datapack override index. The companion [`master.md`](master.md) holds design intent and system descriptions; everything quantitative lives here.
 >
 > **Status:** fully populated 2026-04-27. All 10 sections are reference content. Numbers reflect implementation reality as of the audit fix plan completion (commits aeff0891 → 11df1f71). The pre-rewrite 8,370-line legacy master has been removed; this appendix replaces it.
 
@@ -1320,7 +1320,7 @@ One-line summary per file in `kubejs/server_scripts/` and `kubejs/startup_script
 
 ## K. Character Build Reference
 
-Full numerical content for the character system (Origin / Race / Class / Skills). Companion to [`Master-Design-Document` Part VI](Master-Design-Document#part-vi--player-character).
+Full numerical content for the character system (Origin / Race / Class / Skills). Companion to [`master.md` Part VI](master.md#part-vi--player-character).
 
 ### K.1 Class HP + equipment scaling
 
@@ -1863,7 +1863,7 @@ Per CLAUDE.md "Custom Bundled JARs" + the protocol checklist, when updating eith
 
 ## N. Marquee Structures
 
-The marquee-structure roster + per-structure themed pool definitions, paired with the canonical four-pool dimensional baseline in [master.md Part XIII §The four chest pools](Master-Design-Document#part-xiii--loot-economy). Added 2026-05-17.
+The marquee-structure roster + per-structure themed pool definitions, paired with the canonical four-pool dimensional baseline in [master.md Part XIII §The four chest pools](master.md#part-xiii--loot-economy). Added 2026-05-17.
 
 ### N.1 Roster
 

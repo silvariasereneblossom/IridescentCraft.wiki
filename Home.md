@@ -9,26 +9,26 @@ Living documentation for IridescentCraft, a progression-focused expert-lite Mine
 ### Design
 The canonical design reference for all modpack systems.
 
-- [Master Design Document](Master-Design-Document) — Complete system specifications (Parts I-XXIX)
-- [Design Changelog](Design-Changelog) — Tracked changes to design across sessions
+- [Master Design Document](design/master.md) — Complete system specifications (Parts I-XXIX)
+- [Design Changelog](design/changelog.md) — Tracked changes to design across sessions
 
 ### Progression
-- [Progression Overview](Progression-Overview) — Tier system, dimension gates, unlock paths
+- [Progression Overview](progression/overview.md) — Tier system, dimension gates, unlock paths
 
 ### Classes & Races
-- [Classes & Races Overview](Classes-and-Races) — 10 classes, 11 races, 13 origins, glass cannon mechanics
+- [Classes & Races Overview](classes/overview.md) — 10 classes, 11 races, 13 origins, glass cannon mechanics
 
 ### Systems
-- [Systems Overview](Systems-Overview) — Death penalty, scaling, enchantments, affixes, skills, loot, food
+- [Systems Overview](systems/overview.md) — Death penalty, scaling, enchantments, affixes, skills, loot, food
 
 ### KubeJS & Technical
-- [KubeJS Overview](KubeJS-Overview) — Script reference, event compatibility, datapack loading
+- [KubeJS Overview](kubejs/overview.md) — Script reference, event compatibility, datapack loading
 
 ### Mods
-- [Mod Overview](Mod-Overview) — Key mods by tier, config changes
+- [Mod Overview](mods/overview.md) — Key mods by tier, config changes
 
 ### Known Issues
-- [Issue Tracker](Known-Issues) — Active bugs, testing needed, resolved
+- [Issue Tracker](known-issues/tracker.md) — Active bugs, testing needed, resolved
 
 ### Dev (internal-only)
 - [Lessons Learned](dev/lessons-learned.md) — Postmortems for stalled/failed implementations. **Not mirrored to public wiki.**
@@ -40,7 +40,7 @@ The canonical design reference for all modpack systems.
 - [Planned Changes](roadmap/planned.md) — Future features, improvements, and technical debt
 
 ### Meta
-- [Style Guide](Style-Guide) — Writing conventions for wiki pages
+- [Style Guide](meta/style-guide.md) — Writing conventions for wiki pages
 - [License](LICENSE.md) — Standard's Petty Software License v2.0
 
 ---

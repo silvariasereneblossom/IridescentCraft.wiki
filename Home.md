@@ -20,6 +20,7 @@ The canonical design reference for all modpack systems.
 
 ### Systems
 - [Systems Overview](Systems-Overview) — Death penalty, scaling, enchantments, affixes, skills, loot, food
+- [Controls](Controls) — The pack's default keybind layout: every important function on its own working key
 
 ### KubeJS & Technical
 - [KubeJS Overview](KubeJS-Overview) — Script reference, event compatibility, datapack loading

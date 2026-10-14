@@ -6,6 +6,13 @@ For where systems stand today, see the [Master Design Document](Master-Design-Do
 
 ---
 
+## October 2026 — The Wither keeps its designed health, and two removals
+
+- **The Wither has 1,800 health everywhere.** The difficulty curve that makes ordinary monsters tougher dimension by dimension was meant to leave the Wither alone, but it named a Wither the game never spawns. From the next server restart the Wither has its designed 1,800 health wherever it is summoned; it had 2,550 at the Overworld's starting difficulty, and the curve would have taken it past 15,000 in The End.
+- **The stronger Withers are out for now.** Corrupted Soul Sand, the block that summons Progressive Bosses' armoured, summoner and ultimate Withers, can no longer be crafted while their place in progression is worked out. A Corrupted Soul Sand block crafted before this change still works when you build with it. The plain Wither is not affected.
+- **A Wither cannot be built near the spawn village.** Monsters are kept out of a 96-block circle around the world spawn, and a Wither built inside it used to vanish together with its soul sand and skulls. Now the last skull is simply not placed: the blocks stay, the skull stays in your hand, and a message tells you to build further out. A Wither built outside the circle works as before.
+- **The quest *Brutal Bosses: Claim a Dungeon* is removed.** It could never be completed: its targets were not creatures the game knows. Nothing depended on it, and Brutal Bosses' champions still guard their dungeons.
+
 ## October 2026 — The End can be generated
 
 - **The End generates.** Until now no chunk of The End could be generated. In an offline test of the full pack, asking for one crashed the server; the test server carries the same data, so the first player through an End portal would have met the same. Nobody had tried yet. Two switched-off ore entries in the pack's own data were one and the same feature for the game, and the game refuses to generate a dimension in which a feature has to come before itself.

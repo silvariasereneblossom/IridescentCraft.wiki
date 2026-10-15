@@ -187,12 +187,14 @@ See [[Client Sync Protocol]] for the deep-dive on how the client sync works.
 
 When you hit a crash or unexpected behavior:
 
-1. **Push your logs to the repo** — testers have write access to `.minecraft/server_distribution/TesterLogs/Server Logs/`. Run `git add -A` + `git commit -m "logs"` + `git push` from the server folder (or the equivalent client logs folder). The dev sees these logs in real time.
+1. **Send your logs to Silvaria privately** (a direct message, not a public channel): `logs/latest.log` and the newest file in `crash-reports/` from your instance's `.minecraft` folder, or the copy of your last session that the post-exit hook keeps in `.minecraft/TesterLogs/<your account>/`. **Never commit or push them to the repository**: it is public, and a log or a crash report carries player names, chat and addresses. The repository refuses them anyway (its `.gitignore`), and Silvaria files them in a private log repository. The server's own logs are collected privately by its launcher; you do not need to send those.
 2. **File a GitHub issue** at [https://github.com/silvariasereneblossom/IridescentCraft/issues](https://github.com/silvariasereneblossom/IridescentCraft/issues) with:
    - Symptom (what you expected vs. what happened)
    - Repro steps if reproducible
    - Time of occurrence (so logs can be cross-referenced)
    - Whether server / client / both
+
+   Issues are public too: leave the logs out of the issue and say that you sent them.
 3. **In-game `/icraft despawn <radius>`** can clear nearby hostiles if you're stuck — useful to recover before reporting an offending mob crash.
 
 The dev's debugging order is usually: latest crash report (in `crash-reports/`) → `latest.log` head/tail → `kubejs-server.log` for KubeJS-related errors → `debug.log` for class-load and resource-load issues.

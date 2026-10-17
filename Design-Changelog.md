@@ -6,6 +6,13 @@ For where systems stand today, see the [Master Design Document](Master-Design-Do
 
 ---
 
+## October 2026 — Data fixes (17 October)
+
+- **"Random Spell Scroll" rewards give a scroll.** Five Practical Magic rewards named a loot table that did not exist and gave nothing; each gives one Iron's Spellbooks scroll now, bound to a random tier-1 spell the moment it lands in your inventory (as the Relic Broker's scrolls are).
+- ***Iron Tools* gives 3 iron ingots** instead of an item that does not exist.
+- **The Boss Compass leads to the Thunker.** Its row pointed at the Chthonic Cathedral, where no Thunker stands; it points at the Chthonic Dungeon now, whose halls and rooms hold Thunkers (they also roam every Nether biome).
+- **The Ad Astra planets count for the class passives' tier**, like their orbits, the End and the Aether: landing on a planet raises the passive tier to 4 (Samurai Strength IV, Archmage +15 % spell power), as entering an orbit already did.
+
 ## October 2026 — The Twilight Forest portal lights again (17 October)
 
 - **The Twilight Forest portal can be lit again.** Throw a **Codex Token I** (the Tier 1 Codex token) into a pool of water ringed by grass with flowers on it; a diamond, the mod's own key, works too. Since April the only key was a leftover token nothing gave, so no survival player could open the portal. Anyone can light it; stepping through still needs Tier 2. From the next server restart.

@@ -162,6 +162,6 @@ All power descriptions updated to match new implementations.
 
 ## Related Pages
 
-- [Master Design Document](../design/master.md) — Part III: Class & Race System, Part IV: Skill Trees
-- [Progression](../progression/overview.md) — Tier system context
-- [Systems](../systems/overview.md) — Death penalty interaction with glass cannons
+- [Master Design Document](Master-Design-Document) — Part III: Class & Race System, Part IV: Skill Trees
+- [Progression](Progression-Overview) — Tier system context
+- [Systems](Systems-Overview) — Death penalty interaction with glass cannons

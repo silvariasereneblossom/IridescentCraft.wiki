@@ -14,7 +14,7 @@ The KubeJS scripts and virtual datapack drive most of the custom RPG systems:
 - **Death penalty** — durability loss on death, paired with the inert-on-break system so gear is never destroyed.
 - **Codex delivery** — first-join delivery of the Iridescent Codex guidebook and suppression of other mods' starter books.
 
-For the design intent behind these systems, see the [Master Design Document](../design/master.md) and [Systems Overview](../systems/overview.md).
+For the design intent behind these systems, see the [Master Design Document](Master-Design-Document) and [Systems Overview](Systems-Overview).
 
 ## Script locations
 
@@ -33,6 +33,6 @@ Custom data ships two ways: through the KubeJS virtual datapack (`kubejs/data/`)
 
 ## Related pages
 
-- [Master Design Document](../design/master.md) — design intent and implementation details
-- [Systems Overview](../systems/overview.md) — what the scripts implement
-- [Known Issues](../known-issues/tracker.md) — current bugs and recent fixes
+- [Master Design Document](Master-Design-Document) — design intent and implementation details
+- [Systems Overview](Systems-Overview) — what the scripts implement
+- [Known Issues](Known-Issues) — current bugs and recent fixes

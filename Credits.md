@@ -47,7 +47,7 @@ Two third-party JARs are bytecode-patched in our shipped distribution. The patch
 | `Patchouli-1.20.1-85-FORGE.jar` | Vazkii | CC-BY-NC-SA 3.0 (Patchouli) | `athrow → pop` in `Book.class` — disables use-resource-pack enforcement so our shipped codex book loads in a non-resource-pack-aware environment |
 | `ars_nouveau-1.20.1-4.12.7-all.jar` | Hollingsworth | LGPL-3.0 | `doApply → immediate return` in `DungeonLootEnhancerModifier.class` — disables Ars Nouveau's GLM chest-loot injection so our curated chest pools win |
 
-Both patches require `-noverify` on the JVM (deprecated in Java 17 but functional). Details in [Appendix §J](../design/master-appendix.md#j-bytecode-patches).
+Both patches require `-noverify` on the JVM (deprecated in Java 17 but functional). Details in [Appendix §J](Master-Design-Appendix#j-bytecode-patches).
 
 ---
 
@@ -111,6 +111,6 @@ When forking a new mod into the `iridescent-*-mod` family, the checklist is:
 2. **Add a `NOTICE` file** describing what was forked, when, and what changed. The Apache 2.0 family REQUIRES this; MIT requires copyright preservation; LGPL requires the LGPL text + offer-of-source. CC-BY-* requires attribution in user-visible material.
 3. **`mods.toml`** — set `license=` to the correct SPDX identifier (or the upstream's identifier), `authors=` to ours, and add a `credits=` line with a one-line upstream pointer.
 4. **Add a row to this page** describing the fork.
-5. **Add a row to** [`master-appendix §J Bytecode Patches`](../design/master-appendix.md#j-bytecode-patches) **if the modification is a bytecode patch** rather than a fork.
+5. **Add a row to** [`master-appendix §J Bytecode Patches`](Master-Design-Appendix#j-bytecode-patches) **if the modification is a bytecode patch** rather than a fork.
 
 When in doubt, lean toward over-crediting. Attribution costs nothing and prevents bigger problems later.

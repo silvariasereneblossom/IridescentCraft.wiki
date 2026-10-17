@@ -6,6 +6,13 @@ For where systems stand today, see the [Master Design Document](Master-Design-Do
 
 ---
 
+## October 2026 — The Twilight Forest portal lights again (17 October)
+
+- **The Twilight Forest portal can be lit again.** Throw a **Codex Token I** (the Tier 1 Codex token) into a pool of water ringed by grass with flowers on it; a diamond, the mod's own key, works too. Since April the only key was a leftover token nothing gave, so no survival player could open the portal. Anyone can light it; stepping through still needs Tier 2. From the next server restart.
+- **Lucifer's Token is retired from the design.** It was to be a second combat door to Tier 4 (bank your way up, then kill Lucifer); it was never built. The combat road to Tier 4 is the full Tier 3 boss rush, Lucifer included. The Codex and the quests *Capstone: Lucifer*, *Boss-Rush III* and *Ascension III* say so now.
+- **The Ad Astra planets do not wait for the Ender Dragon.** They and their orbits are Tier 4 dimensions: the Tier 4 stage and a rocket take you there. The Codex said the dragon kill opens them; it never did, and it will not.
+- **Frostmaw's Tetra parts are Tier 2 parts.** The book covers, pauldrons and wand parts made of the Frostmaw crystal kept their Tier 1 numbers when Frostmaw became a Tier 2 boss; they match its armour parts now (about a fifth stronger). From the next server restart.
+
 ## October 2026 — Wiki corrections (16 October)
 
 - **Ultris's Ultra Wither cannot be summoned in this pack.** The appendix listed it as a summonable boss. Ultris builds its bosses from vanilla mobs, and every Wither here is Progressive Bosses' own, so the Ominous Pearl never finds a Wither to transform; the stronger Wither is the Ultimate Wither. The other Ultris bosses exist but are on no boss list: no kill tokens, no boss-rush credit.

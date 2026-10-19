@@ -510,7 +510,7 @@ Skill points are not lost on death or on class respec; they are permanent growth
 
 JustLevelingFork runs alongside the skill trees as passive HP / damage / speed scaling per character level. It uses a flat XP curve (~1000 to 2000 XP per level), tuned so leveling never feels like an XP sink. Leveling happens as the player plays, with no investment decisions, as a steady reward for engagement.
 
-Both Pufferfish (active investment) and JustLevelingFork (passive scaling) run alongside vanilla XP and the Apotheosis enchanting economy. The skill trees use per-tree XP pools (melee kills feed Warfare, ranged kills feed Marksman, etc.), which steers players toward the trees that match their activity.
+Both Pufferfish (active investment) and JustLevelingFork (passive scaling) run alongside vanilla XP and the Apotheosis enchanting economy. The skill trees keep per-tree XP pools: in the game every kill feeds the four combat trees (Warfare, Marksman, Sorcery, Fortitude) alike, mining feeds Gathering and crafting feeds Engineering (the design's split by activity, melee kills to Warfare and ranged kills to Marksman, is not built). The quests then pay points into the tree of their lane.
 
 ---
 
@@ -675,7 +675,7 @@ Iron Jetpacks are ungated from T1; early flight is intentional. Mahou Tsukai def
 
 > Armor philosophy: layer types should not stack power. A T3 player picks *one* of Refined Obsidian (Mekanism), Terrasteel (Botania), Diamond (vanilla), or boss-drop (Cataclysm Witherite / Cursium / Ignitium). The combinatorial space is wide enough that the choice itself is the build identity.
 
-### Curio system: equipping is never gated
+### Curio system: equipping is gated for one set only
 
 Curios drop from tier-appropriate chest loot tables, spread across 4 chest pools by dimension band:
 
@@ -686,7 +686,7 @@ Curios drop from tier-appropriate chest loot tables, spread across 4 chest pools
 | T3 | Nether, Undergarden, Deeper Darker (Otherside), the Abyss | ~14% |
 | T4 | End, Aether (Deep Aether's biomes included) | ~16% |
 
-> Design intent: players can always equip anything they find; there is no AStages restriction on curios. If a T1 player gets an Awakening artifact through a creative gift or a boss tier-peek, they can equip it. Early curio access is rare enough not to break the gating, and it rewards engagement.
+> Design intent: players can equip almost anything they find; early curio access is rare enough not to break the gating, and it rewards engagement. The one exception is the Class Artifacts set: its 14 class artifacts and the Artifact Piece Pouch are staged at T2 and their 14 Awakening variants at T4 (a decision of April 2026, against early lottery wins). A player without the stage cannot pick one up, carry it or equip it, so they drop only from bosses of their tier: pouches from T2 and T3 bosses, Awakening artifacts from T4 bosses.
 
 The curio mod stack: Artifacts, More Artifacts, Relics, Celestial Artifacts, Elytra Slot. Each contributes a tier of items to the chest pools.
 
@@ -929,7 +929,7 @@ The book is organized as a hub-and-spoke layout with branching paths inside each
 | **Community** | Always visible | 0 | Server-wide buff observation quests; no individual reward |
 | **Prestige** | Locks until ascension unlocked | 0 | Ascension-specific tracking; bonuses are A-level perks, not skill points |
 
-Quests across all chapters are designed to give ~80 to 95 skill points in total; in the game no quest gives skill points yet (quest rewards are items, XP and commands). Combined with mob-kill XP across the six skill trees, a heavy endgame player reaches ~120 to 150 total skill points (the six trees hold 169 nodes, one point each).
+Quests across all chapters are designed to give ~80 to 95 skill points in total. In the game (since 2026-10-18) 40 quests pay 86, each into one tree: three onboarding quests 1 each, then each lane's tier milestones into the lane's tree (the boss rushes into Warfare, the Engineering banks into Engineering, the magic milestones into Sorcery, the Frontiers into Gathering) and the tier ascensions into Fortitude. The points are counted from the quests a player has completed, so a quest finished before then pays too. Combined with mob-kill XP across the six skill trees, a heavy endgame player reaches ~120 to 150 total skill points (the six trees hold 169 nodes, one point each).
 
 #### Path branching inside each chapter
 

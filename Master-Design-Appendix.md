@@ -406,7 +406,7 @@ There are also mob-drop overrides for `aether:cockatrice` (lightning_rod 25%), `
 | `cataclysm:the_harbinger` | T3-T4 | epic_ink + ender_rune + ender_upgrade_orb + simplyswords:shadowsting |
 | `cataclysm:ender_guardian` | T4 | epic_ink + legendary_ink + ender_rune + ender_upgrade_orb + netherite_spell_book @ 10% + simplyswords:arcanethyst |
 | `cataclysm:maledictus` | T3 | rare_ink + ender_rune + simplyswords:twisted_blade |
-| `cataclysm:ancient_remnant` | T3-T4 | rare_ink + blood_rune + simplyswords:awakened_lichblade |
+| `cataclysm:ancient_remnant` | T4 | rare_ink + blood_rune + simplyswords:awakened_lichblade |
 | `cataclysm:the_leviathan` | T3-T4 | rare_ink + ice_rune + diamond_spell_book @ 10% + simplyswords:livyatan |
 | `cataclysm:coralssus` | T3 | uncommon_ink + nature_rune |
 
@@ -482,7 +482,7 @@ Cross-mod injection of Mahou reagents:
 - `olympus` → Aether Slider (T4 storm; T2 until 2026-10-16) @ 5%
 - `divine_intervention` → Aether Sun Spirit (T4 holy; T2 until 2026-10-16) @ 10%
 - `planet_buster` → Ender Dragon (T4 cosmic) @ 15%
-- `kamehameha` → Ancient Remnant (T3; placeholder until Mythic Forge recipe) @ 5%
+- `kamehameha` → Ancient Remnant (T4; placeholder until Mythic Forge recipe) @ 5%
 
 ### C.10a Terramity ingot-family weapons + curios (`loot/terramity_structure_drops.js`, audit 2026-05-19)
 
@@ -722,7 +722,7 @@ Base reference: Overworld zombie = 20 HP, 3 damage, 0 armor, 100% speed.
 | End: Dragon's Domain | 4 | 10.0 | 12.0 | 1.20 | 5.0 | 80% netherite + enchanted | Dragon influence |
 | Ad Astra (any planet) | 4 | 5.0-7.0 | 5.0-7.0 | 1.15-1.18 | 3.0-4.0 | 60-75% | Per-planet atmospheric |
 
-Implementation: the dimension multipliers come from the `iridescent_difficulty` mod (time-based, see the engine note above); the static mob-tier HP block (basic 3× / mid 1.5× / elite 1.25×) stays in `kubejs/server_scripts/scaling/mob_scaling_unified.js` and stacks on top.
+Implementation: the dimension multipliers come from the `iridescent_difficulty` mod (time-based, see the engine note above); the static mob-tier HP block (basic 3× / mid 1.5×) stays in `kubejs/server_scripts/scaling/mob_scaling_unified.js` and stacks on top. Its third tier, elite 1.25× for a mob carrying the Champions mod's `champion` tag, never matched after Champions left the pack and was removed on 2026-10-18.
 
 Since Champions Unofficial was removed on 2026-04-07, Majrusz's Progressive Difficulty (Master-stage scaling) handles per-dimension elite-mob density. (Majrusz's own per-mob *stat* scaling is disabled in its config, because `iridescent_difficulty` owns dimension stats.) Per-mob affix layering still comes from Apotheosis adventure affixes (D.1).
 
@@ -774,8 +774,8 @@ designed health still grow with the curve. **From fight 15** is the cap of per-k
 | Netherite Monstrosity | 3 | 900 | 2,700 | 6,750 |
 | Ignis | 3 | 1,000 | 3,000 | 7,500 |
 | Meet Your Fight (Dame Fortuna / Rosalyne) | 3 | 700-800 | 2,100-2,400 | 5,250-6,000 |
-| Ancient Remnant | 3 | 2,500 | 7,500 | 18,750 |
 | Ignited Revenant | 4 | 1,000 | 3,000 | 7,500 |
+| Ancient Remnant (tier 3 until 2026-10-18) | 4 | 2,500 | 7,500 | 18,750 |
 | Slider (Aether, Bronze Dungeon; T2 with 400 until 2026-10-16) | 4 | 1,000 | 3,000 | 7,500 |
 | Valkyrie Queen (Aether, Silver Dungeon; T2 with 550 until 2026-10-16) | 4 | 1,200 | 3,600 | 9,000 |
 | Sun Spirit (Aether, Gold Dungeon; T2 with 500 until 2026-10-16) | 4 | 1,200 | 3,600 | 9,000 |
@@ -901,7 +901,7 @@ Champion mobs used to spawn one tier above the base for their dimension, with a 
 These targets drive the live difficulty stack. It still has 7 layers, but not the original 7 (the Champions Unofficial layer was removed on 2026-04-07, and ScalingMobs / Improved Mobs were retired on 2026-05-03 in favor of the bespoke `iridescent_difficulty` mod):
 
 1. `iridescent_difficulty`: time-based per-dimension HP / damage / armor multipliers (D.4), ramping to a per-tier cap; the End uncaps after the Ender Dragon. Replaces ScalingMobs, the Improved-Mobs accumulator and Azukaar's.
-2. `mob_scaling_unified.js` tier-HP block: static per-category HP (basic 3× / mid 1.5× / elite 1.25×), applied on top of the dimension multiplier.
+2. `mob_scaling_unified.js` tier-HP block: static per-category HP (basic 3× / mid 1.5×), applied on top of the dimension multiplier.
 3. Majrusz's Progressive Difficulty: per-dimension elite-mob density through Master-stage scaling (replaces the former Champions Unofficial layer; Majrusz's own stat scaling is disabled in its config).
 4. Per-kill boss scaling, per player (`boss_progressive.js`): each boss is stronger for players who have beaten it before (D.6). Progressive Bosses runs the Wither and does not scale per kill.
 5. KubeJS mob event handlers: dimension-specific mechanics (Twilight ambush, Undergarden spores, End displacement, Nether soulfire); environmental hazards in `scaling/dimension_mechanics.js`.
@@ -1326,7 +1326,7 @@ A one-line summary of each file in `kubejs/server_scripts/` and `kubejs/startup_
 
 | Script | Role |
 |--------|------|
-| `mob_scaling_unified.js` | Static mob-tier HP block (basic 3× / mid 1.5× / elite 1.25×) that stacks on top of the `iridescent_difficulty` mod's dimension multipliers. (The former Champions-dependent dimension-scaling block was retired on 2026-05-03, when `iridescent_difficulty` took over dimension stats.) |
+| `mob_scaling_unified.js` | Static mob-tier HP block (basic 3× / mid 1.5×) that stacks on top of the `iridescent_difficulty` mod's dimension multipliers. (The former Champions-dependent dimension-scaling block was retired on 2026-05-03, when `iridescent_difficulty` took over dimension stats.) |
 | `boss_hp.js` | Per-boss HP base values (table in Section D.6) |
 | `boss_progressive.js` | Per-kill boss scaling, per player (D.6) |
 | `dimension_mechanics.js` | Per-dimension scripted mechanics (Aether thin-air, Otherside darkness-empowerment/hexing, theabyss oppressive-darkness/corruption/fear-aura/void-whispers, End multi-zone, Ad Astra atmospheric) |
@@ -1513,20 +1513,20 @@ Chosen permanently at character creation. Races have mild tradeoffs, compared wi
 
 ### K.5 Skill tree framework
 
-Pufferfish's Skills: six trees, each capped at level 40, with ~180 nodes in total.
+Pufferfish's Skills: six trees with 169 nodes in all (Warfare 29, the others 28), one point a node. A tree's points come from two sources, each kept apart in Pufferfish: its own levels (one point a level) and the quests (`kubejs/config/icraft/quest_skill_points.json`, since 2026-10-18).
 
-| Tree | XP source | Per-level points | Level cap |
-|------|-----------|:----------------:|:---------:|
-| **Warfare** | Melee kills | 1 | 40 |
-| **Marksman** | Ranged kills (bow / crossbow / thrown) | 1 | 40 |
-| **Sorcery** | Spell casts (ISS, Ars, Mahou) + magic kills | 1 | 40 |
-| **Fortitude** | Damage taken (XP scales with damage amount) | 1 | 40 |
-| **Gathering** | Mining ore, chopping logs, harvesting crops, fishing | 1 | 40 |
-| **Engineering** | Crafting, operating machines, smelting | 1 | 40 |
+| Tree | Levels from (in the game) | Quest points |
+|------|---------------------------|:------------:|
+| **Warfare** | every mob kill: the experience the mob drops | 16 |
+| **Marksman** | every mob kill (the same experience) | 14 |
+| **Sorcery** | every mob kill (the same experience) | 14 |
+| **Fortitude** | every mob kill (the same experience) | 12 |
+| **Gathering** | mining blocks | 15 |
+| **Engineering** | crafting items | 15 |
 
-XP curve per tree: 50 XP for level 1, ~500 XP by level 25, ~2000 XP by level 40.
+Experience per level: 50 for level 1, then 75, 100, 130 ... 1,950 for level 26, and 2,000 for every level after; there is no level cap. A 28-node tree takes 23,770 experience to fill from levels alone, a 29-node tree 25,770.
 
-Anti-farming: Pufferfish's Unofficial Additions reduces the XP from repeated identical actions over time (killing the same mob type again and again gives less XP per kill each time), which encourages variety.
+The design gave each tree its own activity (melee kills Warfare, ranged kills Marksman, spell casts and magic kills Sorcery, damage taken Fortitude, ore, logs, crops and fishing Gathering, crafting, machines and smelting Engineering), a level cap of 40, and Pufferfish's Unofficial Additions against farming. The game feeds the four combat trees from every kill alike, has no cap, and does not ship that mod.
 
 #### Tree layout
 
